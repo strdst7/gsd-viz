@@ -1,16 +1,30 @@
 import React from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { FileText, ArrowRight, ShieldCheck } from 'lucide-react';
+import { FileText, ArrowRight, ShieldCheck, AlertTriangle, AlertCircle } from 'lucide-react';
 import { useProjectStore } from '../../store/project-store.ts';
 import type { PlanNodeType } from './graph-types.ts';
 
 export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected }) => {
   const { plan, onSelect } = data;
   const openDocument = useProjectStore((s) => s.openDocument);
+  const activeAlerts = useProjectStore((s) => s.activeAlerts);
 
   const completedTasks = plan.tasks?.filter((t) => t.status === 'completed').length || 0;
   const totalTasks = plan.tasks?.length || 0;
   const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  // Check if plan matches any active alert
+  const matchingAlerts = React.useMemo(() => {
+    const planId = plan.id;
+    const planCode = String(plan.plan);
+    return activeAlerts.filter((a) =>
+      a.affectedNodes.some((n) => n === planId || n === planCode || n.endsWith(`-${planCode}`))
+    );
+  }, [activeAlerts, plan.id, plan.plan]);
+
+  const hasCriticalAlert = matchingAlerts.some((a) => a.severity === 'critical');
+  const hasWarningAlert = matchingAlerts.some((a) => a.severity === 'warning');
+  const activeAlert = matchingAlerts[0];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -28,17 +42,41 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const isSelected = selected || data.isSelected;
   const isInProgress = plan.status === 'in-progress';
 
+  // Compute border styling with alert indicators
+  const alertRingStyle = hasCriticalAlert
+    ? 'ring-2 ring-rose-500/70 border-rose-500/80 shadow-rose-950/50 animate-pulse'
+    : hasWarningAlert
+    ? 'ring-2 ring-amber-500/70 border-amber-500/80 shadow-amber-950/50'
+    : isSelected
+    ? 'border-cyan-400 ring-2 ring-cyan-400/40 shadow-cyan-950/50'
+    : isInProgress
+    ? 'border-cyan-500/80 shadow-cyan-950/40 animate-pulse'
+    : 'border-slate-800 hover:border-slate-700';
+
   return (
     <div
       onClick={() => onSelect?.(plan)}
-      className={`w-72 rounded-xl border bg-slate-900/90 backdrop-blur-md p-3.5 shadow-lg transition-all text-left cursor-pointer ${
-        isSelected
-          ? 'border-cyan-400 ring-2 ring-cyan-400/40 shadow-cyan-950/50'
-          : isInProgress
-            ? 'border-cyan-500/80 shadow-cyan-950/40 animate-pulse'
-            : 'border-slate-800 hover:border-slate-700'
-      }`}
+      className={`relative w-72 rounded-xl border bg-slate-900/90 backdrop-blur-md p-3.5 shadow-lg transition-all text-left cursor-pointer ${alertRingStyle}`}
     >
+      {/* Alert Indicator Badge overlay */}
+      {activeAlert && (
+        <div
+          title={`${activeAlert.title}: ${activeAlert.message}`}
+          className={`absolute -top-2.5 -right-2.5 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold shadow-md border ${
+            hasCriticalAlert
+              ? 'bg-rose-900 text-rose-100 border-rose-600 animate-bounce'
+              : 'bg-amber-900 text-amber-100 border-amber-600'
+          }`}
+        >
+          {hasCriticalAlert ? (
+            <AlertCircle className="h-3 w-3 text-rose-400" />
+          ) : (
+            <AlertTriangle className="h-3 w-3 text-amber-400" />
+          )}
+          <span>{hasCriticalAlert ? 'ALERT' : 'WARN'}</span>
+        </div>
+      )}
+
       {/* Top Handle (TB target) */}
       <Handle
         type="target"

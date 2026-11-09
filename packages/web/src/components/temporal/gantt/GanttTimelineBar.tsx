@@ -19,11 +19,24 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
   isSelected = false,
 }) => {
   const openDocument = useProjectStore((s) => s.openDocument);
+  const activeAlerts = useProjectStore((s) => s.activeAlerts);
   const { plan, es, duration, slack, isCritical } = node;
 
   const completedTasks = plan.tasks?.filter((t) => t.status === 'completed').length || 0;
   const totalTasks = plan.tasks?.length || 0;
   const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  // Check if plan matches any active alert
+  const matchingAlert = React.useMemo(() => {
+    const planId = plan.id;
+    const planCode = String(plan.plan);
+    return activeAlerts.find((a) =>
+      a.affectedNodes.some((n) => n === planId || n === planCode || n.endsWith(`-${planCode}`))
+    );
+  }, [activeAlerts, plan.id, plan.plan]);
+
+  const hasCriticalAlert = matchingAlert?.severity === 'critical';
+  const hasWarningAlert = matchingAlert?.severity === 'warning';
 
   const left = es * unitWidth;
   const width = Math.max(160, duration * unitWidth);
@@ -56,7 +69,11 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
         width: `${width}px`,
       }}
       className={`absolute h-14 rounded-lg border px-3 py-1.5 transition-all cursor-pointer flex flex-col justify-between select-none shadow-md ${
-        isCritical
+        hasCriticalAlert
+          ? 'border-rose-500 ring-2 ring-rose-500/70 bg-rose-950/40 text-rose-200 animate-pulse'
+          : hasWarningAlert
+          ? 'border-amber-500 ring-1 ring-amber-500/60 bg-amber-950/30 text-amber-200'
+          : isCritical
           ? 'border-rose-500/80 bg-rose-950/30 text-rose-200 shadow-rose-950/50 hover:bg-rose-950/50'
           : 'border-cyan-800/60 bg-slate-900/80 text-cyan-100 hover:border-cyan-600 hover:bg-slate-900'
       } ${
