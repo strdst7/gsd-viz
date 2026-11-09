@@ -14,14 +14,14 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **INGEST-03**: Parser extracts project memory and active flags from `STATE.md` with dual-source synchronization.
 - [ ] **INGEST-04**: Parser extracts atomic requirements from `REQUIREMENTS.md` with status mappings.
 - [ ] **INGEST-05**: Robust read-retry backoff handles Windows file lock contention (`EBUSY`/`EPERM`) and partial writes during active agent runs.
-- [ ] **INGEST-06**: Strict filesystem sandboxing ensures the parser only accesses canonical files within the targeted workspace root.
+- [x] **INGEST-06**: Strict filesystem sandboxing ensures the parser only accesses canonical files within the targeted workspace root.
 
 ### Real-Time Streaming & Server Hub
 
-- [ ] **STREAM-01**: Fastify v5 server runs on a configurable port with CORS and security headers.
+- [x] **STREAM-01**: Fastify v5 server runs on a configurable port with CORS and security headers.
 - [ ] **STREAM-02**: `chokidar` v4 watcher monitors `.planning/` with a sliding-window debounce queue (75ms window / 250ms cap).
 - [ ] **STREAM-03**: State Ratchet calculates differential deltas using SHA-256 section hashes, avoiding full re-renders for unchanged files.
-- [ ] **STREAM-04**: SSE / WebSocket event bus broadcasts state changes with a reconnection replay buffer.
+- [x] **STREAM-04**: SSE / WebSocket event bus broadcasts state changes with a reconnection replay buffer.
 
 ### UI Shell, Navigation & Themes
 
@@ -107,11 +107,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-03 | Phase 1 | Pending |
 | INGEST-04 | Phase 1 | Pending |
 | INGEST-05 | Phase 1 | Pending |
-| INGEST-06 | Phase 1 | Pending |
-| STREAM-01 | Phase 1 | Pending |
+| INGEST-06 | Phase 1 | Complete |
+| STREAM-01 | Phase 1 | Complete |
 | STREAM-02 | Phase 2 | Pending |
 | STREAM-03 | Phase 2 | Pending |
-| STREAM-04 | Phase 1 | Pending |
+| STREAM-04 | Phase 1 | Complete |
 | UI-01 | Phase 1 | Pending |
 | UI-02 | Phase 5 | Pending |
 | UI-03 | Phase 4 | Pending |
