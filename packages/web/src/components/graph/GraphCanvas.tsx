@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useCallback, useRef } from 'react';
 import {
   ReactFlow,
   Background,
@@ -6,13 +6,20 @@ import {
   MiniMap,
   useNodesState,
   useEdgesState,
+  ReactFlowInstance,
   type NodeTypes,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { Phase, Plan } from '@gsd-viz/shared';
 import { PlanCardNode } from './PlanCardNode.tsx';
 import { buildGraphNodesAndEdges } from './graph-utils.ts';
-import type { PlanNodeType } from './graph-types.ts';
+import type { PlanNodeType, DependencyEdgeType } from './graph-types.ts';
+import { GraphToolbar } from './GraphToolbar.tsx';
+import {
+  getLayoutedElements,
+  type LayoutDirection,
+} from './layout/dagre-layout.ts';
+import { useProjectStore } from '../../store/project-store.ts';
 
 const nodeTypes: NodeTypes = {
   planNode: PlanCardNode,
@@ -21,38 +28,135 @@ const nodeTypes: NodeTypes = {
 export interface GraphCanvasProps {
   phase: Phase;
   onNodeSelect?: (plan: Plan) => void;
+  defaultDirection?: LayoutDirection;
 }
 
-export const GraphCanvas: React.FC<GraphCanvasProps> = ({ phase, onNodeSelect }) => {
-  // Memoize graph elements calculation (Mitigation T-02-05)
+export const GraphCanvas: React.FC<GraphCanvasProps> = ({
+  phase,
+  onNodeSelect,
+  defaultDirection = 'TB',
+}) => {
+  const [direction, setDirection] = useState<LayoutDirection>(defaultDirection);
+  const reactFlowInstance = useRef<ReactFlowInstance<PlanNodeType, DependencyEdgeType> | null>(null);
+  const openDocument = useProjectStore((s) => s.openDocument);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+
+  // Compute base graph elements and apply initial Dagre layout
   const initialElements = useMemo(() => {
-    return buildGraphNodesAndEdges(phase, onNodeSelect);
-  }, [phase, onNodeSelect]);
+    const raw = buildGraphNodesAndEdges(phase, onNodeSelect);
+    return getLayoutedElements<PlanNodeType, DependencyEdgeType>(raw.nodes, raw.edges, defaultDirection);
+  }, [phase, onNodeSelect, defaultDirection]);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialElements.nodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialElements.edges);
+  const [nodes, setNodes, onNodesChange] = useNodesState<PlanNodeType>(initialElements.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<DependencyEdgeType>(initialElements.edges);
 
-  // Sync state if phase data changes externally (SSE updates)
+  // Sync state if phase data changes externally (SSE updates), preserving user selection
   React.useEffect(() => {
-    const updated = buildGraphNodesAndEdges(phase, onNodeSelect);
-    setNodes(updated.nodes);
-    setEdges(updated.edges);
-  }, [phase, onNodeSelect, setNodes, setEdges]);
+    const raw = buildGraphNodesAndEdges(phase, onNodeSelect);
+    const layouted = getLayoutedElements<PlanNodeType, DependencyEdgeType>(raw.nodes, raw.edges, direction);
+
+    setNodes((prevNodes) => {
+      const prevPosMap = new Map(prevNodes.map((n) => [n.id, n.position]));
+      return layouted.nodes.map((node) => ({
+        ...node,
+        // Preserve manually dragged positions if present
+        position: prevPosMap.get(node.id) || node.position,
+        data: {
+          ...node.data,
+          isSelected: node.id === selectedNodeId,
+        },
+      }));
+    });
+    setEdges(layouted.edges);
+  }, [phase, onNodeSelect, direction, selectedNodeId, setNodes, setEdges]);
+
+  // Layout reorganization trigger
+  const handleApplyLayout = useCallback(
+    (newDirection: LayoutDirection) => {
+      setDirection(newDirection);
+      const raw = buildGraphNodesAndEdges(phase, onNodeSelect);
+      const layouted = getLayoutedElements<PlanNodeType, DependencyEdgeType>(raw.nodes, raw.edges, newDirection);
+
+      const nodesWithSelection = layouted.nodes.map((n) => ({
+        ...n,
+        data: {
+          ...n.data,
+          isSelected: n.id === selectedNodeId,
+        },
+      }));
+
+      setNodes(nodesWithSelection);
+      setEdges(layouted.edges);
+
+      // Smoothly re-center and fit canvas after layout transition
+      setTimeout(() => {
+        reactFlowInstance.current?.fitView({ padding: 0.2, duration: 400 });
+      }, 50);
+    },
+    [phase, onNodeSelect, selectedNodeId, setNodes, setEdges]
+  );
+
+  const handleFitView = useCallback(() => {
+    reactFlowInstance.current?.fitView({ padding: 0.2, duration: 300 });
+  }, []);
+
+  const handleZoomIn = useCallback(() => {
+    reactFlowInstance.current?.zoomIn({ duration: 200 });
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    reactFlowInstance.current?.zoomOut({ duration: 200 });
+  }, []);
+
+  const handleNodeClick = useCallback(
+    (_event: React.MouseEvent, node: PlanNodeType) => {
+      setSelectedNodeId(node.id);
+
+      // Visually toggle selection state
+      setNodes((nds) =>
+        nds.map((n) => ({
+          ...n,
+          data: {
+            ...n.data,
+            isSelected: n.id === node.id,
+          },
+        }))
+      );
+
+      const plan = node.data?.plan;
+      if (plan) {
+        onNodeSelect?.(plan);
+
+        // Mitigation T-02-06: Construct canonical relative path inside .planning/phases
+        const phaseSlug = phase.slug || `0${phase.number}`.slice(-2);
+        const planDocPath = `.planning/phases/${phaseSlug}/${plan.id}-PLAN.md`;
+        openDocument(planDocPath);
+      }
+    },
+    [phase, onNodeSelect, openDocument, setNodes]
+  );
 
   return (
     <div className="w-full h-full relative bg-slate-950">
+      <GraphToolbar
+        currentDirection={direction}
+        onApplyLayout={handleApplyLayout}
+        onFitView={handleFitView}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+      />
+
       <ReactFlow
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
-        onNodeClick={(_event, node) => {
-          const planNode = node as PlanNodeType;
-          if (planNode.data?.plan) {
-            onNodeSelect?.(planNode.data.plan);
-          }
+        onInit={(instance) => {
+          reactFlowInstance.current = instance;
         }}
+        onNodeClick={handleNodeClick}
+        nodesDraggable={true}
         fitView
         fitViewOptions={{ padding: 0.2 }}
         minZoom={0.2}

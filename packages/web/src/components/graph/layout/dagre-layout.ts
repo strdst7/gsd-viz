@@ -18,11 +18,11 @@ export const DEFAULT_NODE_HEIGHT = 180; // approximate card height
  * Computes hierarchical layout coordinates for React Flow nodes and edges using Dagre.
  * Adjusts positions from center to top-left corner coordinates expected by React Flow.
  */
-export function getLayoutedElements<T extends Record<string, unknown> = Record<string, unknown>>(
-  nodes: Node<T>[],
-  edges: Edge[],
+export function getLayoutedElements<N extends Node = Node, E extends Edge = Edge>(
+  nodes: N[],
+  edges: E[],
   options: LayoutOptions | LayoutDirection = 'TB'
-): { nodes: Node<T>[]; edges: Edge[] } {
+): { nodes: N[]; edges: E[] } {
   const opts: LayoutOptions =
     typeof options === 'string' ? { direction: options } : options;
 
@@ -58,6 +58,8 @@ export function getLayoutedElements<T extends Record<string, unknown> = Record<s
 
   const targetPosition = isHorizontal ? Position.Left : Position.Top;
   const sourcePosition = isHorizontal ? Position.Right : Position.Bottom;
+  const targetHandle = isHorizontal ? 'target-left' : 'target-top';
+  const sourceHandle = isHorizontal ? 'source-right' : 'source-bottom';
 
   const layoutedNodes = nodes.map((node) => {
     const nodeWithPosition = dagreGraph.node(node.id);
@@ -74,8 +76,14 @@ export function getLayoutedElements<T extends Record<string, unknown> = Record<s
     };
   });
 
+  const layoutedEdges = edges.map((edge) => ({
+    ...edge,
+    sourceHandle,
+    targetHandle,
+  }));
+
   return {
     nodes: layoutedNodes,
-    edges,
+    edges: layoutedEdges,
   };
 }

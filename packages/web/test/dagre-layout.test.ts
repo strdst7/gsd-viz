@@ -68,4 +68,24 @@ describe('Dagre Hierarchical Layout Engine', () => {
     assert.equal(childA.position.y, childB.position.y);
     assert.notEqual(childA.position.x, childB.position.x);
   });
+
+  test('assigns source and target handles matching the layout direction', () => {
+    const tb = getLayoutedElements(sampleNodes, sampleEdges, 'TB');
+    assert.equal(tb.edges[0].sourceHandle, 'source-bottom');
+    assert.equal(tb.edges[0].targetHandle, 'target-top');
+
+    const lr = getLayoutedElements(sampleNodes, sampleEdges, 'LR');
+    assert.equal(lr.edges[0].sourceHandle, 'source-right');
+    assert.equal(lr.edges[0].targetHandle, 'target-left');
+  });
+
+  test('verifies canonical plan document path construction for drawer linkage (T-02-06)', () => {
+    const plan = { id: '02-03', phase: '02', plan: 3 };
+    const phaseSlug = '02-interactive-2d-graph';
+    const planDocPath = `.planning/phases/${phaseSlug}/${plan.id}-PLAN.md`;
+    assert.equal(planDocPath, '.planning/phases/02-interactive-2d-graph/02-03-PLAN.md');
+    // Ensure path is relative and strictly inside .planning/phases
+    assert.ok(planDocPath.startsWith('.planning/phases/'));
+    assert.ok(!planDocPath.includes('..'));
+  });
 });

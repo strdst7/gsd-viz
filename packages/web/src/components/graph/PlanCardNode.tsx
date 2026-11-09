@@ -39,11 +39,19 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
             : 'border-slate-800 hover:border-slate-700'
       }`}
     >
-      {/* React Flow Top Handle */}
+      {/* Top Handle (TB target) */}
       <Handle
         type="target"
         position={Position.Top}
+        id="target-top"
         className="!w-3 !h-3 !bg-slate-700 !border-2 !border-cyan-400 -top-1.5"
+      />
+      {/* Left Handle (LR target) */}
+      <Handle
+        type="target"
+        position={Position.Left}
+        id="target-left"
+        className="!w-3 !h-3 !bg-slate-700 !border-2 !border-cyan-400 -left-1.5"
       />
 
       <div className="space-y-2.5">
@@ -129,11 +137,19 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
         </div>
       </div>
 
-      {/* React Flow Bottom Handle */}
+      {/* Bottom Handle (TB source) */}
       <Handle
         type="source"
         position={Position.Bottom}
+        id="source-bottom"
         className="!w-3 !h-3 !bg-slate-700 !border-2 !border-cyan-400 -bottom-1.5"
+      />
+      {/* Right Handle (LR source) */}
+      <Handle
+        type="source"
+        position={Position.Right}
+        id="source-right"
+        className="!w-3 !h-3 !bg-slate-700 !border-2 !border-cyan-400 -right-1.5"
       />
     </div>
   );
