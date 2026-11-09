@@ -138,3 +138,11 @@ export const AnomalySchema = z.object({
   timestamp: z.string(),
 });
 export type Anomaly = z.infer<typeof AnomalySchema>;
+
+export const BottleneckMetricSchema = z.object({
+  nodeId: z.string(),
+  score: z.number(),
+  normalizedScore: z.number(),
+  dependentCount: z.number(),
+});
+export type BottleneckMetric = z.infer<typeof BottleneckMetricSchema>;
