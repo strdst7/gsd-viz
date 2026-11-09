@@ -5,6 +5,8 @@ import { GraphCanvas } from '../graph/GraphCanvas.tsx';
 import { KanbanBoard } from '../temporal/kanban/KanbanBoard.tsx';
 import { GanttChart } from '../temporal/gantt/GanttChart.tsx';
 import { WorkloadMatrix } from '../temporal/workload/WorkloadMatrix.tsx';
+import { ProjectTreeView } from '../views/tree/ProjectTreeView.tsx';
+import { ProjectListView } from '../views/list/ProjectListView.tsx';
 import { ViewModeTabs, type ViewMode } from '../layout/ViewModeTabs.tsx';
 import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-react';
 
@@ -206,6 +208,18 @@ export const PhaseDashboard: React.FC = () => {
             {viewMode === 'workload' && (
               <div className="min-h-[520px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
                 <WorkloadMatrix plans={plans} />
+              </div>
+            )}
+
+            {viewMode === 'tree' && (
+              <div className="min-h-[520px] w-full">
+                <ProjectTreeView />
+              </div>
+            )}
+
+            {viewMode === 'list' && (
+              <div className="min-h-[520px] w-full">
+                <ProjectListView />
               </div>
             )}
           </div>

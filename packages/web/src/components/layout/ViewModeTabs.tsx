@@ -1,13 +1,14 @@
-import React from 'react';
 import {
   Network,
   LayoutGrid,
   Kanban,
   Calendar,
   Users,
+  FolderTree,
+  ListFilter,
 } from 'lucide-react';
 
-export type ViewMode = 'graph' | 'grid' | 'kanban' | 'gantt' | 'workload';
+export type ViewMode = 'graph' | 'grid' | 'kanban' | 'gantt' | 'workload' | 'tree' | 'list';
 
 export interface ViewModeTabsProps {
   activeView: ViewMode;
@@ -24,6 +25,8 @@ interface TabItem {
 const TABS: TabItem[] = [
   { id: 'graph', label: '2D Graph', icon: Network },
   { id: 'grid', label: 'Grid View', icon: LayoutGrid },
+  { id: 'tree', label: 'Tree View', icon: FolderTree },
+  { id: 'list', label: 'List View', icon: ListFilter },
   { id: 'kanban', label: 'Kanban', icon: Kanban },
   { id: 'gantt', label: 'Gantt Timeline', icon: Calendar },
   { id: 'workload', label: 'Workload Matrix', icon: Users },
