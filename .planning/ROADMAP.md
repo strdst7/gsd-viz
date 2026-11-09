@@ -33,10 +33,10 @@
 **UI hint**: yes
 
 Plans:
-- [ ] 01-01: Fastify server foundation, workspace path sandboxing, and monotonic SSE event streaming hub
-- [ ] 01-02: Unified AST parser engine for ROADMAP, PLAN, STATE, and REQUIREMENTS with Windows lock retry backoff
-- [ ] 01-03: Vite 6 + React 19 client shell with SSE event listener and unified state management
-- [ ] 01-04: Slide-over markdown preview drawer with DOMPurify sanitization and syntax highlighting
+- [ ] 01-01-PLAN.md — Fastify server foundation, workspace path sandboxing, and monotonic SSE event streaming hub
+- [ ] 01-02-PLAN.md — Unified AST parser engine for ROADMAP, PLAN, STATE, and REQUIREMENTS with Windows lock retry backoff
+- [ ] 01-03-PLAN.md — Vite 6 + React 19 client shell with SSE event listener and unified state management
+- [ ] 01-04-PLAN.md — Slide-over markdown preview drawer with DOMPurify sanitization and syntax highlighting
 
 ### Phase 2: Interactive 2D Graph Visualizer & State Streaming
 **Goal**: Provide an interactive 2D node-based DAG of project execution plans with live debounced filesystem synchronization and differential state updates.
