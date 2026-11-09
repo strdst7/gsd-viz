@@ -25,7 +25,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### UI Shell, Navigation & Themes
 
-- [ ] **UI-01**: Vite 6 + React 19 single-page application shell with sub-second HMR.
+- [x] **UI-01**: Vite 6 + React 19 single-page application shell with sub-second HMR.
 - [ ] **UI-02**: Five swappable Tailwind CSS v4 themes: Cyberpunk, Blueprint, Obsidian Dark, Crisp Paper, and Terminal HUD.
 - [ ] **UI-03**: Global `Cmd+K` / `Ctrl+K` command palette for instant navigation across phases, plans, tasks, and requirements.
 - [ ] **UI-04**: Slide-over formatted markdown preview drawer with `DOMPurify` XSS sanitization and syntax highlighting.
@@ -112,7 +112,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STREAM-02 | Phase 2 | Pending |
 | STREAM-03 | Phase 2 | Pending |
 | STREAM-04 | Phase 1 | Complete |
-| UI-01 | Phase 1 | Pending |
+| UI-01 | Phase 1 | Complete |
 | UI-02 | Phase 5 | Pending |
 | UI-03 | Phase 4 | Pending |
 | UI-04 | Phase 1 | Pending |
