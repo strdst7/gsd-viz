@@ -53,9 +53,9 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 02-01: Chokidar v4 debounced watcher queue and SHA-256 State Ratchet differential delta engine
-- [ ] 02-02: React Flow (@xyflow/react) interactive canvas with custom plan/task nodes and dependency edges
-- [ ] 02-03: Dagre auto-layout engine, node repositioning, and node-to-drawer inspection linkage
+- [ ] 02-01-PLAN.md — Chokidar v4 debounced watcher queue and SHA-256 State Ratchet differential delta engine
+- [ ] 02-02-PLAN.md — React Flow (@xyflow/react) interactive canvas with custom plan/task nodes and dependency edges
+- [ ] 02-03-PLAN.md — Dagre auto-layout engine, node repositioning, and node-to-drawer inspection linkage
 
 ### Phase 3: Temporal Management Views
 **Goal**: Deliver time-oriented and resource-oriented operational views including an interactive multi-lane Kanban board, a critical path PERT/CPM Gantt chart, and workload allocation matrix.
