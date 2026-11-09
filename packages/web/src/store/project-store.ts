@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ProjectSnapshot, Phase, Plan } from '@gsd-viz/shared';
+import type { ProjectSnapshot, Phase, Plan, Status } from '@gsd-viz/shared';
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 
@@ -9,6 +9,7 @@ export interface ProjectStoreState {
   selectedDocumentPath: string | null;
   isDrawerOpen: boolean;
   connectionState: ConnectionState;
+  simulatedPlanStatuses: Record<string, Status>;
 
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
@@ -18,6 +19,8 @@ export interface ProjectStoreState {
   openDocument: (filePath: string) => void;
   closeDrawer: () => void;
   setConnectionState: (state: ConnectionState) => void;
+  setSimulatedPlanStatus: (planId: string, status: Status) => void;
+  resetSimulatedStatuses: () => void;
 }
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
@@ -26,6 +29,7 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   selectedDocumentPath: null,
   isDrawerOpen: false,
   connectionState: 'disconnected',
+  simulatedPlanStatuses: {},
 
   setSnapshot: (snapshot) => {
     set((prev) => {
@@ -109,4 +113,17 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
     }),
 
   setConnectionState: (connectionState) => set({ connectionState }),
+
+  setSimulatedPlanStatus: (planId, status) =>
+    set((prev) => ({
+      simulatedPlanStatuses: {
+        ...prev.simulatedPlanStatuses,
+        [planId]: status,
+      },
+    })),
+
+  resetSimulatedStatuses: () =>
+    set({
+      simulatedPlanStatuses: {},
+    }),
 }));

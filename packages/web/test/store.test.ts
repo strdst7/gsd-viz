@@ -158,4 +158,19 @@ describe('ProjectStore', () => {
     assert.equal(plan.tasks.length, 2);
     assert.equal(plan.status, 'in-progress');
   });
+
+  test('simulated plan statuses update in-memory and reset cleanly', () => {
+    const store = useProjectStore.getState();
+    assert.deepEqual(store.simulatedPlanStatuses, {});
+
+    store.setSimulatedPlanStatus('01-01', 'in-progress');
+    store.setSimulatedPlanStatus('01-02', 'blocked');
+
+    const state = useProjectStore.getState();
+    assert.equal(state.simulatedPlanStatuses['01-01'], 'in-progress');
+    assert.equal(state.simulatedPlanStatuses['01-02'], 'blocked');
+
+    store.resetSimulatedStatuses();
+    assert.deepEqual(useProjectStore.getState().simulatedPlanStatuses, {});
+  });
 });
