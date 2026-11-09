@@ -1,6 +1,6 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { THEMES, isValidTheme, type AppTheme } from '../src/components/theme/theme-types.ts';
+import { THEMES, isValidTheme } from '../src/components/theme/theme-types.ts';
 import { useProjectStore, getInitialTheme, applyThemeToDOM } from '../src/store/project-store.ts';
 
 describe('Theme Engine & Persistence System', () => {

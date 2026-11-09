@@ -1,6 +1,7 @@
 import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { Activity, FolderGit2, Search } from 'lucide-react';
+import { ThemeSelector } from '../theme/ThemeSelector.tsx';
 
 interface HeaderProps {
   onOpenPalette?: () => void;
@@ -67,6 +68,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
       </div>
 
       <div className="flex items-center space-x-3">
+        {/* Swappable Visual Theme Selector Dropdown */}
+        <ThemeSelector />
+
         {/* Real-time pulsing SSE connection status badge */}
         <div
           className={`flex items-center space-x-2 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
