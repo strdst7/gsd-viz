@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
-import { Activity, FolderGit2, Search } from 'lucide-react';
+import { Activity, FolderGit2, Search, Bell } from 'lucide-react';
 import { ThemeSelector } from '../theme/ThemeSelector.tsx';
 import { ModeToggle } from '../mode/ModeToggle.tsx';
+import { AlertsCenter } from '../alerts/AlertsCenter.tsx';
 
 interface HeaderProps {
   onOpenPalette?: () => void;
@@ -11,6 +12,12 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const connectionState = useProjectStore((s) => s.connectionState);
+  const activeAlerts = useProjectStore((s) => s.activeAlerts);
+  const [isAlertsOpen, setIsAlertsOpen] = useState(false);
+
+  // Determine alert badge status
+  const hasCritical = activeAlerts.some((a) => a.severity === 'critical');
+  const alertCount = activeAlerts.length;
 
   // Sanitize path if sensitive (per STRIDE T-01-07 mitigation)
   const displayPath = React.useMemo(() => {
@@ -26,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
   }, [projectSnapshot?.workspaceRoot]);
 
   return (
-    <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
+    <header className="relative h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--bg-canvas)] font-bold shadow-md shadow-[var(--accent-glow)]">
@@ -75,6 +82,37 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
         {/* Swappable Visual Theme Selector Dropdown */}
         <ThemeSelector />
 
+        {/* Alert Bell Notification Center Trigger */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setIsAlertsOpen((prev) => !prev)}
+            className={`relative p-2 rounded-lg border transition-all cursor-pointer ${
+              isAlertsOpen
+                ? 'bg-[var(--bg-muted)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-muted)] hover:border-[var(--text-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+            title="Notification Center (Alerts & Anomalies)"
+          >
+            <Bell className="h-4 w-4" />
+            {alertCount > 0 && (
+              <span
+                className={`absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-mono font-bold text-white shadow-md ${
+                  hasCritical ? 'bg-rose-500 animate-pulse' : 'bg-amber-500 text-black'
+                }`}
+              >
+                {alertCount}
+              </span>
+            )}
+          </button>
+
+          {/* Slide-over / Dropdown Alerts Center */}
+          <AlertsCenter
+            isOpen={isAlertsOpen}
+            onClose={() => setIsAlertsOpen(false)}
+          />
+        </div>
+
         {/* Real-time pulsing SSE connection status badge */}
         <div
           className={`flex items-center space-x-2 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
@@ -115,3 +153,4 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
     </header>
   );
 };
+

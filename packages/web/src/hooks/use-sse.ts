@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useProjectStore } from '../store/project-store.ts';
-import type { StreamEvent, ProjectSnapshot, Phase, Plan } from '@gsd-viz/shared';
+import type { StreamEvent, ProjectSnapshot, Phase, Plan, ConsolidatedAlert } from '@gsd-viz/shared';
+
 
 interface UseSSEOptions {
   url?: string;
@@ -60,6 +61,14 @@ export function useSSE(options: UseSSEOptions = {}) {
             case 'PLAN_UPDATED':
               updatePlan(streamEvent.data as Plan);
               break;
+            case 'alerts:consolidated':
+            case 'ALERTS_CONSOLIDATED': {
+              const payload = streamEvent.data as { alerts: ConsolidatedAlert[] };
+              if (payload && Array.isArray(payload.alerts)) {
+                useProjectStore.getState().setAlerts(payload.alerts);
+              }
+              break;
+            }
             case 'HEARTBEAT':
               // Heartbeat confirms alive connection
               break;

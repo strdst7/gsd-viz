@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ProjectSnapshot, Phase, Plan, Status } from '@gsd-viz/shared';
+import type { ProjectSnapshot, Phase, Plan, Status, ConsolidatedAlert } from '@gsd-viz/shared';
 import { type AppTheme, isValidTheme } from '../components/theme/theme-types.ts';
 import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
 
@@ -66,6 +66,7 @@ export interface ProjectStoreState {
   simulatedPlanStatuses: Record<string, Status>;
   activeTheme: AppTheme;
   uxMode: UXMode;
+  activeAlerts: ConsolidatedAlert[];
 
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
@@ -80,6 +81,9 @@ export interface ProjectStoreState {
   setTheme: (theme: AppTheme) => void;
   setUXMode: (mode: UXMode) => void;
   toggleUXMode: () => void;
+  setAlerts: (alerts: ConsolidatedAlert[]) => void;
+  dismissAlert: (fingerprint: string) => void;
+  clearAlerts: () => void;
 }
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
@@ -91,6 +95,7 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   simulatedPlanStatuses: {},
   activeTheme: getInitialTheme(),
   uxMode: getInitialUXMode(),
+  activeAlerts: [],
 
   setSnapshot: (snapshot) => {
     set((prev) => {
@@ -228,4 +233,14 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
       return { uxMode: nextMode };
     });
   },
+
+  setAlerts: (alerts) => set({ activeAlerts: alerts }),
+
+  dismissAlert: (fingerprint) =>
+    set((prev) => ({
+      activeAlerts: prev.activeAlerts.filter((a) => a.fingerprint !== fingerprint),
+    })),
+
+  clearAlerts: () => set({ activeAlerts: [] }),
 }));
+
