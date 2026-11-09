@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import type { ProjectSnapshot, Phase, Plan, Status } from '@gsd-viz/shared';
 import { type AppTheme, isValidTheme } from '../components/theme/theme-types.ts';
+import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 
 const THEME_STORAGE_KEY = 'gsd-theme';
+const UX_MODE_STORAGE_KEY = 'gsd-ux-mode';
 
 export function getInitialTheme(): AppTheme {
   try {
@@ -23,15 +25,36 @@ export function getInitialTheme(): AppTheme {
   return 'obsidian';
 }
 
+export function getInitialUXMode(): UXMode {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const stored = window.localStorage.getItem(UX_MODE_STORAGE_KEY);
+      if (stored && isValidUXMode(stored)) {
+        return stored;
+      }
+    }
+  } catch {
+    // Ignore localStorage access failures in restricted environments
+  }
+  return 'operate';
+}
+
 export function applyThemeToDOM(theme: AppTheme) {
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.setAttribute('data-theme', theme);
   }
 }
 
+export function applyUXModeToDOM(mode: UXMode) {
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.setAttribute('data-ux-mode', mode);
+  }
+}
+
 // Hydrate DOM immediately on module load to prevent visual flicker
 if (typeof window !== 'undefined') {
   applyThemeToDOM(getInitialTheme());
+  applyUXModeToDOM(getInitialUXMode());
 }
 
 export interface ProjectStoreState {
@@ -42,6 +65,7 @@ export interface ProjectStoreState {
   connectionState: ConnectionState;
   simulatedPlanStatuses: Record<string, Status>;
   activeTheme: AppTheme;
+  uxMode: UXMode;
 
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
@@ -54,6 +78,8 @@ export interface ProjectStoreState {
   setSimulatedPlanStatus: (planId: string, status: Status) => void;
   resetSimulatedStatuses: () => void;
   setTheme: (theme: AppTheme) => void;
+  setUXMode: (mode: UXMode) => void;
+  toggleUXMode: () => void;
 }
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
@@ -64,6 +90,7 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   connectionState: 'disconnected',
   simulatedPlanStatuses: {},
   activeTheme: getInitialTheme(),
+  uxMode: getInitialUXMode(),
 
   setSnapshot: (snapshot) => {
     set((prev) => {
@@ -172,5 +199,33 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
     }
     applyThemeToDOM(theme);
     set({ activeTheme: theme });
+  },
+
+  setUXMode: (mode) => {
+    if (!isValidUXMode(mode)) return;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(UX_MODE_STORAGE_KEY, mode);
+      }
+    } catch {
+      // Ignore
+    }
+    applyUXModeToDOM(mode);
+    set({ uxMode: mode });
+  },
+
+  toggleUXMode: () => {
+    set((prev) => {
+      const nextMode = prev.uxMode === 'operate' ? 'read' : 'operate';
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(UX_MODE_STORAGE_KEY, nextMode);
+        }
+      } catch {
+        // Ignore
+      }
+      applyUXModeToDOM(nextMode);
+      return { uxMode: nextMode };
+    });
   },
 }));
