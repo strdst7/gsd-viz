@@ -183,3 +183,20 @@ Plan: 02-01
     assert.equal(payload.action, 'unlink');
   });
 });
+
+describe('PlanningWatcher & Fastify server integration', () => {
+  it('initializes PlanningWatcher on server start and closes cleanly', async () => {
+    const { createServer } = await import('../src/server.js');
+    const { server, planningWatcher, sseHub } = await createServer({
+      workspaceRoot: process.cwd(),
+      enableWatcher: true,
+    });
+
+    assert.ok(planningWatcher);
+    assert.equal(typeof planningWatcher.flush, 'function');
+    assert.equal(typeof planningWatcher.close, 'function');
+
+    await server.close();
+  });
+});
+

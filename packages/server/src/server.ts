@@ -5,11 +5,14 @@ import { apiRoutes } from './routes/api.js';
 import { SSEHub } from './streaming/sse-hub.js';
 import { assertSafeWorkspacePath } from './security/sandbox.js';
 
+import { PlanningWatcher } from './watcher/planning-watcher.js';
+
 export interface ServerOptions {
   workspaceRoot?: string;
   port?: number;
   host?: string;
   heartbeatIntervalMs?: number;
+  enableWatcher?: boolean;
 }
 
 export async function createServer(options: ServerOptions = {}) {
@@ -40,6 +43,16 @@ export async function createServer(options: ServerOptions = {}) {
   // Initialize SSE Hub
   const sseHub = new SSEHub(options.heartbeatIntervalMs ?? 15000);
 
+  // Initialize Planning Watcher
+  let planningWatcher: PlanningWatcher | null = null;
+  if (options.enableWatcher !== false) {
+    planningWatcher = new PlanningWatcher({
+      workspaceRoot,
+      sseHub,
+    });
+    await planningWatcher.start();
+  }
+
   // Register API routes
   await server.register(apiRoutes, {
     workspaceRoot,
@@ -58,14 +71,18 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceRoot,
   });
 
-  // Clean up hub on server close
+  // Clean up hub and watcher on server close
   server.addHook('onClose', async () => {
+    if (planningWatcher) {
+      await planningWatcher.close();
+    }
     sseHub.close();
   });
 
   return {
     server,
     sseHub,
+    planningWatcher,
     workspaceRoot,
   };
 }
