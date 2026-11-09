@@ -14,6 +14,7 @@ export interface G6NodeData {
     tasksCount?: number;
     completedTasksCount?: number;
     requirements?: string[];
+    [key: string]: unknown;
   };
   style?: {
     labelText?: string;
@@ -24,10 +25,12 @@ export interface G6NodeData {
     size?: number | [number, number];
     labelFill?: string;
     labelFontSize?: number;
-    labelFontWeight?: string | number;
+    labelFontWeight?: 'bold' | 'normal' | 'bolder' | 'lighter' | number;
     badgeText?: string;
+    [key: string]: unknown;
   };
   combo?: string;
+  [key: string]: unknown;
 }
 
 export interface G6EdgeData {
@@ -37,6 +40,7 @@ export interface G6EdgeData {
   data?: {
     dependencyType?: 'plan' | 'phase';
     wave?: number;
+    [key: string]: unknown;
   };
   style?: {
     stroke?: string;
@@ -46,7 +50,9 @@ export interface G6EdgeData {
     labelFill?: string;
     labelFontSize?: number;
     lineDash?: number[];
+    [key: string]: unknown;
   };
+  [key: string]: unknown;
 }
 
 export interface G6ComboData {
@@ -56,6 +62,7 @@ export interface G6ComboData {
     phaseNumber?: string | number;
     phaseSlug?: string;
     status?: Status;
+    [key: string]: unknown;
   };
   style?: {
     labelText?: string;
@@ -64,7 +71,9 @@ export interface G6ComboData {
     lineWidth?: number;
     radius?: number;
     labelFill?: string;
+    [key: string]: unknown;
   };
+  [key: string]: unknown;
 }
 
 export interface MacroGraphData {
