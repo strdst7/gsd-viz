@@ -9,14 +9,26 @@ export const StreamEventTypeSchema = z.enum([
   'STATE_SNAPSHOT',
   'PHASE_UPDATED',
   'PLAN_UPDATED',
+  'FILE_CHANGED',
   'HEARTBEAT'
 ]);
 export type StreamEventType = z.infer<typeof StreamEventTypeSchema>;
+
+export const FileActionSchema = z.enum(['add', 'change', 'unlink']);
+export type FileAction = z.infer<typeof FileActionSchema>;
+
+export const FileChangedPayloadSchema = z.object({
+  filePath: z.string(),
+  action: FileActionSchema,
+  sectionHashes: z.record(z.string()).optional(),
+});
+export type FileChangedPayload = z.infer<typeof FileChangedPayloadSchema>;
 
 export const StreamEventPayloadMap = {
   STATE_SNAPSHOT: ProjectSnapshotSchema,
   PHASE_UPDATED: PhaseSchema,
   PLAN_UPDATED: PlanSchema,
+  FILE_CHANGED: FileChangedPayloadSchema,
   HEARTBEAT: z.object({
     timestamp: z.string(),
   }),
