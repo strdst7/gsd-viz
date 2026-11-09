@@ -46,6 +46,12 @@ export async function createServer(options: ServerOptions = {}) {
     sseHub,
   });
 
+  // Register Parser API routes
+  const { parserApiRoutes } = await import('./routes/parser-api.js');
+  await server.register(parserApiRoutes, {
+    workspaceRoot,
+  });
+
   // Clean up hub on server close
   server.addHook('onClose', async () => {
     sseHub.close();
