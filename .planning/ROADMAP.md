@@ -90,9 +90,9 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 04-01: AntV G6 v5 high-density Canvas/WebGL macro DAG engine with semantic zoom transitions
-- [ ] 04-02: Global Cmd+K / Ctrl+K command palette with instant fuzzy search and deep-linking navigation
-- [ ] 04-03: Hierarchical Tree and virtualized List views with faceted filtering and keyboard navigation
+- [ ] 04-01-PLAN.md — Global Cmd+K / Ctrl+K command palette with instant fuzzy search and deep-linking navigation
+- [ ] 04-02-PLAN.md — Hierarchical Tree and filterable List views with faceted filtering and keyboard navigation
+- [ ] 04-03-PLAN.md — AntV G6 v5 high-density Canvas/WebGL macro DAG engine with zoom/pan and minimap
 
 ### Phase 5: Swappable Theme Engine & UX Modes
 **Goal**: Establish distinctive visual identities and ergonomic ergonomics through 5 swappable aesthetic themes and dual Operate/Read UX modes.
