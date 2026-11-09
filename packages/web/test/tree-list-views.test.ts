@@ -36,6 +36,10 @@ describe('Tree and List Views - Filter & Flatten Engine', () => {
         phases: [],
       },
     ],
+    requirements: [
+      { id: 'REQ-01', title: 'Requirement 1', status: 'completed' },
+      { id: 'REQ-02', title: 'Requirement 2', status: 'pending' },
+    ],
     phases: [
       {
         number: 1,
