@@ -1,8 +1,12 @@
 import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
-import { Activity, FolderGit2 } from 'lucide-react';
+import { Activity, FolderGit2, Search } from 'lucide-react';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  onOpenPalette?: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const connectionState = useProjectStore((s) => s.connectionState);
 
@@ -43,6 +47,23 @@ export const Header: React.FC = () => {
           <FolderGit2 className="h-3.5 w-3.5 text-slate-400" />
           <span title={projectSnapshot?.workspaceRoot}>{displayPath}</span>
         </div>
+      </div>
+
+      {/* Center Search Trigger Button */}
+      <div className="flex-1 max-w-md mx-4 hidden sm:block">
+        <button
+          onClick={onOpenPalette}
+          type="button"
+          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-slate-600 text-xs text-slate-400 hover:text-slate-200 transition-colors shadow-inner"
+        >
+          <div className="flex items-center space-x-2">
+            <Search className="h-3.5 w-3.5 text-slate-400" />
+            <span>Search phases, plans, requirements...</span>
+          </div>
+          <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-900 rounded border border-slate-700/80">
+            ⌘K
+          </kbd>
+        </button>
       </div>
 
       <div className="flex items-center space-x-3">
