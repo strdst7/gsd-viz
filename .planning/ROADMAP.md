@@ -6,7 +6,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Core E2E Walking Skeleton** - Resilient AST parser, Fastify SSE streaming hub, and React 19 UI shell with slide-over markdown viewer
+- [x] **Phase 1: Core E2E Walking Skeleton** - Resilient AST parser, Fastify SSE streaming hub, and React 19 UI shell with slide-over markdown viewer
 - [ ] **Phase 2: Interactive 2D Graph Visualizer & State Streaming** - React Flow plan DAG, chokidar watcher, and differential State Ratchet
 - [ ] **Phase 3: Temporal Management Views** - Interactive Kanban board with @dnd-kit/react, PERT/CPM critical path Gantt, and workload matrix
 - [ ] **Phase 4: High-Density Macro Exploration & Search** - AntV G6 macro DAG, global Cmd+K command palette, and Tree/List views
@@ -36,7 +36,7 @@ Plans:
 - [x] 01-01-PLAN.md — Fastify server foundation, workspace path sandboxing, and monotonic SSE event streaming hub
 - [x] 01-02-PLAN.md — Unified AST parser engine for ROADMAP, PLAN, STATE, and REQUIREMENTS with Windows lock retry backoff
 - [x] 01-03-PLAN.md — Vite 6 + React 19 client shell with SSE event listener and unified state management
-- [ ] 01-04-PLAN.md — Slide-over markdown preview drawer with DOMPurify sanitization and syntax highlighting
+- [x] 01-04-PLAN.md — Slide-over markdown preview drawer with DOMPurify sanitization and syntax highlighting
 
 ### Phase 2: Interactive 2D Graph Visualizer & State Streaming
 **Goal**: Provide an interactive 2D node-based DAG of project execution plans with live debounced filesystem synchronization and differential state updates.
@@ -191,7 +191,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core E2E Walking Skeleton | 1/4 | In progress | - |
+| 1. Core E2E Walking Skeleton | 4/4 | Complete | 2026-11-10 |
 | 2. Interactive 2D Graph Visualizer & State Streaming | 0/3 | Not started | - |
 | 3. Temporal Management Views | 0/3 | Not started | - |
 | 4. High-Density Macro Exploration & Search | 0/3 | Not started | - |
