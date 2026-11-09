@@ -71,6 +71,12 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceRoot,
   });
 
+  // Register Analytics API routes
+  const { analyticsApiRoutes } = await import('./routes/analytics-api.js');
+  await server.register(analyticsApiRoutes, {
+    workspaceRoot,
+  });
+
   // Clean up hub and watcher on server close
   server.addHook('onClose', async () => {
     if (planningWatcher) {
