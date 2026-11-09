@@ -19,8 +19,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Real-Time Streaming & Server Hub
 
 - [x] **STREAM-01**: Fastify v5 server runs on a configurable port with CORS and security headers.
-- [ ] **STREAM-02**: `chokidar` v4 watcher monitors `.planning/` with a sliding-window debounce queue (75ms window / 250ms cap).
-- [ ] **STREAM-03**: State Ratchet calculates differential deltas using SHA-256 section hashes, avoiding full re-renders for unchanged files.
+- [x] **STREAM-02**: `chokidar` v4 watcher monitors `.planning/` with a sliding-window debounce queue (75ms window / 250ms cap).
+- [x] **STREAM-03**: State Ratchet calculates differential deltas using SHA-256 section hashes, avoiding full re-renders for unchanged files.
 - [x] **STREAM-04**: SSE / WebSocket event bus broadcasts state changes with a reconnection replay buffer.
 
 ### UI Shell, Navigation & Themes
@@ -109,8 +109,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-05 | Phase 1 | Complete |
 | INGEST-06 | Phase 1 | Complete |
 | STREAM-01 | Phase 1 | Complete |
-| STREAM-02 | Phase 2 | Pending |
-| STREAM-03 | Phase 2 | Pending |
+| STREAM-02 | Phase 2 | Complete |
+| STREAM-03 | Phase 2 | Complete |
 | STREAM-04 | Phase 1 | Complete |
 | UI-01 | Phase 1 | Complete |
 | UI-02 | Phase 5 | Pending |
