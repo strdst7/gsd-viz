@@ -1,7 +1,44 @@
+import { useEffect } from 'react';
+import { useSSE } from './hooks/use-sse.ts';
+import { useProjectStore } from './store/project-store.ts';
+import { Header } from './components/layout/Header.tsx';
+import { Sidebar } from './components/layout/Sidebar.tsx';
+import { PhaseDashboard } from './components/dashboard/PhaseDashboard.tsx';
+import { DocumentDrawer } from './components/drawer/DocumentDrawer.tsx';
+
 export default function App() {
+  // Initialize SSE event listener
+  useSSE({ url: '/api/events', autoConnect: true });
+
+  const setSnapshot = useProjectStore((s) => s.setSnapshot);
+
+  // Initial snapshot fetch on mount for immediate hydration
+  useEffect(() => {
+    fetch('/api/snapshot')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch snapshot');
+        return res.json();
+      })
+      .then((data) => {
+        if (data && data.phases) {
+          setSnapshot(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('Initial snapshot fetch failed, waiting for SSE:', err);
+      });
+  }, [setSnapshot]);
+
   return (
-    <div className="flex h-screen w-screen bg-slate-950 text-slate-100">
-      <h1 className="m-auto text-2xl font-bold">gsd-viz</h1>
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100 font-sans">
+      <Header />
+      <div className="flex flex-1 overflow-hidden relative">
+        <Sidebar />
+        <main className="flex-1 flex flex-col overflow-hidden bg-slate-950">
+          <PhaseDashboard />
+        </main>
+        <DocumentDrawer />
+      </div>
     </div>
   );
 }

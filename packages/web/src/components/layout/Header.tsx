@@ -1,0 +1,88 @@
+import React from 'react';
+import { useProjectStore } from '../../store/project-store.ts';
+import { Activity, FolderGit2 } from 'lucide-react';
+
+export const Header: React.FC = () => {
+  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const connectionState = useProjectStore((s) => s.connectionState);
+
+  // Sanitize path if sensitive (per STRIDE T-01-07 mitigation)
+  const displayPath = React.useMemo(() => {
+    if (!projectSnapshot?.workspaceRoot) return 'workspace';
+    const root = projectSnapshot.workspaceRoot;
+    // Hide user home paths or lengthy prefixes cleanly if needed
+    const normalized = root.replace(/\\/g, '/');
+    const segments = normalized.split('/');
+    if (segments.length > 3) {
+      return '.../' + segments.slice(-2).join('/');
+    }
+    return root;
+  }, [projectSnapshot?.workspaceRoot]);
+
+  return (
+    <header className="h-14 border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 flex items-center justify-between select-none">
+      <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white font-bold shadow-md shadow-cyan-500/20">
+            G
+          </div>
+          <div className="flex flex-col">
+            <span className="font-semibold text-sm tracking-tight text-white flex items-center gap-1.5">
+              gsd-viz
+              <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50">
+                preview
+              </span>
+            </span>
+            <span className="text-xs text-slate-400 font-medium">
+              {projectSnapshot?.projectName || 'Planning Visualizer'}
+            </span>
+          </div>
+        </div>
+
+        <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-slate-800/60 border border-slate-700/50 text-xs text-slate-400 font-mono">
+          <FolderGit2 className="h-3.5 w-3.5 text-slate-400" />
+          <span title={projectSnapshot?.workspaceRoot}>{displayPath}</span>
+        </div>
+      </div>
+
+      <div className="flex items-center space-x-3">
+        {/* Real-time pulsing SSE connection status badge */}
+        <div
+          className={`flex items-center space-x-2 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+            connectionState === 'connected'
+              ? 'bg-emerald-950/40 text-emerald-400 border-emerald-800/50'
+              : connectionState === 'reconnecting'
+              ? 'bg-amber-950/40 text-amber-400 border-amber-800/50'
+              : 'bg-rose-950/40 text-rose-400 border-rose-800/50'
+          }`}
+        >
+          <span className="relative flex h-2 w-2">
+            {connectionState === 'connected' && (
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            )}
+            {connectionState === 'reconnecting' && (
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            )}
+            <span
+              className={`relative inline-flex rounded-full h-2 w-2 ${
+                connectionState === 'connected'
+                  ? 'bg-emerald-500'
+                  : connectionState === 'reconnecting'
+                  ? 'bg-amber-500'
+                  : 'bg-rose-500'
+              }`}
+            ></span>
+          </span>
+          <span className="capitalize flex items-center gap-1">
+            <Activity className="h-3 w-3" />
+            {connectionState === 'connected'
+              ? 'Live Stream'
+              : connectionState === 'reconnecting'
+              ? 'Reconnecting'
+              : 'Offline'}
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+};
