@@ -15,6 +15,7 @@ export const PhaseDashboard: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const openDocument = useProjectStore((s) => s.openDocument);
+  const uxMode = useProjectStore((s) => s.uxMode);
 
   const activePhase = React.useMemo(() => {
     if (!projectSnapshot?.phases) return null;
@@ -47,22 +48,28 @@ export const PhaseDashboard: React.FC = () => {
   const completedTasks = allTasks.filter((t) => t.status === 'completed').length;
   const taskPercent = allTasks.length > 0 ? Math.round((completedTasks / allTasks.length) * 100) : 0;
 
+  const isReadMode = uxMode === 'read';
+
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6">
+    <div className={`flex-1 overflow-y-auto transition-all duration-200 ${isReadMode ? 'p-8 max-w-6xl mx-auto space-y-8' : 'p-6 space-y-6'}`}>
       {/* Active Phase Header Banner */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4 shadow-md transition-colors duration-150">
+      <div
+        className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md transition-all duration-200 ${
+          isReadMode ? 'p-7 sm:p-8 space-y-5' : 'p-5 sm:p-6 space-y-4'
+        }`}
+      >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]">
+              <span className={`text-xs font-mono font-semibold px-2 py-0.5 rounded border ${isReadMode ? 'bg-[var(--bg-muted)]/80 text-[var(--text-muted)] border-[var(--border-subtle)]' : 'bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)]'}`}>
                 Phase {String(activePhase.number).padStart(2, '0')}
               </span>
-              <span className="text-xs capitalize font-medium text-[var(--text-muted)] px-2 py-0.5 rounded bg-[var(--bg-muted)]">
+              <span className={`text-xs capitalize font-medium px-2 py-0.5 rounded ${isReadMode ? 'text-[var(--text-muted)] bg-[var(--bg-muted)]/60' : 'text-[var(--text-muted)] bg-[var(--bg-muted)]'}`}>
                 {activePhase.status}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+              <h2 className={`font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2 ${isReadMode ? 'text-2xl sm:text-3xl' : 'text-xl'}`}>
                 {activePhase.name}
               </h2>
               <button
@@ -71,7 +78,7 @@ export const PhaseDashboard: React.FC = () => {
                   const phaseSlug = activePhase.slug || `phase-${activePhase.number}`;
                   openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
                 }}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-[var(--accent-primary)] bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-[var(--accent-primary)] bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
               >
                 <FileCode className="h-3 w-3" />
                 <span>Phase Spec</span>
@@ -79,34 +86,38 @@ export const PhaseDashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Metrics */}
-          <div className="flex items-center space-x-4">
-            <div className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded-xl px-4 py-2 flex flex-col items-center">
-              <span className="text-xs text-[var(--text-muted)]">Plans</span>
-              <span className="text-lg font-bold text-[var(--text-primary)] font-mono">
+          {/* Quick Metrics (Tactical bold in Operate, Subdued & Clean in Read) */}
+          <div className="flex items-center space-x-3 sm:space-x-4">
+            <div className={`border border-[var(--border-subtle)] rounded-xl flex flex-col items-center transition-all ${isReadMode ? 'bg-[var(--bg-muted)]/40 px-3.5 py-1.5' : 'bg-[var(--bg-muted)] px-4 py-2'}`}>
+              <span className="text-[11px] text-[var(--text-muted)]">Plans</span>
+              <span className={`font-mono text-[var(--text-primary)] ${isReadMode ? 'text-base font-semibold' : 'text-lg font-bold'}`}>
                 {completedPlans}/{plans.length}
               </span>
             </div>
-            <div className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded-xl px-4 py-2 flex flex-col items-center">
-              <span className="text-xs text-[var(--text-muted)]">Tasks</span>
-              <span className="text-lg font-bold text-[var(--accent-primary)] font-mono">
+            <div className={`border border-[var(--border-subtle)] rounded-xl flex flex-col items-center transition-all ${isReadMode ? 'bg-[var(--bg-muted)]/40 px-3.5 py-1.5' : 'bg-[var(--bg-muted)] px-4 py-2'}`}>
+              <span className="text-[11px] text-[var(--text-muted)]">Tasks</span>
+              <span className={`font-mono text-[var(--accent-primary)] ${isReadMode ? 'text-base font-semibold' : 'text-lg font-bold'}`}>
                 {completedTasks}/{allTasks.length}
               </span>
             </div>
-            <div className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded-xl px-4 py-2 flex flex-col items-center">
-              <span className="text-xs text-[var(--text-muted)]">Progress</span>
-              <span className="text-lg font-bold text-emerald-400 font-mono">
+            <div className={`border border-[var(--border-subtle)] rounded-xl flex flex-col items-center transition-all ${isReadMode ? 'bg-[var(--bg-muted)]/40 px-3.5 py-1.5' : 'bg-[var(--bg-muted)] px-4 py-2'}`}>
+              <span className="text-[11px] text-[var(--text-muted)]">Progress</span>
+              <span className={`font-mono text-emerald-400 ${isReadMode ? 'text-base font-semibold' : 'text-lg font-bold'}`}>
                 {taskPercent}%
               </span>
             </div>
           </div>
         </div>
 
-        {/* Phase Goal */}
+        {/* Phase Goal (Spacious editorial callout in Read mode) */}
         {activePhase.goal && (
-          <div className="flex items-start space-x-2 text-sm text-[var(--text-primary)] bg-[var(--bg-muted)]/60 p-3 rounded-lg border border-[var(--border-subtle)]">
+          <div
+            className={`flex items-start space-x-3 text-[var(--text-primary)] bg-[var(--bg-muted)]/60 rounded-xl border border-[var(--border-subtle)] transition-all ${
+              isReadMode ? 'p-4 sm:p-5 text-base leading-relaxed' : 'p-3 text-sm leading-relaxed'
+            }`}
+          >
             <Target className="h-4 w-4 text-[var(--accent-primary)] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">{activePhase.goal}</p>
+            <p>{activePhase.goal}</p>
           </div>
         )}
 
@@ -121,7 +132,11 @@ export const PhaseDashboard: React.FC = () => {
               {activePhase.requirements.map((req) => (
                 <span
                   key={req}
-                  className="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]"
+                  className={`text-xs font-mono px-2 py-0.5 rounded-md border ${
+                    isReadMode
+                      ? 'bg-[var(--bg-muted)]/70 text-[var(--text-muted)] border-[var(--border-subtle)]'
+                      : 'bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)]'
+                  }`}
                 >
                   {req}
                 </span>

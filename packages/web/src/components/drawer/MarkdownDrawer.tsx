@@ -10,6 +10,7 @@ export const MarkdownDrawer: React.FC = () => {
   const isDrawerOpen = useProjectStore((s) => s.isDrawerOpen);
   const selectedDocumentPath = useProjectStore((s) => s.selectedDocumentPath);
   const closeDrawer = useProjectStore((s) => s.closeDrawer);
+  const uxMode = useProjectStore((s) => s.uxMode);
 
   const [rawContent, setRawContent] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -81,11 +82,18 @@ export const MarkdownDrawer: React.FC = () => {
 
   if (!isDrawerOpen || !selectedDocumentPath) return null;
 
+  // Drawer width adaptation:
+  // In read mode: expand to distraction-free reading container (md:w-[850px] lg:w-[960px] or max-w-4xl)
+  // In operate mode: standard compact tactical drawer (md:w-[680px] lg:w-[800px])
+  const drawerWidthClass = isFullScreen
+    ? 'w-full'
+    : uxMode === 'read'
+    ? 'w-full md:w-[850px] lg:w-[960px] max-w-[96vw]'
+    : 'w-full md:w-[680px] lg:w-[800px]';
+
   return (
     <div
-      className={`fixed inset-y-0 right-0 z-50 bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col transition-all duration-300 ease-in-out ${
-        isFullScreen ? 'w-full' : 'w-full md:w-[680px] lg:w-[800px]'
-      }`}
+      className={`fixed inset-y-0 right-0 z-50 bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col transition-all duration-300 ease-in-out ${drawerWidthClass}`}
     >
       {/* Header */}
       <DrawerHeader
@@ -102,13 +110,21 @@ export const MarkdownDrawer: React.FC = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Left TOC rail - visible only in rendered mode if headings exist */}
         {viewMode === 'rendered' && headings.length > 0 && !loading && !error && (
-          <aside className="w-48 lg:w-56 border-r border-slate-800/80 bg-slate-950/40 p-2 overflow-y-auto hidden sm:block shrink-0">
+          <aside
+            className={`border-r border-slate-800/80 bg-slate-950/40 p-2 overflow-y-auto hidden sm:block shrink-0 transition-all ${
+              uxMode === 'read' ? 'w-52 lg:w-60' : 'w-48 lg:w-56'
+            }`}
+          >
             <TableOfContents headings={headings} />
           </aside>
         )}
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-950/60 font-sans">
+        <div
+          className={`flex-1 overflow-y-auto bg-slate-950/60 font-sans transition-all ${
+            uxMode === 'read' ? 'p-8 sm:p-10' : 'p-6'
+          }`}
+        >
           {loading && (
             <div className="flex flex-col items-center justify-center h-64 space-y-3 text-slate-400">
               <Loader2 className="h-7 w-7 animate-spin text-cyan-400" />

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useProjectStore } from '../../store/project-store.ts';
 import { renderAndSanitizeMarkdown } from './markdown-utils.ts';
 import { Loader2 } from 'lucide-react';
 
@@ -12,6 +13,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   markdown,
   className = '',
 }) => {
+  const uxMode = useProjectStore((s) => s.uxMode);
   const [sanitizedHtml, setSanitizedHtml] = useState<string>('');
   const [rendering, setRendering] = useState<boolean>(true);
 
@@ -67,16 +69,24 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     );
   }
 
+  // Dual UX Mode typography:
+  // - Read mode: comfortable editorial typography, 65-75ch measure (max-w-[70ch] mx-auto), relaxed line-height (1.75 / leading-relaxed)
+  // - Operate mode: dense tactical layout, text-xs, max-w-none
+  const modeTypography =
+    uxMode === 'read'
+      ? 'text-sm sm:text-base leading-[1.75] max-w-[72ch] mx-auto font-serif-reading'
+      : 'text-xs leading-relaxed max-w-none';
+
   return (
     <div
-      className={`prose prose-invert prose-slate max-w-none text-xs leading-relaxed 
+      className={`prose prose-invert prose-slate ${modeTypography}
         prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-slate-100
-        prose-h1:text-lg prose-h1:border-b prose-h1:border-slate-800 prose-h1:pb-2 prose-h1:mb-3
-        prose-h2:text-sm prose-h2:border-b prose-h2:border-slate-800/60 prose-h2:pb-1 prose-h2:mt-4 prose-h2:mb-2
-        prose-h3:text-xs prose-h3:mt-3 prose-h3:mb-1.5 prose-h3:text-cyan-400
-        prose-p:text-slate-300 prose-p:my-2
-        prose-ul:my-2 prose-ul:pl-4 prose-li:my-0.5
-        prose-code:text-[11px] prose-code:bg-slate-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-cyan-300
+        prose-h1:text-lg sm:prose-h1:text-xl prose-h1:border-b prose-h1:border-slate-800 prose-h1:pb-2 prose-h1:mb-3
+        prose-h2:text-sm sm:prose-h2:text-base prose-h2:border-b prose-h2:border-slate-800/60 prose-h2:pb-1 prose-h2:mt-4 prose-h2:mb-2
+        prose-h3:text-xs sm:prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-h3:text-cyan-400
+        prose-p:text-slate-300 prose-p:my-2.5
+        prose-ul:my-2.5 prose-ul:pl-4 prose-li:my-1
+        prose-code:text-[11px] sm:prose-code:text-xs prose-code:bg-slate-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-cyan-300
         prose-pre:bg-slate-950 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-lg prose-pre:p-3 prose-pre:my-3
         prose-table:border-collapse prose-table:my-3 prose-table:w-full
         prose-th:border prose-th:border-slate-800 prose-th:bg-slate-900/80 prose-th:p-2 prose-th:text-left prose-th:text-slate-200
