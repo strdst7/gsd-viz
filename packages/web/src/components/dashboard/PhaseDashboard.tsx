@@ -50,19 +50,19 @@ export const PhaseDashboard: React.FC = () => {
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
       {/* Active Phase Header Banner */}
-      <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 space-y-4 shadow-md">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4 shadow-md transition-colors duration-150">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
+              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]">
                 Phase {String(activePhase.number).padStart(2, '0')}
               </span>
-              <span className="text-xs capitalize font-medium text-slate-400 px-2 py-0.5 rounded bg-slate-800/80">
+              <span className="text-xs capitalize font-medium text-[var(--text-muted)] px-2 py-0.5 rounded bg-[var(--bg-muted)]">
                 {activePhase.status}
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
                 {activePhase.name}
               </h2>
               <button
@@ -71,7 +71,7 @@ export const PhaseDashboard: React.FC = () => {
                   const phaseSlug = activePhase.slug || `phase-${activePhase.number}`;
                   openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
                 }}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 hover:bg-cyan-900/40 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-[var(--accent-primary)] bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
               >
                 <FileCode className="h-3 w-3" />
                 <span>Phase Spec</span>
@@ -81,20 +81,20 @@ export const PhaseDashboard: React.FC = () => {
 
           {/* Quick Metrics */}
           <div className="flex items-center space-x-4">
-            <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-2 flex flex-col items-center">
-              <span className="text-xs text-slate-400">Plans</span>
-              <span className="text-lg font-bold text-white font-mono">
+            <div className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded-xl px-4 py-2 flex flex-col items-center">
+              <span className="text-xs text-[var(--text-muted)]">Plans</span>
+              <span className="text-lg font-bold text-[var(--text-primary)] font-mono">
                 {completedPlans}/{plans.length}
               </span>
             </div>
-            <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-2 flex flex-col items-center">
-              <span className="text-xs text-slate-400">Tasks</span>
-              <span className="text-lg font-bold text-cyan-400 font-mono">
+            <div className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded-xl px-4 py-2 flex flex-col items-center">
+              <span className="text-xs text-[var(--text-muted)]">Tasks</span>
+              <span className="text-lg font-bold text-[var(--accent-primary)] font-mono">
                 {completedTasks}/{allTasks.length}
               </span>
             </div>
-            <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-2 flex flex-col items-center">
-              <span className="text-xs text-slate-400">Progress</span>
+            <div className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded-xl px-4 py-2 flex flex-col items-center">
+              <span className="text-xs text-[var(--text-muted)]">Progress</span>
               <span className="text-lg font-bold text-emerald-400 font-mono">
                 {taskPercent}%
               </span>
@@ -104,8 +104,8 @@ export const PhaseDashboard: React.FC = () => {
 
         {/* Phase Goal */}
         {activePhase.goal && (
-          <div className="flex items-start space-x-2 text-sm text-slate-300 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80">
-            <Target className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+          <div className="flex items-start space-x-2 text-sm text-[var(--text-primary)] bg-[var(--bg-muted)]/60 p-3 rounded-lg border border-[var(--border-subtle)]">
+            <Target className="h-4 w-4 text-[var(--accent-primary)] shrink-0 mt-0.5" />
             <p className="leading-relaxed">{activePhase.goal}</p>
           </div>
         )}
@@ -113,15 +113,15 @@ export const PhaseDashboard: React.FC = () => {
         {/* Phase Requirements */}
         {activePhase.requirements && activePhase.requirements.length > 0 && (
           <div className="flex items-center space-x-2 pt-1 flex-wrap gap-y-2">
-            <span className="text-xs font-semibold text-slate-400 flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               Requirements:
             </span>
             <div className="flex flex-wrap gap-1.5">
               {activePhase.requirements.map((req) => (
                 <span
                   key={req}
-                  className="text-xs font-mono px-2 py-0.5 rounded-md bg-cyan-950/60 text-cyan-300 border border-cyan-800/60"
+                  className="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]"
                 >
                   {req}
                 </span>
@@ -132,13 +132,13 @@ export const PhaseDashboard: React.FC = () => {
 
         {/* Overall Task Progress Bar */}
         <div className="space-y-1.5 pt-2">
-          <div className="flex justify-between text-xs text-slate-400 font-mono">
+          <div className="flex justify-between text-xs text-[var(--text-muted)] font-mono">
             <span>Overall Execution Completion</span>
             <span>{taskPercent}%</span>
           </div>
-          <div className="w-full bg-slate-800/80 rounded-full h-2 overflow-hidden">
+          <div className="w-full bg-[var(--bg-muted)] rounded-full h-2 overflow-hidden border border-[var(--border-subtle)]">
             <div
-              className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-2 rounded-full transition-all duration-500"
+              className="bg-[var(--accent-primary)] h-2 rounded-full transition-all duration-500 shadow-sm shadow-[var(--accent-glow)]"
               style={{ width: `${taskPercent}%` }}
             />
           </div>

@@ -45,11 +45,11 @@ export default function App() {
   }, [setSnapshot]);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100 font-sans">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans transition-colors duration-150">
       <Header onOpenPalette={() => setIsPaletteOpen(true)} />
       <div className="flex flex-1 overflow-hidden relative">
         <Sidebar />
-        <main className="flex-1 flex flex-col overflow-hidden bg-slate-950">
+        <main className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-canvas)]">
           <PhaseDashboard />
         </main>
         <MarkdownDrawer />

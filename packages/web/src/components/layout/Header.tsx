@@ -25,27 +25,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
   }, [projectSnapshot?.workspaceRoot]);
 
   return (
-    <header className="h-14 border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 flex items-center justify-between select-none">
+    <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white font-bold shadow-md shadow-cyan-500/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--bg-canvas)] font-bold shadow-md shadow-[var(--accent-glow)]">
             G
           </div>
           <div className="flex flex-col">
-            <span className="font-semibold text-sm tracking-tight text-white flex items-center gap-1.5">
+            <span className="font-semibold text-sm tracking-tight text-[var(--text-primary)] flex items-center gap-1.5">
               gsd-viz
-              <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50">
+              <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]">
                 preview
               </span>
             </span>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-[var(--text-muted)] font-medium">
               {projectSnapshot?.projectName || 'Planning Visualizer'}
             </span>
           </div>
         </div>
 
-        <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-slate-800/60 border border-slate-700/50 text-xs text-slate-400 font-mono">
-          <FolderGit2 className="h-3.5 w-3.5 text-slate-400" />
+        <div className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] font-mono">
+          <FolderGit2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
           <span title={projectSnapshot?.workspaceRoot}>{displayPath}</span>
         </div>
       </div>
@@ -55,13 +55,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
         <button
           onClick={onOpenPalette}
           type="button"
-          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-slate-600 text-xs text-slate-400 hover:text-slate-200 transition-colors shadow-inner"
+          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-[var(--bg-muted)] hover:opacity-90 border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all shadow-inner cursor-pointer"
         >
           <div className="flex items-center space-x-2">
-            <Search className="h-3.5 w-3.5 text-slate-400" />
+            <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             <span>Search phases, plans, requirements...</span>
           </div>
-          <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-900 rounded border border-slate-700/80">
+          <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] rounded border border-[var(--border-subtle)]">
             ⌘K
           </kbd>
         </button>

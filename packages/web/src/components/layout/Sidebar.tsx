@@ -45,13 +45,13 @@ export const Sidebar: React.FC = () => {
   const milestones = projectSnapshot?.milestones || [];
 
   return (
-    <aside className="w-64 border-r border-slate-800 bg-slate-900/50 flex flex-col h-full select-none">
-      <div className="p-3 border-b border-slate-800 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <Layers className="h-3.5 w-3.5 text-cyan-400" />
+    <aside className="w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col h-full select-none transition-colors duration-150">
+      <div className="p-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+          <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
           Roadmap & Phases
         </span>
-        <span className="text-xs text-slate-500 font-mono">
+        <span className="text-xs text-[var(--text-muted)] font-mono">
           {phases.length} phases
         </span>
       </div>
@@ -59,18 +59,18 @@ export const Sidebar: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-2 space-y-4">
         {milestones.length > 0 && (
           <div className="space-y-1">
-            <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 px-2 py-1">
+            <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] px-2 py-1">
               Milestones
             </div>
             {milestones.map((m) => (
               <div
                 key={m.id}
-                className="px-2.5 py-1.5 rounded-md bg-slate-800/40 border border-slate-700/40 flex items-center justify-between text-xs"
+                className="px-2.5 py-1.5 rounded-md bg-[var(--bg-muted)] border border-[var(--border-subtle)] flex items-center justify-between text-xs"
               >
                 <div className="flex flex-col truncate">
-                  <span className="font-medium text-slate-200 truncate">{m.name}</span>
+                  <span className="font-medium text-[var(--text-primary)] truncate">{m.name}</span>
                   {m.version && (
-                    <span className="text-[10px] text-slate-400 font-mono">{m.version}</span>
+                    <span className="text-[10px] text-[var(--text-muted)] font-mono">{m.version}</span>
                   )}
                 </div>
                 <StatusBadge status={m.status} />
@@ -80,12 +80,12 @@ export const Sidebar: React.FC = () => {
         )}
 
         <div className="space-y-1">
-          <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 px-2 py-1">
+          <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] px-2 py-1">
             Phases
           </div>
 
           {phases.length === 0 ? (
-            <div className="p-4 text-center text-xs text-slate-400">
+            <div className="p-4 text-center text-xs text-[var(--text-muted)]">
               No phases loaded yet.
             </div>
           ) : (
@@ -100,15 +100,15 @@ export const Sidebar: React.FC = () => {
                   key={phaseKey}
                   type="button"
                   onClick={() => selectPhase(phaseKey)}
-                  className={`w-full text-left rounded-lg p-2.5 transition-all flex flex-col gap-1.5 border ${
+                  className={`w-full text-left rounded-lg p-2.5 transition-all flex flex-col gap-1.5 border cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-950/40 border-cyan-500/50 text-white shadow-sm shadow-cyan-900/30'
-                      : 'border-transparent hover:bg-slate-800/60 hover:border-slate-700/60 text-slate-300'
+                      ? 'bg-[var(--bg-muted)] border-[var(--accent-primary)] text-[var(--text-primary)] shadow-sm shadow-[var(--accent-glow)]'
+                      : 'border-transparent hover:bg-[var(--bg-muted)] hover:border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="text-xs font-semibold truncate flex items-center gap-1.5">
-                      <span className="font-mono text-cyan-400 text-[11px]">
+                      <span className="font-mono text-[var(--accent-primary)] text-[11px]">
                         P{String(phase.number).padStart(2, '0')}
                       </span>
                       <span className="truncate">{phase.name}</span>
@@ -122,21 +122,21 @@ export const Sidebar: React.FC = () => {
                           const phaseSlug = phase.slug || `phase-${phase.number}`;
                           openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
                         }}
-                        className="p-1 rounded text-slate-500 hover:text-cyan-400 hover:bg-slate-800/80 transition-colors cursor-pointer"
+                        className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
                       >
                         <FileText className="h-3 w-3" />
                       </button>
                       <ChevronRight
                         className={`h-3.5 w-3.5 transition-transform ${
-                          isSelected ? 'rotate-90 text-cyan-400' : 'text-slate-500'
+                          isSelected ? 'rotate-90 text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'
                         }`}
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                     <StatusBadge status={phase.status} />
-                    <span className="font-mono text-[10px] text-slate-400">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       {completedPlansCount}/{plansCount} plans
                     </span>
                   </div>
