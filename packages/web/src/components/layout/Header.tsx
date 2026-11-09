@@ -2,6 +2,7 @@ import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { Activity, FolderGit2, Search } from 'lucide-react';
 import { ThemeSelector } from '../theme/ThemeSelector.tsx';
+import { ModeToggle } from '../mode/ModeToggle.tsx';
 
 interface HeaderProps {
   onOpenPalette?: () => void;
@@ -68,6 +69,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
       </div>
 
       <div className="flex items-center space-x-3">
+        {/* Dual UX Mode Toggle (Operate vs Read) */}
+        <ModeToggle />
+
         {/* Swappable Visual Theme Selector Dropdown */}
         <ThemeSelector />
 
