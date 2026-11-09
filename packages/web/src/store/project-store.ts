@@ -1,7 +1,38 @@
 import { create } from 'zustand';
 import type { ProjectSnapshot, Phase, Plan, Status } from '@gsd-viz/shared';
+import { type AppTheme, isValidTheme } from '../components/theme/theme-types.ts';
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
+
+const THEME_STORAGE_KEY = 'gsd-theme';
+
+export function getInitialTheme(): AppTheme {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored && isValidTheme(stored)) {
+        return stored;
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        return 'paper';
+      }
+    }
+  } catch {
+    // Ignore localStorage access failures in restricted environments
+  }
+  return 'obsidian';
+}
+
+export function applyThemeToDOM(theme: AppTheme) {
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+}
+
+// Hydrate DOM immediately on module load to prevent visual flicker
+if (typeof window !== 'undefined') {
+  applyThemeToDOM(getInitialTheme());
+}
 
 export interface ProjectStoreState {
   projectSnapshot: ProjectSnapshot | null;
@@ -10,6 +41,7 @@ export interface ProjectStoreState {
   isDrawerOpen: boolean;
   connectionState: ConnectionState;
   simulatedPlanStatuses: Record<string, Status>;
+  activeTheme: AppTheme;
 
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
@@ -21,6 +53,7 @@ export interface ProjectStoreState {
   setConnectionState: (state: ConnectionState) => void;
   setSimulatedPlanStatus: (planId: string, status: Status) => void;
   resetSimulatedStatuses: () => void;
+  setTheme: (theme: AppTheme) => void;
 }
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
@@ -30,6 +63,7 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   isDrawerOpen: false,
   connectionState: 'disconnected',
   simulatedPlanStatuses: {},
+  activeTheme: getInitialTheme(),
 
   setSnapshot: (snapshot) => {
     set((prev) => {
@@ -126,4 +160,17 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
     set({
       simulatedPlanStatuses: {},
     }),
+
+  setTheme: (theme) => {
+    if (!isValidTheme(theme)) return;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      }
+    } catch {
+      // Ignore
+    }
+    applyThemeToDOM(theme);
+    set({ activeTheme: theme });
+  },
 }));

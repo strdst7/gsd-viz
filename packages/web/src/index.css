@@ -4,6 +4,82 @@
   :root {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
+
+    /* Default Fallback / Obsidian Dark tokens */
+    --bg-canvas: #0b0d13;
+    --bg-surface: #161a23;
+    --bg-muted: #1f2430;
+    --border-subtle: #2d3342;
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-primary: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.25);
+  }
+
+  /* 1. Cyberpunk Theme */
+  [data-theme="cyberpunk"] {
+    --bg-canvas: #050508;
+    --bg-surface: #0e0e1a;
+    --bg-muted: #1a1a2e;
+    --border-subtle: #2e1d44;
+    --border-glow: #ff0055;
+    --text-primary: #ffffff;
+    --text-muted: #a6adbb;
+    --accent-primary: #00f0ff;
+    --accent-secondary: #ff0055;
+    --accent-glow: rgba(0, 240, 255, 0.35);
+  }
+
+  /* 2. Blueprint Theme */
+  [data-theme="blueprint"] {
+    --bg-canvas: #0a192f;
+    --bg-surface: #112240;
+    --bg-muted: #1e3a63;
+    --border-subtle: #233554;
+    --border-glow: #64ffda;
+    --text-primary: #e6f1ff;
+    --text-muted: #8892b0;
+    --accent-primary: #64ffda;
+    --accent-glow: rgba(100, 255, 218, 0.25);
+  }
+
+  /* 3. Obsidian Dark Theme */
+  [data-theme="obsidian"] {
+    --bg-canvas: #0b0d13;
+    --bg-surface: #161a23;
+    --bg-muted: #1f2430;
+    --border-subtle: #2d3342;
+    --border-glow: #10b981;
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-primary: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.25);
+  }
+
+  /* 4. Crisp Paper (Light editorial) */
+  [data-theme="paper"] {
+    --bg-canvas: #fcfbf7;
+    --bg-surface: #ffffff;
+    --bg-muted: #f3f1e9;
+    --border-subtle: #e2ded4;
+    --border-glow: #0284c7;
+    --text-primary: #1a1a1a;
+    --text-muted: #57534e;
+    --accent-primary: #0284c7;
+    --accent-glow: rgba(2, 132, 199, 0.2);
+  }
+
+  /* 5. Terminal HUD (Phosphor monochrome CRT) */
+  [data-theme="terminal"] {
+    --bg-canvas: #0c100c;
+    --bg-surface: #141c14;
+    --bg-muted: #1a261a;
+    --border-subtle: #1e381e;
+    --border-glow: #00ff66;
+    --text-primary: #52ff8f;
+    --text-muted: #2f9e57;
+    --accent-primary: #00ff66;
+    --accent-glow: rgba(0, 255, 102, 0.3);
   }
 }
 
@@ -11,25 +87,26 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background-color: #020617;
-  color: #f8fafc;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Custom scrollbars for dense layout */
+/* Custom scrollbars adapted to active theme variables */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--border-subtle);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--accent-primary);
 }
