@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { PlanCard } from './PlanCard.tsx';
 import { GraphCanvas } from '../graph/GraphCanvas.tsx';
-import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode, LayoutGrid, Network } from 'lucide-react';
+import { KanbanBoard } from '../temporal/kanban/KanbanBoard.tsx';
+import { GanttChart } from '../temporal/gantt/GanttChart.tsx';
+import { WorkloadMatrix } from '../temporal/workload/WorkloadMatrix.tsx';
+import { ViewModeTabs, type ViewMode } from '../layout/ViewModeTabs.tsx';
+import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-react';
 
 export const PhaseDashboard: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
@@ -21,6 +25,8 @@ export const PhaseDashboard: React.FC = () => {
     );
   }, [projectSnapshot?.phases, selectedPhaseId]);
 
+  const [viewMode, setViewMode] = useState<ViewMode>('graph');
+
   if (!activePhase) {
     return (
       <div className="flex-1 flex items-center justify-center p-8 text-slate-400">
@@ -37,8 +43,6 @@ export const PhaseDashboard: React.FC = () => {
   const allTasks = plans.flatMap((p) => p.tasks || []);
   const completedTasks = allTasks.filter((t) => t.status === 'completed').length;
   const taskPercent = allTasks.length > 0 ? Math.round((completedTasks / allTasks.length) * 100) : 0;
-
-  const [viewMode, setViewMode] = useState<'graph' | 'grid'>('graph');
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -138,67 +142,72 @@ export const PhaseDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Plans Section */}
+      {/* Main View Area with Global ViewModeTabs */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h3 className="text-base font-semibold text-white flex items-center gap-2">
               <ListChecks className="h-4 w-4 text-cyan-400" />
-              Execution Plans ({plans.length})
+              Phase Management View
             </h3>
             <span className="text-xs text-slate-400 font-mono hidden sm:inline">
-              {completedPlans} of {plans.length} completed
+              {completedPlans} of {plans.length} plans completed
             </span>
           </div>
 
-          {/* View switcher: 2D Graph vs Card Grid */}
-          <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode('graph')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                viewMode === 'graph'
-                  ? 'bg-cyan-500 text-slate-950 font-semibold shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Network className="h-3.5 w-3.5" />
-              <span>2D Graph</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-cyan-500 text-slate-950 font-semibold shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span>Grid View</span>
-            </button>
-          </div>
+          {/* Global View Navigation Switcher */}
+          <ViewModeTabs activeView={viewMode} onViewChange={setViewMode} />
         </div>
 
         {plans.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-slate-500 text-sm">
             No plan files discovered for this phase yet.
           </div>
-        ) : viewMode === 'graph' ? (
-          <div className="h-[480px] w-full rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden relative shadow-inner">
-            <GraphCanvas
-              phase={activePhase}
-              onNodeSelect={(plan) => {
-                const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
-                openDocument(pathGuess);
-              }}
-            />
-          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {plans.map((plan) => (
-              <PlanCard key={plan.id} plan={plan} />
-            ))}
+          <div className="transition-all duration-150">
+            {viewMode === 'graph' && (
+              <div className="h-[520px] w-full rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden relative shadow-inner">
+                <GraphCanvas
+                  phase={activePhase}
+                  onNodeSelect={(plan) => {
+                    const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+                    openDocument(pathGuess);
+                  }}
+                />
+              </div>
+            )}
+
+            {viewMode === 'grid' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {plans.map((plan) => (
+                  <PlanCard key={plan.id} plan={plan} />
+                ))}
+              </div>
+            )}
+
+            {viewMode === 'kanban' && (
+              <div className="h-[620px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                <KanbanBoard />
+              </div>
+            )}
+
+            {viewMode === 'gantt' && (
+              <div className="h-[620px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                <GanttChart
+                  phase={activePhase}
+                  onSelectPlan={(planId) => {
+                    const path = `.planning/phases/${activePhase.slug}/${planId}-PLAN.md`;
+                    openDocument(path);
+                  }}
+                />
+              </div>
+            )}
+
+            {viewMode === 'workload' && (
+              <div className="min-h-[520px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+                <WorkloadMatrix plans={plans} />
+              </div>
+            )}
           </div>
         )}
       </div>
