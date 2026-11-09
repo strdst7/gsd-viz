@@ -100,8 +100,8 @@ export function calculateMilestoneDrift(snapshot: ProjectSnapshot): Anomaly[] {
     // If all phases in milestone are complete but milestone status is not completed, or vice versa
     const milestonePhases = milestone.phases || [];
     if (milestonePhases.length > 0) {
-      const allPhasesComplete = milestonePhases.every((p) => p.status === 'completed');
-      if (allPhasesComplete && milestone.status !== 'completed') {
+      const allPhasesComplete = milestonePhases.every((p) => (p.status as string) === 'completed');
+      if (allPhasesComplete && (milestone.status as string) !== 'completed') {
         // Milestone is ready to archive or complete
       }
     }

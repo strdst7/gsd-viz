@@ -146,3 +146,17 @@ export const BottleneckMetricSchema = z.object({
   dependentCount: z.number(),
 });
 export type BottleneckMetric = z.infer<typeof BottleneckMetricSchema>;
+
+export const ConsolidatedAlertSchema = z.object({
+  fingerprint: z.string(),
+  type: AnomalyTypeSchema,
+  severity: AlertSeveritySchema,
+  title: z.string(),
+  message: z.string(),
+  count: z.number().default(1),
+  affectedNodes: z.array(z.string()),
+  firstSeen: z.string(),
+  lastSeen: z.string(),
+});
+export type ConsolidatedAlert = z.infer<typeof ConsolidatedAlertSchema>;
+
