@@ -100,3 +100,41 @@ export const ProjectSnapshotSchema = z.object({
   lastUpdated: z.string(),
 });
 export type ProjectSnapshot = z.infer<typeof ProjectSnapshotSchema>;
+
+// ==========================================
+// Anomaly & Alert Domain Schemas (Phase 6)
+// ==========================================
+
+export const EdgeTypeSchema = z.enum(['BLOCKS', 'REFERENCES']);
+export type EdgeType = z.infer<typeof EdgeTypeSchema>;
+
+export const DependencyEdgeSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  type: EdgeTypeSchema,
+});
+export type DependencyEdge = z.infer<typeof DependencyEdgeSchema>;
+
+export const AlertSeveritySchema = z.enum(['info', 'warning', 'critical']);
+export type AlertSeverity = z.infer<typeof AlertSeveritySchema>;
+
+export const AnomalyTypeSchema = z.enum([
+  'circular_dependency',
+  'unmapped_requirement',
+  'missing_dependency',
+  'bottleneck',
+  'milestone_drift',
+]);
+export type AnomalyType = z.infer<typeof AnomalyTypeSchema>;
+
+export const AnomalySchema = z.object({
+  id: z.string(),
+  type: AnomalyTypeSchema,
+  severity: AlertSeveritySchema,
+  title: z.string(),
+  description: z.string(),
+  affectedNodes: z.array(z.string()),
+  cyclePath: z.array(z.string()).optional(),
+  timestamp: z.string(),
+});
+export type Anomaly = z.infer<typeof AnomalySchema>;
