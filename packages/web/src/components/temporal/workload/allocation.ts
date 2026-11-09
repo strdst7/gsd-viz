@@ -42,7 +42,7 @@ export const OVERALLOCATION_WAVE_TOTAL_THRESHOLD = 12;
  * - Plan definition / spec analysis tasks or planner tasks map to gsd-planner.
  * - Tasks of type 'tracer' or 'auto' (code implementation / refactor) map to gsd-executor.
  */
-export function determineTaskAgentType(task: Task, wave: number, plan: Plan): AgentType {
+export function determineTaskAgentType(task: Task, wave: number, _plan?: Plan): AgentType {
   const taskName = (task.name || '').toLowerCase();
   const taskAction = (task.action || '').toLowerCase();
   const taskType = task.type;
