@@ -1,0 +1,78 @@
+import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { assertSafeWorkspacePath, PathTraversalError } from '../security/sandbox.js';
+import { readFileWithRetry } from '../parser/retry.js';
+
+export interface ContentApiOptions {
+  workspaceRoot: string;
+}
+
+export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
+  fastify: FastifyInstance,
+  options: ContentApiOptions
+) => {
+  const { workspaceRoot } = options;
+
+  const handleFileContent = async (req: any, reply: any) => {
+    const queryPath = (req.query as { path?: string })?.path;
+
+    if (!queryPath || typeof queryPath !== 'string' || queryPath.trim() === '') {
+      return reply.status(400).send({
+        error: 'Missing required query parameter: path',
+      });
+    }
+
+    let safePath: string;
+    try {
+      safePath = assertSafeWorkspacePath(queryPath, workspaceRoot);
+    } catch (err: any) {
+      if (err instanceof PathTraversalError || err?.code === 'ERR_PATH_TRAVERSAL') {
+        return reply.status(403).send({
+          error: 'Access denied: Path outside workspace sandbox',
+          message: err.message,
+        });
+      }
+      return reply.status(403).send({
+        error: 'Access denied',
+        message: err?.message || String(err),
+      });
+    }
+
+    try {
+      const stats = await fs.stat(safePath);
+      if (!stats.isFile()) {
+        return reply.status(400).send({
+          error: 'Specified path is not a regular file',
+          path: queryPath,
+        });
+      }
+
+      const content = await readFileWithRetry(safePath);
+
+      // Compute relative path from workspace root for clean client presentation
+      const relativePath = path.relative(workspaceRoot, safePath).split(path.sep).join('/');
+
+      return {
+        path: relativePath,
+        content,
+        size: stats.size,
+        modifiedTime: stats.mtime.toISOString(),
+      };
+    } catch (err: any) {
+      if (err?.code === 'ENOENT') {
+        return reply.status(404).send({
+          error: `File not found: ${queryPath}`,
+        });
+      }
+      return reply.status(500).send({
+        error: 'Failed to read file content',
+        message: err?.message || String(err),
+      });
+    }
+  };
+
+  // Support both /api/content and /api/file as specified in plan and prompt
+  fastify.get('/api/content', handleFileContent);
+  fastify.get('/api/file', handleFileContent);
+};

@@ -52,6 +52,12 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceRoot,
   });
 
+  // Register Content API routes
+  const { contentApiRoutes } = await import('./routes/content-api.js');
+  await server.register(contentApiRoutes, {
+    workspaceRoot,
+  });
+
   // Clean up hub on server close
   server.addHook('onClose', async () => {
     sseHub.close();
