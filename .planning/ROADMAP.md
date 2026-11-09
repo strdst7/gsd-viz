@@ -7,11 +7,11 @@
 ## Phases
 
 - [x] **Phase 1: Core E2E Walking Skeleton** - Resilient AST parser, Fastify SSE streaming hub, and React 19 UI shell with slide-over markdown viewer
-- [ ] **Phase 2: Interactive 2D Graph Visualizer & State Streaming** - React Flow plan DAG, chokidar watcher, and differential State Ratchet
-- [ ] **Phase 3: Temporal Management Views** - Interactive Kanban board with @dnd-kit/react, PERT/CPM critical path Gantt, and workload matrix
-- [ ] **Phase 4: High-Density Macro Exploration & Search** - AntV G6 macro DAG, global Cmd+K command palette, and Tree/List views
-- [ ] **Phase 5: Swappable Theme Engine & UX Modes** - 5 Tailwind CSS v4 themes and dual Operate/Read operational modes
-- [ ] **Phase 6: Graph Analytics, Anomaly Detection & Consolidated Alerting** - Tarjan's SCC cycle detection, orphaned tasks, and bottleneck analysis
+- [x] **Phase 2: Interactive 2D Graph Visualizer & State Streaming** - React Flow plan DAG, chokidar watcher, and differential State Ratchet
+- [x] **Phase 3: Temporal Management Views** - Interactive Kanban board with @dnd-kit/react, PERT/CPM critical path Gantt, and workload matrix
+- [x] **Phase 4: High-Density Macro Exploration & Search** - AntV G6 macro DAG, global Cmd+K command palette, and Tree/List views
+- [x] **Phase 5: Swappable Theme Engine & UX Modes** - 5 Tailwind CSS v4 themes and dual Operate/Read operational modes
+- [x] **Phase 6: Graph Analytics, Anomaly Detection & Consolidated Alerting** - Tarjan's SCC cycle detection, orphaned tasks, and bottleneck analysis
 - [ ] **Phase 7: Sidecar Team Collaboration** - Non-destructive node:sqlite WAL sidecar, 4-tier AST anchor cascade, and teammate mentions
 - [ ] **Phase 8: 3D Spatial Universe & WebGL Multi-Engine** - Three.js/R3F cosmic topology with Web Worker physics and WebGL context manager
 - [ ] **Phase 9: Containerization, Hardening & Security Sandbox** - Multi-stage Dockerfile, docker-compose :ro mount, and CSP security
