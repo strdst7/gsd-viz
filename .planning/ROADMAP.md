@@ -126,9 +126,9 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 06-01: In-memory graph analytics engine with Tarjan's SCC cycle detection for typed BLOCKS edges and orphan task discovery
-- [ ] 06-02: Brandes' betweenness centrality calculation and PERT/CPM milestone drift detection
-- [ ] 06-03: Consolidated alerting engine with 3.5s hysteresis window, fingerprint deduplication, and UI notification banner
+- [ ] 06-01-PLAN.md — In-memory graph analytics engine with Tarjan's SCC cycle detection for typed BLOCKS edges and orphan task/requirement discovery
+- [ ] 06-02-PLAN.md — Brandes' betweenness centrality calculation, milestone drift detection, and GET /api/analytics/alerts endpoint
+- [ ] 06-03-PLAN.md — Consolidated alerting engine with 3.5s hysteresis window, fingerprint deduplication, Header Alerts Center, and node warning overlays
 
 ### Phase 7: Sidecar Team Collaboration
 **Goal**: Provide non-destructive team collaboration, annotations, and threaded comments persisted in a sidecar SQLite database with resilient 4-tier AST anchors.
