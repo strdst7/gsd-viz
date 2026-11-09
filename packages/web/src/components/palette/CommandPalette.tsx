@@ -1,0 +1,240 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useProjectStore } from '../../store/project-store.ts';
+import {
+  buildSearchIndex,
+  searchItems,
+  type SearchItem,
+  type SearchCategory,
+} from './search-engine.ts';
+import {
+  Search,
+  Folder,
+  FileText,
+  CheckSquare,
+  Shield,
+  BookOpen,
+  X,
+  CornerDownLeft,
+} from 'lucide-react';
+
+interface CommandPaletteProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const CATEGORY_ICONS: Record<SearchCategory, React.ComponentType<{ className?: string }>> = {
+  phase: Folder,
+  plan: FileText,
+  task: CheckSquare,
+  requirement: Shield,
+  document: BookOpen,
+};
+
+const CATEGORY_COLORS: Record<SearchCategory, string> = {
+  phase: 'text-purple-400 bg-purple-950/40 border-purple-800/50',
+  plan: 'text-blue-400 bg-blue-950/40 border-blue-800/50',
+  task: 'text-cyan-400 bg-cyan-950/40 border-cyan-800/50',
+  requirement: 'text-amber-400 bg-amber-950/40 border-amber-800/50',
+  document: 'text-emerald-400 bg-emerald-950/40 border-emerald-800/50',
+};
+
+export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const selectPhase = useProjectStore((s) => s.selectPhase);
+  const openDocument = useProjectStore((s) => s.openDocument);
+
+  // Build in-memory index from snapshot
+  const searchIndex = useMemo(() => {
+    return buildSearchIndex(projectSnapshot);
+  }, [projectSnapshot]);
+
+  // Compute matching results
+  const results = useMemo(() => {
+    return searchItems(searchIndex, query, 40);
+  }, [searchIndex, query]);
+
+  // Reset selected item on query change or open
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query, isOpen]);
+
+  // Auto-focus input on open and lock body scroll
+  useEffect(() => {
+    if (isOpen) {
+      setQuery('');
+      setSelectedIndex(0);
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 50);
+
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      return () => {
+        clearTimeout(timer);
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [isOpen]);
+
+  // Scroll active item into view
+  useEffect(() => {
+    if (listRef.current) {
+      const activeEl = listRef.current.querySelector('[data-active="true"]') as HTMLElement | null;
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }, [selectedIndex]);
+
+  const handleSelect = (item: SearchItem) => {
+    if (item.phaseId) {
+      selectPhase(item.phaseId);
+    }
+    if (item.path) {
+      openDocument(item.path);
+    }
+    onClose();
+  };
+
+  // Keyboard navigation inside palette
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (results.length > 0 ? (prev + 1) % results.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (results.length > 0 ? (prev - 1 + results.length) % results.length : 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (results[selectedIndex]) {
+        handleSelect(results[selectedIndex]);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/75 backdrop-blur-sm transition-opacity"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl overflow-hidden rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl shadow-black/80 flex flex-col max-h-[75vh]"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={handleKeyDown}
+      >
+        {/* Search Input Bar */}
+        <div className="flex items-center px-4 py-3.5 border-b border-slate-800 bg-slate-900/90 gap-3">
+          <Search className="h-5 w-5 text-slate-400 shrink-0" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search phases, plans, tasks, requirements, documents..."
+            className="w-full bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none"
+          />
+          {query ? (
+            <button
+              onClick={() => setQuery('')}
+              className="text-slate-500 hover:text-slate-300 p-1 rounded-md"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-800 rounded border border-slate-700">
+              ESC
+            </kbd>
+          )}
+        </div>
+
+        {/* Results List */}
+        <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1">
+          {results.length === 0 ? (
+            <div className="py-12 text-center text-slate-500 text-sm">
+              No matching items found for <span className="text-slate-300 font-medium">"{query}"</span>
+            </div>
+          ) : (
+            results.map((item, idx) => {
+              const isSelected = idx === selectedIndex;
+              const Icon = CATEGORY_ICONS[item.category] || FileText;
+              const badgeStyle = CATEGORY_COLORS[item.category] || 'text-slate-400 bg-slate-800 border-slate-700';
+
+              return (
+                <div
+                  key={item.id}
+                  data-active={isSelected}
+                  onClick={() => handleSelect(item)}
+                  onMouseEnter={() => setSelectedIndex(idx)}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'bg-slate-800 text-white border border-cyan-500/30'
+                      : 'text-slate-300 hover:bg-slate-800/50'
+                  }`}
+                >
+                  <div className="flex items-center space-x-3 min-w-0">
+                    <div
+                      className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 border ${badgeStyle}`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-medium truncate">{item.title}</span>
+                      {item.subtitle && (
+                        <span className="text-xs text-slate-400 truncate">{item.subtitle}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-2 shrink-0 ml-3">
+                    {item.badge && (
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full uppercase bg-slate-800/80 text-slate-300 border border-slate-700/60">
+                        {item.badge}
+                      </span>
+                    )}
+                    {isSelected && (
+                      <CornerDownLeft className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer info bar */}
+        <div className="px-4 py-2 border-t border-slate-800/80 bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="flex items-center gap-3">
+            <span>
+              <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 mr-1 font-mono">↑</kbd>
+              <kbd className="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 mr-1 font-mono">↓</kbd>
+              Navigate
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 mr-1 font-mono">↵</kbd>
+              Select
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 mr-1 font-mono">ESC</kbd>
+              Close
+            </span>
+          </div>
+          <div>
+            {results.length} {results.length === 1 ? 'match' : 'matches'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
