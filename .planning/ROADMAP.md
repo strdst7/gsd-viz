@@ -108,8 +108,8 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 05-01: Tailwind CSS v4 CSS variable token system for 5 swappable themes (Cyberpunk, Blueprint, Obsidian Dark, Crisp Paper, Terminal HUD)
-- [ ] 05-02: Dual Operate vs. Read UX modes with keyboard chord navigation (G+K, G+G, G+T) and persistent layout preferences
+- [ ] 05-01-PLAN.md — Swappable Theme Engine with 5 CSS variable palettes, localStorage persistence, and Header selector dropdown
+- [ ] 05-02-PLAN.md — Dual UX Operational Modes (Operate vs Read), Header mode toggle pill, and layout density adaptations
 
 ### Phase 6: Graph Analytics, Anomaly Detection & Consolidated Alerting
 **Goal**: Provide automated topological and structural auditing to detect circular blockers, orphaned tasks, milestone drift, and bottleneck plans with debounced alert consolidation.
