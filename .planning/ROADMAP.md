@@ -34,7 +34,7 @@
 
 Plans:
 - [x] 01-01-PLAN.md — Fastify server foundation, workspace path sandboxing, and monotonic SSE event streaming hub
-- [ ] 01-02-PLAN.md — Unified AST parser engine for ROADMAP, PLAN, STATE, and REQUIREMENTS with Windows lock retry backoff
+- [x] 01-02-PLAN.md — Unified AST parser engine for ROADMAP, PLAN, STATE, and REQUIREMENTS with Windows lock retry backoff
 - [ ] 01-03-PLAN.md — Vite 6 + React 19 client shell with SSE event listener and unified state management
 - [ ] 01-04-PLAN.md — Slide-over markdown preview drawer with DOMPurify sanitization and syntax highlighting
 

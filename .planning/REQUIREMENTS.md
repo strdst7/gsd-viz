@@ -9,11 +9,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Ingestion & AST Parser Engine
 
-- [ ] **INGEST-01**: Parser extracts metadata, milestones, phases, and status from `ROADMAP.md` into strongly typed JSON.
-- [ ] **INGEST-02**: Parser extracts wave dependencies, plan steps, and task checklists from `PLAN.md` files.
-- [ ] **INGEST-03**: Parser extracts project memory and active flags from `STATE.md` with dual-source synchronization.
-- [ ] **INGEST-04**: Parser extracts atomic requirements from `REQUIREMENTS.md` with status mappings.
-- [ ] **INGEST-05**: Robust read-retry backoff handles Windows file lock contention (`EBUSY`/`EPERM`) and partial writes during active agent runs.
+- [x] **INGEST-01**: Parser extracts metadata, milestones, phases, and status from `ROADMAP.md` into strongly typed JSON.
+- [x] **INGEST-02**: Parser extracts wave dependencies, plan steps, and task checklists from `PLAN.md` files.
+- [x] **INGEST-03**: Parser extracts project memory and active flags from `STATE.md` with dual-source synchronization.
+- [x] **INGEST-04**: Parser extracts atomic requirements from `REQUIREMENTS.md` with status mappings.
+- [x] **INGEST-05**: Robust read-retry backoff handles Windows file lock contention (`EBUSY`/`EPERM`) and partial writes during active agent runs.
 - [x] **INGEST-06**: Strict filesystem sandboxing ensures the parser only accesses canonical files within the targeted workspace root.
 
 ### Real-Time Streaming & Server Hub
@@ -102,11 +102,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INGEST-01 | Phase 1 | Pending |
-| INGEST-02 | Phase 1 | Pending |
-| INGEST-03 | Phase 1 | Pending |
-| INGEST-04 | Phase 1 | Pending |
-| INGEST-05 | Phase 1 | Pending |
+| INGEST-01 | Phase 1 | Complete |
+| INGEST-02 | Phase 1 | Complete |
+| INGEST-03 | Phase 1 | Complete |
+| INGEST-04 | Phase 1 | Complete |
+| INGEST-05 | Phase 1 | Complete |
 | INGEST-06 | Phase 1 | Complete |
 | STREAM-01 | Phase 1 | Complete |
 | STREAM-02 | Phase 2 | Pending |
