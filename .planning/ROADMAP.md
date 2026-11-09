@@ -127,7 +127,7 @@ Plans:
 
 Plans:
 - [x] 06-01-PLAN.md — In-memory graph analytics engine with Tarjan's SCC cycle detection for typed BLOCKS edges and orphan task/requirement discovery
-- [ ] 06-02-PLAN.md — Brandes' betweenness centrality calculation, milestone drift detection, and GET /api/analytics/alerts endpoint
+- [x] 06-02-PLAN.md — Brandes' betweenness centrality calculation, milestone drift detection, and GET /api/analytics/alerts endpoint
 - [ ] 06-03-PLAN.md — Consolidated alerting engine with 3.5s hysteresis window, fingerprint deduplication, Header Alerts Center, and node warning overlays
 
 ### Phase 7: Sidecar Team Collaboration

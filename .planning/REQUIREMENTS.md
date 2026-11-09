@@ -50,7 +50,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **ALERT-01**: Tarjan's SCC cycle detection identifies circular blocking dependencies across typed `BLOCKS` edges.
 - [x] **ALERT-02**: Graph analytics surfaces orphaned tasks (unmapped requirements or unreferenced plans).
-- [ ] **ALERT-03**: Milestone drift detector flags phase blockers and progress bottlenecks using Brandes' betweenness centrality.
+- [x] **ALERT-03**: Milestone drift detector flags phase blockers and progress bottlenecks using Brandes' betweenness centrality.
 - [ ] **ALERT-04**: Alert consolidation and deduplication engine applies a 3.5s hysteresis stabilization window to prevent notification storms.
 
 ### Sidecar Team Collaboration
@@ -128,7 +128,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIEW-05 | Phase 4 | Pending |
 | ALERT-01 | Phase 6 | Complete |
 | ALERT-02 | Phase 6 | Complete |
-| ALERT-03 | Phase 6 | Pending |
+| ALERT-03 | Phase 6 | Complete |
 | ALERT-04 | Phase 6 | Pending |
 | COLLAB-01 | Phase 7 | Pending |
 | COLLAB-02 | Phase 7 | Pending |
