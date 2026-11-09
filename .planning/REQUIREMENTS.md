@@ -108,24 +108,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-04 | Phase 1 | Pending |
 | INGEST-05 | Phase 1 | Pending |
 | INGEST-06 | Phase 1 | Pending |
-| STREAM-01 | Phase 2 | Pending |
+| STREAM-01 | Phase 1 | Pending |
 | STREAM-02 | Phase 2 | Pending |
 | STREAM-03 | Phase 2 | Pending |
-| STREAM-04 | Phase 2 | Pending |
-| UI-01 | Phase 3 | Pending |
-| UI-02 | Phase 3 | Pending |
-| UI-03 | Phase 3 | Pending |
-| UI-04 | Phase 3 | Pending |
-| UI-05 | Phase 3 | Pending |
-| GRAPH2D-01 | Phase 4 | Pending |
-| GRAPH2D-02 | Phase 4 | Pending |
+| STREAM-04 | Phase 1 | Pending |
+| UI-01 | Phase 1 | Pending |
+| UI-02 | Phase 5 | Pending |
+| UI-03 | Phase 4 | Pending |
+| UI-04 | Phase 1 | Pending |
+| UI-05 | Phase 5 | Pending |
+| GRAPH2D-01 | Phase 2 | Pending |
+| GRAPH2D-02 | Phase 2 | Pending |
 | GRAPH2D-03 | Phase 4 | Pending |
-| GRAPH2D-04 | Phase 4 | Pending |
-| VIEW-01 | Phase 5 | Pending |
-| VIEW-02 | Phase 5 | Pending |
-| VIEW-03 | Phase 5 | Pending |
-| VIEW-04 | Phase 5 | Pending |
-| VIEW-05 | Phase 5 | Pending |
+| GRAPH2D-04 | Phase 2 | Pending |
+| VIEW-01 | Phase 3 | Pending |
+| VIEW-02 | Phase 3 | Pending |
+| VIEW-03 | Phase 3 | Pending |
+| VIEW-04 | Phase 3 | Pending |
+| VIEW-05 | Phase 4 | Pending |
 | ALERT-01 | Phase 6 | Pending |
 | ALERT-02 | Phase 6 | Pending |
 | ALERT-03 | Phase 6 | Pending |
@@ -141,10 +141,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-03 | Phase 9 | Pending |
 
 **Coverage:**
-- v1 requirements: 38 total
-- Mapped to phases: 38
+- v1 requirements: 37 total
+- Mapped to phases: 37
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-10*
-*Last updated: 2026-11-10 after /gsd-new-project requirements definition*
+*Last updated: 2026-11-10 after roadmap creation (vertical MVP slices)*
