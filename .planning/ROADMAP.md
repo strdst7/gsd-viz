@@ -74,7 +74,7 @@ Plans:
 Plans:
 - [ ] 03-01-PLAN.md — Interactive multi-lane Kanban board using @dnd-kit/react with status/wave/task groupings and simulation
 - [ ] 03-02-PLAN.md — PERT/CPM critical path calculation engine, zero-slack Gantt chart, and project timeline
-- [ ] 03-03-PLAN.md — Workload & subagent allocation matrix, heatmap density, and global view mode switcher tabs
+- [x] 03-03-PLAN.md — Workload & subagent allocation matrix, heatmap density, and global view mode switcher tabs
 
 ### Phase 4: High-Density Macro Exploration & Search
 **Goal**: Enable rapid keyboard-driven navigation and macroscopic project visualization for large-scale repositories via AntV G6, global command palette, and structured tree/list views.

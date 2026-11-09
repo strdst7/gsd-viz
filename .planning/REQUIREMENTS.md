@@ -43,7 +43,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **VIEW-01**: Kanban board with swimlanes grouped by Phase Status, Plan Progress, or Task Lifecycle using `@dnd-kit/react`.
 - [ ] **VIEW-02**: Critical path Gantt chart calculating PERT/CPM schedules from plan wave dependencies.
 - [ ] **VIEW-03**: Project Timeline view showing completed milestones, current phase, and planned iterations.
-- [ ] **VIEW-04**: Workload & Agent allocation matrix mapping tasks to subagents and execution workstreams.
+- [x] **VIEW-04**: Workload & Agent allocation matrix mapping tasks to subagents and execution workstreams.
 - [ ] **VIEW-05**: Hierarchical Tree view and searchable List view with faceted filters.
 
 ### Contextual Graph Analytics & Multi-Model Alerting
@@ -124,7 +124,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIEW-01 | Phase 3 | Pending |
 | VIEW-02 | Phase 3 | Pending |
 | VIEW-03 | Phase 3 | Pending |
-| VIEW-04 | Phase 3 | Pending |
+| VIEW-04 | Phase 3 | Complete |
 | VIEW-05 | Phase 4 | Pending |
 | ALERT-01 | Phase 6 | Pending |
 | ALERT-02 | Phase 6 | Pending |
