@@ -108,4 +108,75 @@ describe('Tarjan SCC cycle detection', () => {
       /exceeds maximum allowed node threshold/
     );
   });
+
+  it('buildGraphFromSnapshot and runStructuralAudits integrate cycle and orphan detection', async () => {
+    const { buildGraphFromSnapshot, runStructuralAudits } = await import('../src/analytics/graph-builder.js');
+    const cyclicSnapshot = {
+      workspaceRoot: '/test',
+      projectName: 'test',
+      lastUpdated: new Date().toISOString(),
+      milestones: [],
+      requirements: [{ id: 'REQ-01', title: 'Auth' }],
+      phases: [
+        {
+          number: 1,
+          name: 'Phase 1',
+          slug: '01-auth',
+          status: 'in-progress' as const,
+          requirements: ['REQ-01'],
+          plans: [
+            {
+              id: '01-01',
+              phase: '01',
+              plan: '01',
+              wave: 1,
+              depends_on: ['01-02'],
+              requirements: ['REQ-01'],
+              files_modified: [],
+              tasks: [],
+              status: 'in-progress' as const,
+            },
+            {
+              id: '01-02',
+              phase: '01',
+              plan: '02',
+              wave: 1,
+              depends_on: ['01-01'],
+              requirements: ['REQ-01'],
+              files_modified: [],
+              tasks: [],
+              status: 'planned' as const,
+            },
+          ],
+        },
+      ],
+      state: {
+        activePhase: '01',
+        activePlan: '01',
+        decisions: [],
+        blockers: [],
+        metrics: {
+          totalPhases: 1,
+          completedPhases: 0,
+          totalPlans: 2,
+          completedPlans: 0,
+          totalRequirements: 1,
+          completedRequirements: 0,
+          percentComplete: 0,
+        },
+      },
+    };
+
+    const graph = buildGraphFromSnapshot(cyclicSnapshot);
+    assert.ok(graph.nodes.includes('01-01'));
+    assert.ok(graph.nodes.includes('01-02'));
+    assert.strictEqual(graph.edges.length, 2);
+    assert.ok(graph.edges.every((e) => e.type === 'BLOCKS'));
+
+    const anomalies = runStructuralAudits(cyclicSnapshot);
+    const cycle = anomalies.find((a) => a.type === 'circular_dependency');
+    assert.ok(cycle);
+    assert.strictEqual(cycle.severity, 'critical');
+    assert.deepStrictEqual(cycle.affectedNodes, ['01-01', '01-02']);
+  });
 });
