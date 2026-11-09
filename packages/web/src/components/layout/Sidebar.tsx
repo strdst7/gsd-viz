@@ -1,6 +1,6 @@
 import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
-import { Layers, CheckCircle2, CircleDashed, Clock, ChevronRight } from 'lucide-react';
+import { Layers, CheckCircle2, CircleDashed, Clock, ChevronRight, FileText } from 'lucide-react';
 import type { Status } from '@gsd-viz/shared';
 
 function StatusBadge({ status }: { status: Status }) {
@@ -39,6 +39,7 @@ export const Sidebar: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const selectPhase = useProjectStore((s) => s.selectPhase);
+  const openDocument = useProjectStore((s) => s.openDocument);
 
   const phases = projectSnapshot?.phases || [];
   const milestones = projectSnapshot?.milestones || [];
@@ -112,11 +113,25 @@ export const Sidebar: React.FC = () => {
                       </span>
                       <span className="truncate">{phase.name}</span>
                     </span>
-                    <ChevronRight
-                      className={`h-3.5 w-3.5 transition-transform ${
-                        isSelected ? 'rotate-90 text-cyan-400' : 'text-slate-500'
-                      }`}
-                    />
+                    <div className="flex items-center space-x-1">
+                      <button
+                        type="button"
+                        title="Inspect Phase Spec"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const phaseSlug = phase.slug || `phase-${phase.number}`;
+                          openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
+                        }}
+                        className="p-1 rounded text-slate-500 hover:text-cyan-400 hover:bg-slate-800/80 transition-colors cursor-pointer"
+                      >
+                        <FileText className="h-3 w-3" />
+                      </button>
+                      <ChevronRight
+                        className={`h-3.5 w-3.5 transition-transform ${
+                          isSelected ? 'rotate-90 text-cyan-400' : 'text-slate-500'
+                        }`}
+                      />
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] text-slate-400">

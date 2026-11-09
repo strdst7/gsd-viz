@@ -92,7 +92,16 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan }) => {
             {plan.tasks.map((task, idx) => (
               <div
                 key={idx}
-                className="flex items-start space-x-2 text-xs text-slate-300 bg-slate-950/40 p-1.5 rounded border border-slate-800/50"
+                onClick={() => {
+                  if (task.files && task.files.length > 0) {
+                    openDocument(task.files[0]);
+                  } else {
+                    const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+                    openDocument(pathGuess);
+                  }
+                }}
+                className="flex items-start space-x-2 text-xs text-slate-300 bg-slate-950/40 p-1.5 rounded border border-slate-800/50 hover:border-cyan-800/60 hover:bg-slate-900/60 cursor-pointer transition-colors"
+                title={task.files && task.files.length > 0 ? `Inspect ${task.files.join(', ')}` : 'Inspect Plan Spec'}
               >
                 {getTaskIcon(task)}
                 <div className="flex-1 truncate">

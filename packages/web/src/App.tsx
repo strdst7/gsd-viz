@@ -4,7 +4,7 @@ import { useProjectStore } from './store/project-store.ts';
 import { Header } from './components/layout/Header.tsx';
 import { Sidebar } from './components/layout/Sidebar.tsx';
 import { PhaseDashboard } from './components/dashboard/PhaseDashboard.tsx';
-import { DocumentDrawer } from './components/drawer/DocumentDrawer.tsx';
+import { MarkdownDrawer } from './components/drawer/MarkdownDrawer.tsx';
 
 export default function App() {
   // Initialize SSE event listener
@@ -37,7 +37,7 @@ export default function App() {
         <main className="flex-1 flex flex-col overflow-hidden bg-slate-950">
           <PhaseDashboard />
         </main>
-        <DocumentDrawer />
+        <MarkdownDrawer />
       </div>
     </div>
   );

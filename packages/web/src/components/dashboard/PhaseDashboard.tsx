@@ -6,6 +6,7 @@ import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-
 export const PhaseDashboard: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
+  const openDocument = useProjectStore((s) => s.openDocument);
 
   const activePhase = React.useMemo(() => {
     if (!projectSnapshot?.phases) return null;
@@ -50,9 +51,22 @@ export const PhaseDashboard: React.FC = () => {
                 {activePhase.status}
               </span>
             </div>
-            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              {activePhase.name}
-            </h2>
+            <div className="flex items-center gap-3">
+              <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                {activePhase.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  const phaseSlug = activePhase.slug || `phase-${activePhase.number}`;
+                  openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 hover:bg-cyan-900/40 transition-colors cursor-pointer"
+              >
+                <FileCode className="h-3 w-3" />
+                <span>Phase Spec</span>
+              </button>
+            </div>
           </div>
 
           {/* Quick Metrics */}
