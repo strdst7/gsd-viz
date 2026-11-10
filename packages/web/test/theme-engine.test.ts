@@ -1,7 +1,13 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { THEMES, isValidTheme } from '../src/components/theme/theme-types.ts';
 import { useProjectStore, getInitialTheme, applyThemeToDOM } from '../src/store/project-store.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 describe('Theme Engine & Persistence System', () => {
   beforeEach(() => {
@@ -9,10 +15,10 @@ describe('Theme Engine & Persistence System', () => {
     useProjectStore.setState({ activeTheme: 'obsidian' });
   });
 
-  it('defines 5 bespoke aesthetic themes with required metadata', () => {
-    assert.equal(THEMES.length, 5);
+  it('defines 6 bespoke aesthetic themes with required metadata', () => {
+    assert.equal(THEMES.length, 6);
     const themeIds = THEMES.map((t) => t.id);
-    assert.deepEqual(themeIds, ['cyberpunk', 'blueprint', 'obsidian', 'paper', 'terminal']);
+    assert.deepEqual(themeIds, ['cyberpunk', 'blueprint', 'obsidian', 'paper', 'terminal', 'wipeout']);
 
     for (const theme of THEMES) {
       assert.ok(theme.id, 'Theme must have an id');
@@ -22,6 +28,15 @@ describe('Theme Engine & Persistence System', () => {
       assert.ok(theme.accentColor.startsWith('#'), 'Accent color must be hex');
       assert.equal(typeof theme.isDark, 'boolean');
     }
+
+    // Verify wipeout specific definition
+    const wipeout = THEMES.find((t) => t.id === 'wipeout');
+    assert.ok(wipeout, 'Wipeout theme must exist');
+    assert.equal(wipeout.geometry, 'chamfered');
+    assert.equal(wipeout.accentColor, '#ff001e');
+    assert.equal(wipeout.fontHeadline, 'Barlow Condensed');
+    assert.equal(wipeout.fontBody, 'Rajdhani');
+    assert.equal(wipeout.fontMono, 'Share Tech Mono');
   });
 
   it('validates theme identifiers strictly (T-05-01 mitigation)', () => {
@@ -30,6 +45,7 @@ describe('Theme Engine & Persistence System', () => {
     assert.equal(isValidTheme('obsidian'), true);
     assert.equal(isValidTheme('paper'), true);
     assert.equal(isValidTheme('terminal'), true);
+    assert.equal(isValidTheme('wipeout'), true);
 
     // Invalid or tampered strings should be rejected
     assert.equal(isValidTheme(''), false);
@@ -56,6 +72,9 @@ describe('Theme Engine & Persistence System', () => {
 
     store.setTheme('terminal');
     assert.equal(useProjectStore.getState().activeTheme, 'terminal');
+
+    store.setTheme('wipeout');
+    assert.equal(useProjectStore.getState().activeTheme, 'wipeout');
   });
 
   it('discards invalid theme input and preserves current theme', () => {
@@ -76,6 +95,46 @@ describe('Theme Engine & Persistence System', () => {
   it('applyThemeToDOM executes safely without throwing', () => {
     assert.doesNotThrow(() => {
       applyThemeToDOM('blueprint');
+      applyThemeToDOM('wipeout');
     });
+  });
+
+  it('verifies baseline geometric CSS tokens and Wipeout rules in index.css (THM-01, THM-02)', () => {
+    const cssPath = path.resolve(__dirname, '../src/index.css');
+    assert.ok(fs.existsSync(cssPath), 'index.css must exist');
+    const cssContent = fs.readFileSync(cssPath, 'utf-8');
+
+    // Baseline structural geometric tokens in :root
+    assert.ok(cssContent.includes('--theme-clip-cut: none;'), ':root must define default --theme-clip-cut');
+    assert.ok(cssContent.includes('--theme-corner-radius: 0.5rem;'), ':root must define default --theme-corner-radius');
+    assert.ok(cssContent.includes('--theme-bracket-display: none;'), ':root must define default --theme-bracket-display');
+
+    // 5 shared structural HUD utility classes
+    assert.ok(cssContent.includes('.hud-box'), 'index.css must define .hud-box');
+    assert.ok(cssContent.includes('.hud-brackets'), 'index.css must define .hud-brackets');
+    assert.ok(cssContent.includes('.tech-border-corners'), 'index.css must define .tech-border-corners');
+    assert.ok(cssContent.includes('.tech-grid-bg'), 'index.css must define .tech-grid-bg');
+    assert.ok(cssContent.includes('.dot-matrix'), 'index.css must define .dot-matrix');
+
+    // [data-theme="wipeout"] rule block overrides
+    assert.ok(cssContent.includes('[data-theme="wipeout"]'), 'index.css must define [data-theme="wipeout"]');
+    assert.ok(cssContent.includes('--theme-clip-cut: polygon('), 'wipeout must define polygon clip path');
+    assert.ok(cssContent.includes('--theme-bracket-display: block;'), 'wipeout must enable brackets');
+    assert.ok(cssContent.includes('--accent-primary: #ff001e;'), 'wipeout must specify #ff001e accent');
+    assert.ok(cssContent.includes("'Barlow Condensed'"), 'wipeout must specify Barlow Condensed');
+    assert.ok(cssContent.includes("'Rajdhani'"), 'wipeout must specify Rajdhani');
+    assert.ok(cssContent.includes("'Share Tech Mono'"), 'wipeout must specify Share Tech Mono');
+  });
+
+  it('verifies Google Fonts preconnect and link in index.html (THM-03)', () => {
+    const htmlPath = path.resolve(__dirname, '../index.html');
+    assert.ok(fs.existsSync(htmlPath), 'index.html must exist');
+    const htmlContent = fs.readFileSync(htmlPath, 'utf-8');
+
+    assert.ok(htmlContent.includes('fonts.googleapis.com'), 'index.html must link to fonts.googleapis.com');
+    assert.ok(htmlContent.includes('fonts.gstatic.com'), 'index.html must preconnect to fonts.gstatic.com');
+    assert.ok(htmlContent.includes('family=Barlow+Condensed'), 'index.html must load Barlow Condensed');
+    assert.ok(htmlContent.includes('family=Rajdhani'), 'index.html must load Rajdhani');
+    assert.ok(htmlContent.includes('family=Share+Tech+Mono'), 'index.html must load Share Tech Mono');
   });
 });

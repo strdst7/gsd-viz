@@ -92,6 +92,29 @@
     --accent-primary: #00ff66;
     --accent-glow: rgba(0, 255, 102, 0.3);
   }
+
+  /* 6. Wipeout AG-Racing Telemetry Theme */
+  [data-theme="wipeout"] {
+    --bg-canvas: #f5f6f9;
+    --bg-surface: #ffffff;
+    --bg-muted: #e6e9ed;
+    --border-subtle: #0b0c10;
+    --border-glow: #ff001e;
+    --text-primary: #0b0c10;
+    --text-muted: #5a6069;
+    --accent-primary: #ff001e;
+    --accent-secondary: #002244;
+    --accent-glow: rgba(255, 0, 30, 0.25);
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: #0b0c10;
+    --theme-bracket-display: block;
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
 }
 
 body {

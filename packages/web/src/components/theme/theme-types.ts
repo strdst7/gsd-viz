@@ -1,4 +1,4 @@
-export type AppTheme = 'cyberpunk' | 'blueprint' | 'obsidian' | 'paper' | 'terminal';
+export type AppTheme = 'cyberpunk' | 'blueprint' | 'obsidian' | 'paper' | 'terminal' | 'wipeout';
 
 export interface ThemeDefinition {
   id: AppTheme;
@@ -8,6 +8,10 @@ export interface ThemeDefinition {
   accentColor: string;  // Accent highlight preview
   surfaceColor: string; // Surface preview
   isDark: boolean;
+  geometry?: 'standard' | 'chamfered' | 'technical';
+  fontHeadline?: string;
+  fontBody?: string;
+  fontMono?: string;
 }
 
 export const THEMES: ThemeDefinition[] = [
@@ -19,6 +23,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#00f0ff',
     surfaceColor: '#0d0d18',
     isDark: true,
+    geometry: 'standard',
   },
   {
     id: 'blueprint',
@@ -28,6 +33,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#64ffda',
     surfaceColor: '#112240',
     isDark: true,
+    geometry: 'standard',
   },
   {
     id: 'obsidian',
@@ -37,6 +43,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#10b981',
     surfaceColor: '#161a23',
     isDark: true,
+    geometry: 'standard',
   },
   {
     id: 'paper',
@@ -46,6 +53,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#0284c7',
     surfaceColor: '#ffffff',
     isDark: false,
+    geometry: 'standard',
   },
   {
     id: 'terminal',
@@ -55,6 +63,20 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#00ff66',
     surfaceColor: '#141c14',
     isDark: true,
+    geometry: 'technical',
+  },
+  {
+    id: 'wipeout',
+    name: 'Wipeout Enterprise',
+    description: 'High-speed anti-gravity racing telemetry HUD with mechanical chamfered cutouts, high-contrast red accents, and technical monospace typography',
+    previewColor: '#f5f6f9',
+    accentColor: '#ff001e',
+    surfaceColor: '#ffffff',
+    isDark: false,
+    geometry: 'chamfered',
+    fontHeadline: 'Barlow Condensed',
+    fontBody: 'Rajdhani',
+    fontMono: 'Share Tech Mono',
   },
 ];
 
@@ -64,6 +86,7 @@ export const VALID_THEMES: ReadonlySet<string> = new Set<AppTheme>([
   'obsidian',
   'paper',
   'terminal',
+  'wipeout',
 ]);
 
 export function isValidTheme(theme: unknown): theme is AppTheme {
