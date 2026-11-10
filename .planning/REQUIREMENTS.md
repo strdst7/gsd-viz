@@ -56,7 +56,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Sidecar Team Collaboration
 
 - [x] **COLLAB-01**: Sidecar SQLite database (`node:sqlite`) persists comments, annotations, and teammate mentions with WAL mode.
-- [ ] **COLLAB-02**: 4-tier AST anchor cascade pins comments to section headings, task fingerprints, or lines resilient to markdown edits.
+- [x] **COLLAB-02**: 4-tier AST anchor cascade pins comments to section headings, task fingerprints, or lines resilient to markdown edits.
 - [x] **COLLAB-03**: Zero-mutation guarantee: Collaboration data is stored exclusively in SQLite without modifying `.planning/` files.
 
 ### 3D Spatial Universe
@@ -131,7 +131,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ALERT-03 | Phase 6 | Complete |
 | ALERT-04 | Phase 6 | Pending |
 | COLLAB-01 | Phase 7 | Complete |
-| COLLAB-02 | Phase 7 | Pending |
+| COLLAB-02 | Phase 7 | Complete |
 | COLLAB-03 | Phase 7 | Complete |
 | GRAPH3D-01 | Phase 8 | Pending |
 | GRAPH3D-02 | Phase 8 | Pending |
