@@ -385,11 +385,10 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Brand lockup text color when switching themes**:
-   - What we know: In Wipeout and Paper themes, canvas is light (`#f5f6f9`), while in Obsidian, Cyberpunk, Blueprint, Terminal, canvas is dark.
-   - Recommendation: Use `fill="currentColor"` on the lockup text so it automatically adapts to `--text-primary` of the active theme.
+   - **RESOLVED**: Use `fill="currentColor"` on the lockup text so it automatically adapts to `--text-primary` of the active theme across dark and light canvases. The chevron mark retains its fixed canonical colors.
 
 ---
 
