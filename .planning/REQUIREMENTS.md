@@ -51,8 +51,8 @@
 
 ### Category 5: Brand Asset Polish (BRD)
 
-- [ ] **BRD-01**: Clean and optimize `brand/gsd-viz_master_icon.svg` (stripping unnecessary transform matrix bloat, normalizing viewBox, ensuring crisp rendering at 16px, 24px, 32px, and 64px).
-- [ ] **BRD-02**: Embed cleaned brand icon into the Top Bar header, favicon, and telemetry badges.
+- [x] **BRD-01**: Clean and optimize `brand/gsd-viz_master_icon.svg` (stripping unnecessary transform matrix bloat, normalizing viewBox, ensuring crisp rendering at 16px, 24px, 32px, and 64px).
+- [x] **BRD-02**: Embed cleaned brand icon into the Top Bar header, favicon, and telemetry badges.
 
 ---
 
@@ -90,5 +90,5 @@
 | LAY-04 | TBD | Pending |
 | LAY-05 | TBD | Pending |
 | LAY-06 | TBD | Pending |
-| BRD-01 | TBD | Pending |
-| BRD-02 | TBD | Pending |
+| BRD-01 | Phase 10 | Complete |
+| BRD-02 | Phase 10 | Complete |
