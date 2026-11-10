@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
-current_phase: 12
-current_phase_name: Multi-Project Scanner & Dynamic Switching Backend
+current_phase: 13
+current_phase_name: Wipeout Telemetry Layout Shell & Views
 status: in_progress
-last_updated: "2026-11-10T18:57:00.000Z"
+last_updated: "2026-11-10T19:15:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed 12-02-PLAN.md (Dynamic Workspace Switching & Fastify Routes)
-state_head: 3e69336
+last_activity_desc: Completed 13-01-PLAN.md (Wipeout Telemetry Layout Frame Components)
+state_head: 547af80
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
-  percent: 60
+  total_plans: 8
+  completed_plans: 7
+  percent: 70
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 12 (Multi-Project Scanner & Dynamic Switching Backend) — COMPLETED
-Current Plan: 2 of 2
+Phase: 13 (Wipeout Telemetry Layout Shell & Views) — IN PROGRESS
+Current Plan: 1 of 2
 Total Plans in Phase: 2
-Status: Completed Plan 12-02
-Last activity: 2026-11-11 — Completed 12-02-PLAN.md (Dynamic Workspace Switching & Fastify Routes)
+Status: Completed Plan 13-01
+Last activity: 2026-11-11 — Completed 13-01-PLAN.md (Wipeout Telemetry Layout Frame Components)
 
-Progress: [██████░░░░] 60%
+Progress: [███████░░░] 70%
 
 ## Accumulated Context
 
@@ -48,6 +48,8 @@ Progress: [██████░░░░] 60%
 - Wipeout theme activates polygon clip-cuts, technical brackets, and AG-racing fonts (Rajdhani, Barlow Condensed, Share Tech Mono).
 - WipeoutCutBox, HudBrackets, and TechBorderCorners implemented as robust, polymorphic React 19 primitives with hardware-accelerated CSS clip-paths.
 - Defaulted telemetry audio synthesizer to disabled/silent state to strictly honor browser autoplay policies and prevent unsolicited playback (T-11-04).
+- Aligned primary navigation tabs in WipeoutNavBars with project management views (FLEET OVERVIEW, 2D GRAPH, 3D UNIVERSE, MACRO DAG, KANBAN, GANTT, WORKLOAD, PROJECT TREE).
+- Mapped Enterprise Modules in WipeoutLeftSidebar directly to project snapshot phases with live plan completion tracking.
 - Extracted project metadata using lightweight linear regex parsing over PROJECT.md and STATE.md, achieving sub-millisecond per-workspace extraction without AST overhead.
 - Clamped directory scan depth (1-5, default 3) and tracked canonical paths to eliminate symlink loops and runaway recursions (T-12-01, T-12-02).
 - Automatically pruned recursion once a .planning directory is encountered to treat GSD workspaces atomically.

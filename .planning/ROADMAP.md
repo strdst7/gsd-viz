@@ -61,6 +61,11 @@ Plans:
 ### Phase 13: Wipeout Telemetry Layout Shell & Views
 **Goal:** Construct the Wipeout Enterprise telemetry layout according to the user specification.
 **Requirements:** LAY-01, LAY-02, LAY-03, LAY-04, LAY-05, LAY-06
+**Plans:** 1/2 plans executed
+
+Plans:
+- [x] 13-01-PLAN.md — Wipeout Shell Frame: Top Bar, Navigation Menu Bars, Left Sidebar, and Bottom Status Bar (LAY-01, LAY-02, LAY-03, LAY-06)
+- [ ] 13-02-PLAN.md — Telemetry Workspace Cluster, Right HUD Drawer, and App Integration (LAY-04, LAY-05)
 **Success Criteria:**
 1. Top Bar features project title, protocol indicator with brand icon, view name, release badge, latency chip, cluster theme badge, and notification toggle.
 2. Left Sidebar displays Enterprise Modules (phases list with status chips), Speed Class (milestone details), and Runtime Health (execution stream).
@@ -92,11 +97,11 @@ Plans:
 | HUB-01 | Phase 12 | Ready |
 | HUB-02 | Phase 12 | Ready |
 | HUB-03 | Phase 12 | Ready |
-| LAY-01 | Phase 13 | Ready |
-| LAY-02 | Phase 13 | Ready |
-| LAY-03 | Phase 13 | Ready |
+| LAY-01 | Phase 13 | Complete |
+| LAY-02 | Phase 13 | Complete |
+| LAY-03 | Phase 13 | Complete |
 | LAY-04 | Phase 13 | Ready |
 | LAY-05 | Phase 13 | Ready |
-| LAY-06 | Phase 13 | Ready |
+| LAY-06 | Phase 13 | Complete |
 | HUB-04 | Phase 14 | Ready |
 | HUB-05 | Phase 14 | Ready |

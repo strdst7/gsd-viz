@@ -24,7 +24,7 @@
 
 ### Category 4: Wipeout Telemetry Layout Shell & Views (LAY)
 
-- [ ] **LAY-01**: Top Bar implemented:
+- [x] **LAY-01**: Top Bar implemented:
   - Project name (`NEXUS//ENTERPRISE` position)
   - `://gsd_viz` protocol indicator with cleaned SVG brand logo from `brand/`
   - Active management view title (`GLOBAL FLEET TELEMETRY`)
@@ -32,10 +32,10 @@
   - Real-time SSE latency indicator chip (`NODE LATENCY`)
   - Active theme badge (`CLUSTER`)
   - Notifications toggle drawer icon
-- [ ] **LAY-02**: Primary & Secondary Menu Bars implemented:
+- [x] **LAY-02**: Primary & Secondary Menu Bars implemented:
   - Primary menu: Fleet Overview, 2D Graph, 3D Universe, Macro DAG, Kanban, Gantt, Analytics
   - Secondary menu: Contextual filters, phase groupings, and display toggles
-- [ ] **LAY-03**: Left Sidebar implemented:
+- [x] **LAY-03**: Left Sidebar implemented:
   - Enterprise Modules: Interactive phases list with status chips and active selection
   - Speed Class: Current milestone progress, completion percentage, and plan counts
   - Runtime Health: Live GSD execution status, wave progression, and anomaly counters
@@ -46,7 +46,7 @@
   - Directive Area: Live running phase summary feed and execution directive
 - [ ] **LAY-05**: Pop-out Right Sidebar implemented:
   - Vessel Telemetry HUD: Detailed Node/Plan Inspector, plan metadata, AST raw markdown preview, and sidecar team annotations
-- [ ] **LAY-06**: Bottom Telemetry Status Bar implemented:
+- [x] **LAY-06**: Bottom Telemetry Status Bar implemented:
   - System metrics strip: live file watcher event counter, connected SSE stream state, latency ping, and hotkey quick-legend (`[ESC] Recenter`, `[/] Search`, `[TAB] HUD`)
 
 ### Category 5: Brand Asset Polish (BRD)
