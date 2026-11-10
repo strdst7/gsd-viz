@@ -4,17 +4,17 @@ milestone: v1.1
 milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
 current_phase: 14
 current_phase_name: Fleet Overview Dashboard & Multi-Repo Hub UI
-status: in_progress
-last_updated: "2026-11-10T19:50:00.000Z"
+status: completed
+last_updated: "2026-11-10T20:05:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed 14-01-PLAN.md (Multi-Project State, Store Actions, SSE project:switched sync & WorkspaceScanModal)
-state_head: fbf5470
+last_activity_desc: Completed 14-02-PLAN.md (Fleet Overview Dashboard, Project Card Telemetry Grid, Wipeout Shell Integration & Test Suite)
+state_head: dd35b64
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 10
-  completed_plans: 9
-  percent: 90
+  completed_plans: 10
+  percent: 100
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 14 (Fleet Overview Dashboard & Multi-Repo Hub UI) — IN PROGRESS
-Current Plan: 1 of 2
+Phase: 14 (Fleet Overview Dashboard & Multi-Repo Hub UI) — COMPLETED
+Current Plan: 2 of 2
 Total Plans in Phase: 2
-Status: Completed Plan 14-01
-Last activity: 2026-11-11 — Completed 14-01-PLAN.md (Multi-Project State, Store Actions, SSE project:switched sync & WorkspaceScanModal)
+Status: Completed Phase 14
+Last activity: 2026-11-11 — Completed 14-02-PLAN.md (Fleet Overview Dashboard, Project Card Telemetry Grid, Wipeout Shell Integration & Test Suite)
 
-Progress: [█████████░] 90%
+Progress: [██████████] 100%
 
 ## Accumulated Context
 
@@ -62,3 +62,6 @@ Progress: [█████████░] 90%
 - Normalized filesystem paths in client project-store to handle Windows/POSIX path casing and slash variations cleanly.
 - Handled both `project:switched` and `STATE_SNAPSHOT` events in SSE hook to reset switching loading flags and avoid UI lockup.
 - Conditioned WipeoutLayout in App.tsx strictly on activeTheme === 'wipeout' while preserving SSE listeners and store states.
+- Render FleetOverview in WipeoutTelemetryCluster when viewMode is 'grid' for dedicated multi-repo telemetry command center.
+- Integrated quick 'SCAN SECTORS' action trigger into WipeoutTopBar alongside Command Palette search trigger.
+- Added React.useSyncExternalStore mock adapter for SSR test environments in node:test suite.
