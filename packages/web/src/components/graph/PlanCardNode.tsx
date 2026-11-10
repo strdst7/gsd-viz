@@ -132,12 +132,18 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
           <div className="flex flex-wrap gap-1 items-center">
             <ShieldCheck className="h-3 w-3 text-cyan-400 shrink-0 mr-0.5" />
             {plan.requirements.map((req) => (
-              <span
+              <button
                 key={req}
-                className="text-[9px] font-mono px-1 py-0.2 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-800/40"
+                type="button"
+                title={`Inspect requirement ${req} in REQUIREMENTS.md`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openDocument('.planning/REQUIREMENTS.md');
+                }}
+                className="text-[9px] font-mono px-1 py-0.2 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-800/40 hover:border-cyan-400 hover:bg-cyan-900/60 cursor-pointer transition-colors"
               >
                 {req}
-              </span>
+              </button>
             ))}
           </div>
         )}

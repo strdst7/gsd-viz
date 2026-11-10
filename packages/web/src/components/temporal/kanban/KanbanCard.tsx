@@ -134,17 +134,31 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ item, isOverlay = false 
       {item.requirements && item.requirements.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-3">
           {item.requirements.slice(0, 3).map((req) => (
-            <span
+            <button
               key={req}
-              className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/50 text-cyan-300 border border-cyan-800/40"
+              type="button"
+              title={`Inspect requirement ${req} in REQUIREMENTS.md`}
+              onClick={(e) => {
+                e.stopPropagation();
+                openDocument('.planning/REQUIREMENTS.md');
+              }}
+              className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/50 text-cyan-300 border border-cyan-800/40 hover:border-cyan-400 hover:bg-cyan-900/60 cursor-pointer transition-colors"
             >
               {req}
-            </span>
+            </button>
           ))}
           {item.requirements.length > 3 && (
-            <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-slate-800 text-slate-400">
+            <button
+              type="button"
+              title="Inspect REQUIREMENTS.md"
+              onClick={(e) => {
+                e.stopPropagation();
+                openDocument('.planning/REQUIREMENTS.md');
+              }}
+              className="text-[9px] font-mono px-1 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-cyan-300 hover:bg-slate-700 cursor-pointer transition-colors"
+            >
               +{item.requirements.length - 3}
-            </span>
+            </button>
           )}
         </div>
       )}

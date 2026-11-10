@@ -49,6 +49,8 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
         // 1. Doubled suffix e.g. -PLAN-PLAN.md -> -PLAN.md
         // 2. slug-CONTEXT.md -> num-CONTEXT.md (e.g. 01-core-...-CONTEXT.md -> 01-CONTEXT.md)
         // 3. Unpadded phase folder names (e.g. .planning/phases/1-core-e2e... -> 01-core-e2e...)
+        // 4. Archived milestone files: .planning/REQUIREMENTS.md -> .planning/milestones/*-REQUIREMENTS.md
+        //    or .planning/ROADMAP.md -> .planning/milestones/*-ROADMAP.md
         if (statErr?.code === 'ENOENT') {
           let repairedPath: string | null = null;
           if (safePath.includes('-PLAN-PLAN.md')) {
@@ -59,6 +61,26 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
             const numMatch = folderName.match(/^0*([0-9]+)/);
             if (numMatch) {
               repairedPath = path.join(dir, `${numMatch[1].padStart(2, '0')}-CONTEXT.md`);
+            }
+          } else if (
+            safePath.endsWith('REQUIREMENTS.md') ||
+            safePath.endsWith('ROADMAP.md')
+          ) {
+            const milestonesDir = path.join(workspaceRoot, '.planning', 'milestones');
+            try {
+              const mFiles = await fs.readdir(milestonesDir);
+              const targetSuffix = safePath.endsWith('REQUIREMENTS.md')
+                ? 'REQUIREMENTS.md'
+                : 'ROADMAP.md';
+              const matched = mFiles
+                .filter((f) => f.endsWith(targetSuffix))
+                .sort()
+                .reverse()[0];
+              if (matched) {
+                repairedPath = path.join(milestonesDir, matched);
+              }
+            } catch {
+              // Ignore if milestones directory does not exist
             }
           }
 

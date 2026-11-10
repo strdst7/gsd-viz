@@ -130,16 +130,19 @@ export const PhaseDashboard: React.FC = () => {
             </span>
             <div className="flex flex-wrap gap-1.5">
               {activePhase.requirements.map((req) => (
-                <span
+                <button
                   key={req}
-                  className={`text-xs font-mono px-2 py-0.5 rounded-md border ${
+                  type="button"
+                  title={`Inspect requirement ${req} in REQUIREMENTS.md`}
+                  onClick={() => openDocument('.planning/REQUIREMENTS.md')}
+                  className={`text-xs font-mono px-2 py-0.5 rounded-md border cursor-pointer transition-all hover:scale-105 active:scale-95 ${
                     isReadMode
-                      ? 'bg-[var(--bg-muted)]/70 text-[var(--text-muted)] border-[var(--border-subtle)]'
-                      : 'bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)]'
+                      ? 'bg-[var(--bg-muted)]/70 text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-[var(--accent-primary)] hover:border-[var(--accent-primary)]'
+                      : 'bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-glow)]'
                   }`}
                 >
                   {req}
-                </span>
+                </button>
               ))}
             </div>
           </div>

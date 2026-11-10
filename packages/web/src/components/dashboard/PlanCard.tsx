@@ -65,12 +65,18 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan }) => {
         {plan.requirements && plan.requirements.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {plan.requirements.map((req) => (
-              <span
+              <button
                 key={req}
-                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/50 text-cyan-300 border border-cyan-800/40"
+                type="button"
+                title={`Inspect requirement ${req} in REQUIREMENTS.md`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openDocument('.planning/REQUIREMENTS.md');
+                }}
+                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/50 text-cyan-300 border border-cyan-800/40 hover:border-cyan-400 hover:bg-cyan-900/60 cursor-pointer transition-colors"
               >
                 {req}
-              </span>
+              </button>
             ))}
           </div>
         )}
