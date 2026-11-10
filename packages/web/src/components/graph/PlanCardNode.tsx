@@ -1,6 +1,6 @@
 import React from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { FileText, ArrowRight, ShieldCheck, AlertTriangle, AlertCircle } from 'lucide-react';
+import { FileText, ArrowRight, ShieldCheck, AlertTriangle, AlertCircle, MessageSquare } from 'lucide-react';
 import { useProjectStore } from '../../store/project-store.ts';
 import type { PlanNodeType } from './graph-types.ts';
 
@@ -8,6 +8,13 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const { plan, onSelect } = data;
   const openDocument = useProjectStore((s) => s.openDocument);
   const activeAlerts = useProjectStore((s) => s.activeAlerts);
+  const commentsByEntity = useProjectStore((s) => s.commentsByEntity);
+  const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
+
+  // Read comment count for plan or doc
+  const planPath = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+  const planComments = (commentsByEntity[`plan:${plan.id}`] || []).length +
+    (commentsByEntity[`doc:${planPath}`] || []).length;
 
   const completedTasks = plan.tasks?.filter((t) => t.status === 'completed').length || 0;
   const totalTasks = plan.tasks?.length || 0;
@@ -154,17 +161,33 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
           </div>
         </div>
 
-        {/* Footer inspect link */}
+        {/* Footer inspect link & comment counter */}
         <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-          <span className="text-slate-500 font-mono text-[10px]">
-            {plan.files_modified?.length || 0} files
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-500 font-mono text-[10px]">
+              {plan.files_modified?.length || 0} files
+            </span>
+            {planComments > 0 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openDocument(planPath);
+                  toggleCollabPanel(true);
+                }}
+                title={`${planComments} comments on this plan`}
+                className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-400 bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-800/60 px-1.5 py-0.2 rounded-full cursor-pointer transition-colors"
+              >
+                <MessageSquare className="h-2.5 w-2.5" />
+                <span>{planComments}</span>
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
-              openDocument(pathGuess);
+              openDocument(planPath);
             }}
             className="inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300 transition-colors font-medium cursor-pointer"
           >

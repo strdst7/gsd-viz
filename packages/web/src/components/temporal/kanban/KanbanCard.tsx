@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, FileText, CheckCircle2, Clock, CircleDot, AlertTriangle } from 'lucide-react';
+import { GripVertical, FileText, CheckCircle2, Clock, CircleDot, AlertTriangle, MessageSquare } from 'lucide-react';
 import { useProjectStore } from '../../../store/project-store.ts';
 import type { KanbanItem } from './types.ts';
 
@@ -12,6 +12,12 @@ export interface KanbanCardProps {
 
 export const KanbanCard: React.FC<KanbanCardProps> = ({ item, isOverlay = false }) => {
   const openDocument = useProjectStore((s) => s.openDocument);
+  const commentsByEntity = useProjectStore((s) => s.commentsByEntity);
+  const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
+
+  // Read comment count for plan or doc
+  const planComments = (commentsByEntity[`plan:${item.planId}`] || []).length +
+    (commentsByEntity[`doc:${item.planPath}`] || []).length;
 
   const {
     attributes,
@@ -157,9 +163,26 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ item, isOverlay = false 
         </div>
       </div>
 
-      {/* Document inspect hint on hover */}
+      {/* Document inspect hint on hover & comment badge */}
       <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-500">
-        <span className="truncate max-w-[140px] font-mono text-[9px]">{item.planPath}</span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="truncate max-w-[110px] font-mono text-[9px]">{item.planPath}</span>
+          {planComments > 0 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openDocument(item.planPath);
+                toggleCollabPanel(true);
+              }}
+              title={`${planComments} comments on this plan`}
+              className="inline-flex items-center gap-1 text-[9px] font-mono text-cyan-400 bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-800/60 px-1.5 py-0.2 rounded-full cursor-pointer transition-colors"
+            >
+              <MessageSquare className="w-2.5 h-2.5" />
+              <span>{planComments}</span>
+            </button>
+          )}
+        </div>
         <span className="inline-flex items-center gap-1 text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">
           <FileText className="w-3 h-3" />
           <span>Spec</span>
