@@ -1,0 +1,28 @@
+services:
+  gsd-viz:
+    build: .
+    image: gsd-viz:latest
+    container_name: gsd-viz
+    restart: unless-stopped
+    ports:
+      - "3000:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - WORKSPACE_ROOT=/workspace
+      - GSD_DATA_DIR=/app/.gsd-viz
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=1000
+    volumes:
+      - ${WORKSPACE_PATH:-.}:/workspace:ro
+      - gsd_viz_data:/app/.gsd-viz
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  gsd_viz_data:
