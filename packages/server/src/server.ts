@@ -82,6 +82,14 @@ export async function createServer(options: ServerOptions = {}) {
   // Initialize CollabDatabase (Sidecar SQLite)
   const collabDb = options.collabDb || initCollabDatabase(workspaceRoot);
 
+  // Register Collab API routes (COLLAB-02)
+  const { collabApiRoutes } = await import('./routes/collab-api.js');
+  await server.register(collabApiRoutes, {
+    workspaceRoot,
+    collabDb,
+    sseHub,
+  });
+
   // Clean up hub, watcher, and collabDb on server close
   server.addHook('onClose', async () => {
     if (planningWatcher) {

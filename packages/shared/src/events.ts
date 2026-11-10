@@ -13,6 +13,11 @@ export const StreamEventTypeSchema = z.enum([
   'HEARTBEAT',
   'alerts:consolidated',
   'ALERTS_CONSOLIDATED',
+  'comment:added',
+  'comment:deleted',
+  'annotation:created',
+  'annotation:deleted',
+  'mention:created',
 ]);
 export type StreamEventType = z.infer<typeof StreamEventTypeSchema>;
 
