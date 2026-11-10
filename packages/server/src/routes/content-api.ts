@@ -45,8 +45,10 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
       try {
         stats = await fs.stat(safePath);
       } catch (statErr: any) {
-        // Tolerant auto-repair for doubled suffix e.g. -PLAN-PLAN.md -> -PLAN.md
-        // or slug-CONTEXT.md -> num-CONTEXT.md (e.g. 01-core-...-CONTEXT.md -> 01-CONTEXT.md)
+        // Tolerant auto-repair for:
+        // 1. Doubled suffix e.g. -PLAN-PLAN.md -> -PLAN.md
+        // 2. slug-CONTEXT.md -> num-CONTEXT.md (e.g. 01-core-...-CONTEXT.md -> 01-CONTEXT.md)
+        // 3. Unpadded phase folder names (e.g. .planning/phases/1-core-e2e... -> 01-core-e2e...)
         if (statErr?.code === 'ENOENT') {
           let repairedPath: string | null = null;
           if (safePath.includes('-PLAN-PLAN.md')) {
@@ -57,6 +59,40 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
             const numMatch = folderName.match(/^0*([0-9]+)/);
             if (numMatch) {
               repairedPath = path.join(dir, `${numMatch[1].padStart(2, '0')}-CONTEXT.md`);
+            }
+          }
+
+          // If not found yet, check if the phase directory in the path needs 2-digit padding or prefix matching
+          if (!repairedPath && safePath.includes('.planning') && safePath.includes('phases')) {
+            const parts = path.normalize(safePath).split(path.sep);
+            const phasesIdx = parts.lastIndexOf('phases');
+            if (phasesIdx !== -1 && phasesIdx + 1 < parts.length) {
+              const requestedDir = parts[phasesIdx + 1];
+              const phasesDirPath = parts.slice(0, phasesIdx + 1).join(path.sep);
+              try {
+                const dirEntries = await fs.readdir(phasesDirPath);
+                // Match requestedDir by unpadded/padded number or partial slug
+                const reqNumMatch = requestedDir.match(/^0*([0-9]+)/);
+                const reqNum = reqNumMatch ? reqNumMatch[1] : null;
+                const matchDir = dirEntries.find((entry) => {
+                  if (entry === requestedDir) return true;
+                  if (reqNum) {
+                    const entryNumMatch = entry.match(/^0*([0-9]+)/);
+                    if (entryNumMatch && entryNumMatch[1] === reqNum) {
+                      return true;
+                    }
+                  }
+                  return entry.startsWith(requestedDir) || requestedDir.startsWith(entry);
+                });
+
+                if (matchDir && matchDir !== requestedDir) {
+                  const repairedParts = [...parts];
+                  repairedParts[phasesIdx + 1] = matchDir;
+                  repairedPath = repairedParts.join(path.sep);
+                }
+              } catch {
+                // Ignore readdir errors
+              }
             }
           }
 

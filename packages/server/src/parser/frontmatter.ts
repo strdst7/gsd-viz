@@ -31,10 +31,23 @@ export function parseFrontmatter<T = Record<string, any>>(rawContent: string): P
           content: restContent,
         };
       } catch (_parseErr) {
-        // Return empty data if YAML parsing also fails
+        // Tolerant line-by-line key: value fallback for malformed YAML (e.g. unquoted @ or bad indentation)
+        const fallbackData: Record<string, any> = {};
+        for (const line of rawYaml.split(/\r?\n/)) {
+          const m = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+          if (m) {
+            const key = m[1];
+            let val: any = m[2].trim();
+            if (val === 'true') val = true;
+            else if (val === 'false') val = false;
+            else if (val === '[]') val = [];
+            else if (/^\d+$/.test(val)) val = Number(val);
+            fallbackData[key] = val;
+          }
+        }
         return {
-          data: {} as T,
-          content: rawContent,
+          data: fallbackData as T,
+          content: restContent,
         };
       }
     }

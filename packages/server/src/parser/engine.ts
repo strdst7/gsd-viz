@@ -168,7 +168,10 @@ export class PlanningParserEngine {
         phase = phasesMap.get(Number(rawNum)) || phasesMap.get(String(rawNum));
       }
 
-      if (!phase) {
+      if (phase) {
+        // Canonicalize slug to the actual on-disk directory name
+        phase.slug = entry;
+      } else {
         phase = {
           number: phaseNum,
           name: folderMatch && folderMatch[2] ? folderMatch[2].replace(/-/g, ' ') : entry,
