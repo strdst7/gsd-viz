@@ -41,7 +41,23 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
     }
 
     try {
-      const stats = await fs.stat(safePath);
+      let stats: any;
+      try {
+        stats = await fs.stat(safePath);
+      } catch (statErr: any) {
+        // Tolerant auto-repair for doubled suffix e.g. -PLAN-PLAN.md -> -PLAN.md
+        if (statErr?.code === 'ENOENT' && safePath.includes('-PLAN-PLAN.md')) {
+          const repairedPath = safePath.replace('-PLAN-PLAN.md', '-PLAN.md');
+          try {
+            stats = await fs.stat(repairedPath);
+            safePath = repairedPath;
+          } catch {
+            throw statErr;
+          }
+        } else {
+          throw statErr;
+        }
+      }
       if (!stats.isFile()) {
         return reply.status(400).send({
           error: 'Specified path is not a regular file',

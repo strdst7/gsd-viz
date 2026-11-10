@@ -2,6 +2,7 @@ import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { FileText, CheckCircle2, Clock, CircleDot, ArrowRight } from 'lucide-react';
 import type { Plan, Task } from '@gsd-viz/shared';
+import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 
 export interface PlanCardProps {
   plan: Plan;
@@ -96,7 +97,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan }) => {
                   if (task.files && task.files.length > 0) {
                     openDocument(task.files[0]);
                   } else {
-                    const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+                    const pathGuess = getPlanDocumentPath(plan.phase, plan.id);
                     openDocument(pathGuess);
                   }
                 }}
@@ -125,7 +126,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan }) => {
         <button
           type="button"
           onClick={() => {
-            const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+            const pathGuess = getPlanDocumentPath(plan.phase, plan.id);
             openDocument(pathGuess);
           }}
           className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 transition-colors font-medium cursor-pointer"

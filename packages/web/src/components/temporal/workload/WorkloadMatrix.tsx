@@ -20,6 +20,7 @@ import {
   Info,
 } from 'lucide-react';
 import { useProjectStore } from '../../../store/project-store.ts';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 export interface WorkloadMatrixProps {
   plans: Plan[];
@@ -113,7 +114,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
   const handleOpenPlan = (planId: string) => {
     const matchingPlan = plans.find((p) => p.id === planId);
     const phaseSlug = matchingPlan?.phase || '01';
-    openDocument(`.planning/phases/${phaseSlug}/${planId}-PLAN.md`);
+    openDocument(getPlanDocumentPath(phaseSlug, planId));
   };
 
   return (

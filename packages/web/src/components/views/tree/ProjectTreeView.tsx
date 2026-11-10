@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useProjectStore } from '../../../store/project-store.ts';
 import type { Milestone, Task, Status } from '@gsd-viz/shared';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 const getStatusBadge = (status: Status) => {
   switch (status) {
@@ -287,7 +288,7 @@ export const ProjectTreeView: React.FC = () => {
                                 const PlIcon = plBadge.icon;
                                 const completedTasks = tasks.filter((t) => t.status === 'completed').length;
                                 const phaseSlug = phase.slug || `phase-${phase.number}`;
-                                const docPath = `.planning/phases/${phaseSlug}/${plan.id}-PLAN.md`;
+                                const docPath = getPlanDocumentPath(phaseSlug, plan.id);
 
                                 return (
                                   <div key={plKey} className="space-y-1">

@@ -1,4 +1,5 @@
 import type { ProjectSnapshot, Status, Task } from '@gsd-viz/shared';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 export interface FlatPlanItem {
   id: string;
@@ -46,7 +47,7 @@ export function flattenProjectPlans(snapshot: ProjectSnapshot | null): FlatPlanI
     for (const plan of plans) {
       const tasks = plan.tasks || [];
       const completedTasksCount = tasks.filter((t) => t.status === 'completed').length;
-      const documentPath = `.planning/phases/${phaseSlug}/${plan.id}-PLAN.md`;
+      const documentPath = getPlanDocumentPath(phaseSlug, plan.id);
 
       items.push({
         id: plan.id,

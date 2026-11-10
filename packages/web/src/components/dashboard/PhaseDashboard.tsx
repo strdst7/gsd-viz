@@ -11,6 +11,7 @@ import { MacroGraphCanvas } from '../graph/macro/MacroGraphCanvas.tsx';
 import { SpatialUniverseView } from '../graph3d/SpatialUniverseView.tsx';
 import { ViewModeTabs, type ViewMode } from '../layout/ViewModeTabs.tsx';
 import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-react';
+import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 
 export const PhaseDashboard: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
@@ -189,7 +190,7 @@ export const PhaseDashboard: React.FC = () => {
                 <GraphCanvas
                   phase={activePhase}
                   onNodeSelect={(plan) => {
-                    const pathGuess = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+                    const pathGuess = getPlanDocumentPath(plan.phase, plan.id);
                     openDocument(pathGuess);
                   }}
                 />
@@ -227,7 +228,7 @@ export const PhaseDashboard: React.FC = () => {
                 <GanttChart
                   phase={activePhase}
                   onSelectPlan={(planId) => {
-                    const path = `.planning/phases/${activePhase.slug}/${planId}-PLAN.md`;
+                    const path = getPlanDocumentPath(activePhase.slug, planId);
                     openDocument(path);
                   }}
                 />

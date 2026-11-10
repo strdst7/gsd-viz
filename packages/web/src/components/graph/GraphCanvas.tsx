@@ -20,6 +20,7 @@ import {
   type LayoutDirection,
 } from './layout/dagre-layout.ts';
 import { useProjectStore } from '../../store/project-store.ts';
+import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 
 const nodeTypes: NodeTypes = {
   planNode: PlanCardNode,
@@ -129,7 +130,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
         // Mitigation T-02-06: Construct canonical relative path inside .planning/phases
         const phaseSlug = phase.slug || `0${phase.number}`.slice(-2);
-        const planDocPath = `.planning/phases/${phaseSlug}/${plan.id}-PLAN.md`;
+        const planDocPath = getPlanDocumentPath(phaseSlug, plan.id);
         openDocument(planDocPath);
       }
     },

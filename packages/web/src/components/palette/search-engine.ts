@@ -1,4 +1,5 @@
 import type { ProjectSnapshot } from '@gsd-viz/shared';
+import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 
 export type SearchCategory = 'phase' | 'plan' | 'task' | 'requirement' | 'document';
 
@@ -88,7 +89,7 @@ export function buildSearchIndex(snapshot: ProjectSnapshot | null): SearchItem[]
       ];
 
       // Format document path for plan if applicable: .planning/phases/XX-slug/XX-YY-PLAN.md
-      const planDocPath = `.planning/phases/${phase.slug}/${plan.id}-PLAN.md`;
+      const planDocPath = getPlanDocumentPath(phase.slug, plan.id);
 
       items.push({
         id: `plan-${plan.id}`,

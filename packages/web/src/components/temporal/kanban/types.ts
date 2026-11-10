@@ -1,4 +1,5 @@
 import type { Plan, Status } from '@gsd-viz/shared';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 export type KanbanGroupingMode = 'phase-status' | 'wave' | 'task-lifecycle';
 
@@ -77,7 +78,7 @@ export function planToKanbanItem(
   const effectiveStatus = simulatedStatus || plan.status;
   
   // Format canonical plan markdown path
-  const planPath = `.planning/phases/${plan.phase || phaseSlug}/${plan.id}-PLAN.md`;
+  const planPath = getPlanDocumentPath(plan.phase || phaseSlug, plan.id);
 
   return {
     id: plan.id,

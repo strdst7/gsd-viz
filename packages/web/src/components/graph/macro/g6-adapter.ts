@@ -1,4 +1,5 @@
 import type { ProjectSnapshot, Phase, Plan, Status } from '@gsd-viz/shared';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 export interface G6NodeData {
   id: string;
@@ -183,7 +184,7 @@ export function transformSnapshotToG6(
       const tasks = plan.tasks || [];
       const completedTasks = tasks.filter((t) => t.status === 'completed').length;
       const docPath = sanitizeDocumentPath(
-        `.planning/phases/${phaseSlug}/${plan.id}-PLAN.md`
+        getPlanDocumentPath(phaseSlug, plan.id)
       );
 
       nodes.push({

@@ -2,6 +2,7 @@ import React from 'react';
 import { FileText, Zap, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
 import type { CPMNode } from '../cpm.ts';
 import { useProjectStore } from '../../../store/project-store.ts';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 export interface GanttTimelineBarProps {
   node: CPMNode;
@@ -57,7 +58,7 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
   const handleOpenSpec = (e: React.MouseEvent) => {
     e.stopPropagation();
     const slug = phaseSlug || plan.phase;
-    const path = `.planning/phases/${slug}/${plan.id}-PLAN.md`;
+    const path = getPlanDocumentPath(slug, plan.id);
     openDocument(path);
   };
 

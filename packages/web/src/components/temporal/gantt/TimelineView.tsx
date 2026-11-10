@@ -12,6 +12,7 @@ import {
 import type { Phase } from '@gsd-viz/shared';
 import { useProjectStore } from '../../../store/project-store.ts';
 import { GanttChart } from './GanttChart.tsx';
+import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 export interface TimelineViewProps {
   onNavigateToPhase?: (phaseId: string) => void;
@@ -149,7 +150,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onNavigateToPhase })
               <GanttChart
                 phase={activePhase}
                 onSelectPlan={(planId) => {
-                  const path = `.planning/phases/${activePhase.slug}/${planId}-PLAN.md`;
+                  const path = getPlanDocumentPath(activePhase.slug, planId);
                   openDocument(path);
                 }}
               />

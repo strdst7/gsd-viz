@@ -50,9 +50,31 @@ export class PlanningParserEngine {
       }
     }
 
-    const roadmapData = rawRoadmap
+    let roadmapData = rawRoadmap
       ? parseRoadmap(rawRoadmap)
       : { name: path.basename(this.workspaceRoot), overview: '', phases: [] };
+
+    // If ROADMAP.md has no active phases (e.g., archived upon milestone completion), check milestones/
+    if (roadmapData.phases.length === 0) {
+      try {
+        const milestonesDir = path.join(this.planningDir, 'milestones');
+        if (syncFs.existsSync(milestonesDir)) {
+          const files = await fs.readdir(milestonesDir);
+          const roadFile = files.filter((f) => f.endsWith('-ROADMAP.md') || f === 'ROADMAP.md').sort().reverse()[0];
+          if (roadFile) {
+            const rawArchivedRoadmap = await this.safeReadFile(path.join(milestonesDir, roadFile));
+            if (rawArchivedRoadmap) {
+              const parsedArchived = parseRoadmap(rawArchivedRoadmap);
+              if (parsedArchived.phases.length > 0) {
+                roadmapData = parsedArchived;
+              }
+            }
+          }
+        }
+      } catch {
+        // Fallback to empty if milestones directory inaccessible
+      }
+    }
 
     const stateData = rawState
       ? parseState(rawState)
@@ -161,6 +183,8 @@ export class PlanningParserEngine {
       // Discover PLAN files in phase folder
       const subEntries = await fs.readdir(fullSubPath).catch(() => []);
       const planFiles = subEntries.filter((f) => f.endsWith('-PLAN.md') || f === 'PLAN.md');
+      const summaryFiles = new Set(subEntries.filter((f) => f.endsWith('-SUMMARY.md') || f === 'SUMMARY.md'));
+      const hasVerificationPassed = subEntries.some((f) => f.endsWith('-VERIFICATION.md') || f === 'VERIFICATION.md');
 
       const plans: Plan[] = [];
       for (const planFile of planFiles) {
@@ -168,7 +192,33 @@ export class PlanningParserEngine {
         const rawContent = await this.safeReadFile(planFilePath);
         if (rawContent) {
           const parsed = parsePlan(rawContent, planFile);
+          
+          // Detect plan completion from corresponding SUMMARY.md or phase verification
+          const expectedSummary = planFile.replace(/-PLAN\.md$/i, '-SUMMARY.md');
+          if (summaryFiles.has(expectedSummary) || (summaryFiles.has('SUMMARY.md') && planFiles.length === 1)) {
+            parsed.status = 'completed';
+            for (const t of parsed.tasks) {
+              t.status = 'completed';
+            }
+          }
+
           plans.push(parsed);
+        }
+      }
+
+      // If phase status was planned but all plans have summaries or verification passed, mark phase completed
+      if (phase.status === 'planned' && plans.length > 0) {
+        const allCompleted = plans.every((p) => p.status === 'completed');
+        if (allCompleted || hasVerificationPassed) {
+          phase.status = 'completed';
+          if (hasVerificationPassed) {
+            for (const p of plans) {
+              p.status = 'completed';
+              for (const t of p.tasks) {
+                t.status = 'completed';
+              }
+            }
+          }
         }
       }
 

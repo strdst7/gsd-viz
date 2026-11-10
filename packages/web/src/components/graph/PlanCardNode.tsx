@@ -3,6 +3,7 @@ import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { FileText, ArrowRight, ShieldCheck, AlertTriangle, AlertCircle, MessageSquare } from 'lucide-react';
 import { useProjectStore } from '../../store/project-store.ts';
 import type { PlanNodeType } from './graph-types.ts';
+import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 
 export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected }) => {
   const { plan, onSelect } = data;
@@ -12,7 +13,7 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
 
   // Read comment count for plan or doc
-  const planPath = `.planning/phases/${plan.phase}/${plan.id}-PLAN.md`;
+  const planPath = getPlanDocumentPath(plan.phase, plan.id);
   const planComments = (commentsByEntity[`plan:${plan.id}`] || []).length +
     (commentsByEntity[`doc:${planPath}`] || []).length;
 
