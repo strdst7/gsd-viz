@@ -5,16 +5,16 @@ milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
 current_phase: 12
 current_phase_name: Multi-Project Scanner & Dynamic Switching Backend
 status: in_progress
-last_updated: "2026-11-10T18:47:00.000Z"
+last_updated: "2026-11-10T18:57:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed 12-01-PLAN.md (Multi-Project Scanner & Metadata Extraction Service)
-state_head: b26bc45
+last_activity_desc: Completed 12-02-PLAN.md (Dynamic Workspace Switching & Fastify Routes)
+state_head: 3e69336
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
-  completed_plans: 5
-  percent: 50
+  completed_plans: 6
+  percent: 60
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 12 (Multi-Project Scanner & Dynamic Switching Backend) — IN PROGRESS
-Current Plan: 1 of 2
+Phase: 12 (Multi-Project Scanner & Dynamic Switching Backend) — COMPLETED
+Current Plan: 2 of 2
 Total Plans in Phase: 2
-Status: Completed Plan 12-01
-Last activity: 2026-11-11 — Completed 12-01-PLAN.md (Multi-Project Scanner & Metadata Extraction Service)
+Status: Completed Plan 12-02
+Last activity: 2026-11-11 — Completed 12-02-PLAN.md (Dynamic Workspace Switching & Fastify Routes)
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 60%
 
 ## Accumulated Context
 
@@ -52,3 +52,5 @@ Progress: [█████░░░░░] 50%
 - Clamped directory scan depth (1-5, default 3) and tracked canonical paths to eliminate symlink loops and runaway recursions (T-12-01, T-12-02).
 - Automatically pruned recursion once a .planning directory is encountered to treat GSD workspaces atomically.
 - Implemented DottedMeter and DashedProgressBar as high-density visual meters directly derived from sample theme telemetry widgets.
+- Encapsulate active repository context in WorkspaceManager so Fastify route handlers dynamically resolve workspaceRoot and collabDb per request without server restart.
+- Broadcast project:switched followed by full STATE_SNAPSHOT across active SSE clients upon switching to immediately rehydrate client dashboards.
