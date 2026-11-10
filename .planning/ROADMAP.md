@@ -180,9 +180,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 09-01: Multi-stage Dockerfile and docker-compose configuration with read-only host mounts and volume persistence
-- [ ] 09-02: Container watcher adaptation (scoped hybrid polling and manual HTTP refresh route)
-- [ ] 09-03: Security hardening (CSP headers, secret regex scrubber, and traversal sandboxing verification)
+- [ ] 09-01-PLAN.md — Production unified serving with @fastify/static, SPA fallback routing, secret scrubbing, and CSP headers
+- [ ] 09-02-PLAN.md — Hardened Multi-Stage Dockerfile (deps -> builder -> runner) using node:22-bookworm-slim and non-root USER node
+- [ ] 09-03-PLAN.md — Production docker-compose.yml with read-only host workspace mounting (:ro), persistent sidecar volume, and container watcher adaptation
 
 ## Progress
 
