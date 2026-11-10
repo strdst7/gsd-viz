@@ -83,7 +83,7 @@ export async function extractProjectSummary(workspacePath: string): Promise<Disc
     if (fmMilestoneMatch && fmMilestoneMatch[1]) {
       milestone = fmMilestoneMatch[1].trim();
     } else {
-      const bodyMilestoneMatch = stateContent.match(/(?:Milestone|\*\*Current\s*milestone:\*\*):\s*([^\r\n*]+)/i);
+      const bodyMilestoneMatch = stateContent.match(/(?:\*\*Current\s*milestone:\*\*|##\s*Current\s*Milestone|Milestone:)\s*([^\r\n*]+)/i);
       if (bodyMilestoneMatch && bodyMilestoneMatch[1]) {
         milestone = bodyMilestoneMatch[1].trim();
       }
@@ -99,7 +99,8 @@ export async function extractProjectSummary(workspacePath: string): Promise<Disc
     } else {
       const bodyPhaseMatch = stateContent.match(/Phase:\s*([^\r\n—-]+)/i);
       if (bodyPhaseMatch && bodyPhaseMatch[1]) {
-        currentPhase = bodyPhaseMatch[1].trim();
+        const val = bodyPhaseMatch[1].trim();
+        currentPhase = val.toLowerCase().startsWith('phase') ? val : `Phase ${val}`;
       }
     }
 
