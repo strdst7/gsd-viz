@@ -58,6 +58,21 @@ describe('3D Spatial Universe View & Navigation (GRAPH3D-01, GRAPH3D-03)', () =>
     milestones: [],
     phases: [mockPhase],
     requirements: [],
+    state: {
+      activePhase: '08-3d-spatial-universe',
+      activePlan: '08-03',
+      decisions: [],
+      blockers: [],
+      metrics: {
+        totalPhases: 1,
+        completedPhases: 0,
+        totalPlans: 3,
+        completedPlans: 2,
+        totalRequirements: 2,
+        completedRequirements: 0,
+        percentComplete: 66,
+      },
+    },
     lastUpdated: new Date().toISOString(),
   };
 
