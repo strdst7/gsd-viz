@@ -47,6 +47,12 @@ Plans:
 ### Phase 12: Multi-Project Scanner & Dynamic Switching Backend
 **Goal:** Equip the Fastify server with recursive workspace scanning to discover `.planning/` repositories and dynamic active-project switching without restarts.
 **Requirements:** HUB-01, HUB-02, HUB-03
+**Plans:** 2 plans
+
+Plans:
+- [ ] 12-01-PLAN.md — Multi-Project Scanner & Metadata Extraction Service (HUB-01, HUB-02)
+- [ ] 12-02-PLAN.md — WorkspaceManager Hot-Rebinding & Fastify API Routes (HUB-03)
+
 **Success Criteria:**
 1. `GET /api/projects/scan?root=<path>` returns discovered projects with metadata (milestone, phases, status, progress).
 2. `POST /api/projects/active` rebinds chokidar file watcher to the selected workspace and pushes updated state via SSE.
