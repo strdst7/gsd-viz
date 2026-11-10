@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
-current_phase: 13
-current_phase_name: Wipeout Telemetry Layout Shell & Views
-status: completed
-last_updated: "2026-11-10T19:35:00.000Z"
+current_phase: 14
+current_phase_name: Fleet Overview Dashboard & Multi-Repo Hub UI
+status: in_progress
+last_updated: "2026-11-10T19:50:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed 13-02-PLAN.md (Telemetry Workspace Cluster, Right HUD Drawer, App Integration & Layout Tests)
-state_head: 03cd981
+last_activity_desc: Completed 14-01-PLAN.md (Multi-Project State, Store Actions, SSE project:switched sync & WorkspaceScanModal)
+state_head: fbf5470
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
-  percent: 85
+  total_plans: 10
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 13 (Wipeout Telemetry Layout Shell & Views) — COMPLETE
-Current Plan: 2 of 2
+Phase: 14 (Fleet Overview Dashboard & Multi-Repo Hub UI) — IN PROGRESS
+Current Plan: 1 of 2
 Total Plans in Phase: 2
-Status: Completed Phase 13
-Last activity: 2026-11-11 — Completed 13-02-PLAN.md (Telemetry Workspace Cluster, Right HUD Drawer, App Integration & Layout Tests)
+Status: Completed Plan 14-01
+Last activity: 2026-11-11 — Completed 14-01-PLAN.md (Multi-Project State, Store Actions, SSE project:switched sync & WorkspaceScanModal)
 
-Progress: [████████░░] 85%
+Progress: [█████████░] 90%
 
 ## Accumulated Context
 
@@ -58,4 +58,7 @@ Progress: [████████░░] 85%
 - Broadcast project:switched followed by full STATE_SNAPSHOT across active SSE clients upon switching to immediately rehydrate client dashboards.
 - Wrapped specialized views within high-contrast Wipeout HUD bracket frames in WipeoutTelemetryCluster when activeView is not grid.
 - Pure SVG vector hover craft wireframe in WipeoutVesselHud with dynamic accent colors and system gauges reflecting live plan metrics.
+- Capped recent scanned roots at 10 items in localStorage under `gsd-workspace-roots`.
+- Normalized filesystem paths in client project-store to handle Windows/POSIX path casing and slash variations cleanly.
+- Handled both `project:switched` and `STATE_SNAPSHOT` events in SSE hook to reset switching loading flags and avoid UI lockup.
 - Conditioned WipeoutLayout in App.tsx strictly on activeTheme === 'wipeout' while preserving SSE listeners and store states.

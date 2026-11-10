@@ -75,6 +75,12 @@ Plans:
 ### Phase 14: Fleet Overview Dashboard & Multi-Repo Hub UI
 **Goal:** Build the Multi-Project Fleet Overview screen and directory selector to manage multiple repositories from one dashboard.
 **Requirements:** HUB-04, HUB-05
+**Plans:** 1/2 plans executed
+
+Plans:
+- [x] 14-01-PLAN.md — Store Actions, Multi-Repo State Management, and Workspace Scanner Modal (HUB-05)
+- [ ] 14-02-PLAN.md — Fleet Overview Dashboard & Project Card Telemetry Grid (HUB-04)
+
 **Success Criteria:**
 1. Fleet Overview dashboard presents high-density status cards for all discovered repositories.
 2. Clicking any project seamlessly switches active workspace context and updates the entire UI.
@@ -104,4 +110,4 @@ Plans:
 | LAY-05 | Phase 13 | Complete |
 | LAY-06 | Phase 13 | Complete |
 | HUB-04 | Phase 14 | Ready |
-| HUB-05 | Phase 14 | Ready |
+| HUB-05 | Phase 14 | Complete |

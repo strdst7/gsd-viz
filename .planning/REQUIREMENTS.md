@@ -8,7 +8,7 @@
 - [x] **HUB-02**: Backend extracts summary metadata for each discovered project (Project Name, core value, active milestone, phase count, current running phase, last activity).
 - [x] **HUB-03**: Backend provides dynamic active project switching endpoint that safely re-binds chokidar file watchers and redirects SSE live state streams without server restarts.
 - [ ] **HUB-04**: Frontend provides a Fleet Overview dashboard displaying all registered projects as high-density status cards with overall progress bars and health chips.
-- [ ] **HUB-05**: User can input or select a workspace root path via UI dialog to discover and register new repositories instantly.
+- [x] **HUB-05**: User can input or select a workspace root path via UI dialog to discover and register new repositories instantly.
 
 ### Category 2: Structural Geometric Theme Engine (THM)
 
@@ -77,7 +77,7 @@
 | HUB-02 | TBD | Pending |
 | HUB-03 | TBD | Pending |
 | HUB-04 | TBD | Pending |
-| HUB-05 | TBD | Pending |
+| HUB-05 | Phase 14 | Complete |
 | THM-01 | Phase 10 | Complete |
 | THM-02 | Phase 10 | Complete |
 | THM-03 | Phase 10 | Complete |
