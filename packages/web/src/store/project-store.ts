@@ -133,7 +133,7 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
       // Determine default selected phase if not selected
       let selectedPhaseId = prev.selectedPhaseId;
       if (!selectedPhaseId && snapshot.phases.length > 0) {
-        selectedPhaseId = snapshot.state.activePhase || snapshot.phases[0].slug || String(snapshot.phases[0].number);
+        selectedPhaseId = snapshot.state?.activePhase || snapshot.phases[0].slug || String(snapshot.phases[0].number);
       }
       return {
         projectSnapshot: snapshot,

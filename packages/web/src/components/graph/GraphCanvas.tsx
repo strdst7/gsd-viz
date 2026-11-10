@@ -9,7 +9,6 @@ import {
   ReactFlowInstance,
   type NodeTypes,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 import type { Phase, Plan } from '@gsd-viz/shared';
 import { PlanCardNode } from './PlanCardNode.tsx';
 import { buildGraphNodesAndEdges } from './graph-utils.ts';
