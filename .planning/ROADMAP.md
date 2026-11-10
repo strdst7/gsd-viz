@@ -144,9 +144,9 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 07-01: Embedded node:sqlite sidecar database and schema with WAL mode and Fastify REST routes
-- [ ] 07-02: 4-tier AST anchor cascade engine with fuzzy matching and orphan quarantine drawer
-- [ ] 07-03: UI collaboration layer with comment threads, teammate mentions, and non-destructive badge overlays
+- [ ] 07-01-PLAN.md — Embedded node:sqlite sidecar database and schema with WAL mode, automated migrations, and zero .planning/ mutation guarantee
+- [ ] 07-02-PLAN.md — 4-tier AST anchor cascade engine (Node ID -> Heading -> Fingerprint -> Line) and collaboration REST/SSE routes
+- [ ] 07-03-PLAN.md — UI collaboration layer with drawer comment threads, inline annotation triggers, teammate mentions, and card badges
 
 ### Phase 8: 3D Spatial Universe & WebGL Multi-Engine
 **Goal**: Render a 3D interactive force-directed spatial universe of project milestones, phases, and tasks using Three.js and React Three Fiber v9 with Web Worker physics and clean GPU memory management.
