@@ -37,5 +37,14 @@ export type { WipeoutNavBarsProps, WipeoutNavTab } from './layout/WipeoutNavBars
 export { WipeoutLeftSidebar } from './layout/WipeoutLeftSidebar.tsx';
 export type { WipeoutLeftSidebarProps } from './layout/WipeoutLeftSidebar.tsx';
 
+export { WipeoutTelemetryCluster } from './layout/WipeoutTelemetryCluster.tsx';
+export type { WipeoutTelemetryClusterProps } from './layout/WipeoutTelemetryCluster.tsx';
+
+export { WipeoutVesselHud } from './layout/WipeoutVesselHud.tsx';
+export type { WipeoutVesselHudProps } from './layout/WipeoutVesselHud.tsx';
+
 export { WipeoutBottomBar } from './layout/WipeoutBottomBar.tsx';
 export type { WipeoutBottomBarProps } from './layout/WipeoutBottomBar.tsx';
+
+export { WipeoutLayout } from './layout/WipeoutLayout.tsx';
+export type { WipeoutLayoutProps } from './layout/WipeoutLayout.tsx';

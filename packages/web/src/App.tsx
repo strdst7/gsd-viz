@@ -6,12 +6,14 @@ import { Sidebar } from './components/layout/Sidebar.tsx';
 import { PhaseDashboard } from './components/dashboard/PhaseDashboard.tsx';
 import { MarkdownDrawer } from './components/drawer/MarkdownDrawer.tsx';
 import { CommandPalette } from './components/palette/CommandPalette.tsx';
+import { WipeoutLayout } from './components/wipeout/index.ts';
 
 export default function App() {
   // Initialize SSE event listener
   useSSE({ url: '/api/events', autoConnect: true });
 
   const setSnapshot = useProjectStore((s) => s.setSnapshot);
+  const activeTheme = useProjectStore((s) => s.activeTheme);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
   // Global keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
@@ -44,6 +46,20 @@ export default function App() {
       });
   }, [setSnapshot]);
 
+  // When activeTheme is 'wipeout', render the authentic Wipeout Enterprise Telemetry HUD Shell
+  if (activeTheme === 'wipeout') {
+    return (
+      <>
+        <WipeoutLayout onOpenPalette={() => setIsPaletteOpen(true)} />
+        <CommandPalette
+          isOpen={isPaletteOpen}
+          onClose={() => setIsPaletteOpen(false)}
+        />
+      </>
+    );
+  }
+
+  // Standard multi-theme layout shell (Obsidian, Paper, Cyberpunk, Forest, Neon Tokyo)
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans transition-colors duration-150">
       <Header onOpenPalette={() => setIsPaletteOpen(true)} />
