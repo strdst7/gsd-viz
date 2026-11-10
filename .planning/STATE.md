@@ -1,6 +1,6 @@
 ---
 gsd_state_version: '1.0'
-status: complete
+status: between_milestones
 progress:
   total_phases: 9
   completed_phases: 9
