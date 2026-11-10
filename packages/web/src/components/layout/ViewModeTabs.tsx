@@ -7,9 +7,10 @@ import {
   FolderTree,
   ListFilter,
   Globe,
+  Sparkles,
 } from 'lucide-react';
 
-export type ViewMode = 'graph' | 'macro' | 'grid' | 'kanban' | 'gantt' | 'workload' | 'tree' | 'list';
+export type ViewMode = 'graph' | 'macro' | 'grid' | 'kanban' | 'gantt' | 'workload' | 'tree' | 'list' | '3d';
 
 export interface ViewModeTabsProps {
   activeView: ViewMode;
@@ -25,6 +26,7 @@ interface TabItem {
 
 const TABS: TabItem[] = [
   { id: 'graph', label: '2D Graph', icon: Network },
+  { id: '3d', label: '3D Universe', icon: Sparkles },
   { id: 'macro', label: 'Macro DAG', icon: Globe },
   { id: 'grid', label: 'Grid View', icon: LayoutGrid },
   { id: 'tree', label: 'Tree View', icon: FolderTree },

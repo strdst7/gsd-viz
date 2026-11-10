@@ -8,6 +8,7 @@ import { WorkloadMatrix } from '../temporal/workload/WorkloadMatrix.tsx';
 import { ProjectTreeView } from '../views/tree/ProjectTreeView.tsx';
 import { ProjectListView } from '../views/list/ProjectListView.tsx';
 import { MacroGraphCanvas } from '../graph/macro/MacroGraphCanvas.tsx';
+import { SpatialUniverseView } from '../graph3d/SpatialUniverseView.tsx';
 import { ViewModeTabs, type ViewMode } from '../layout/ViewModeTabs.tsx';
 import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-react';
 
@@ -192,6 +193,12 @@ export const PhaseDashboard: React.FC = () => {
                     openDocument(pathGuess);
                   }}
                 />
+              </div>
+            )}
+
+            {viewMode === '3d' && (
+              <div className="h-[650px] w-full rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden relative shadow-inner">
+                <SpatialUniverseView />
               </div>
             )}
 

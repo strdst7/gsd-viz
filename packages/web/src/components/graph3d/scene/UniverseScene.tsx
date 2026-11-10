@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Stars } from '@react-three/drei';
+import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { WebGLContextManager } from '../context/WebGLContextManager';
 import { disposeHierarchy } from '../utils/disposal';
 import { LODSystem } from './LODSystem';
+import { DependencySplines } from './DependencySplines';
+import { NodeLabelOverlay } from './NodeLabelOverlay';
+import { CameraController, CameraControllerRef } from '../interaction/CameraController';
 import { FrameloopMode, SpatialNode3D, SpatialLink3D } from '../types';
 
 interface UniverseSceneProps {
@@ -13,18 +16,22 @@ interface UniverseSceneProps {
   selectedNodeId?: string | null;
   onNodeClick?: (node: SpatialNode3D) => void;
   onNodeHover?: (node: SpatialNode3D | null) => void;
+  cameraRef?: React.Ref<CameraControllerRef>;
   className?: string;
 }
 
 /**
  * Core 3D Universe Scene container with singleton context manager lifecycle linkage,
- * cosmic starfield lighting, orbit controls, central sun, and LOD node mesh rendering.
+ * cosmic starfield lighting, orbit controls with flyTo camera controller, central sun,
+ * and LOD node mesh rendering.
  */
 export const UniverseScene: React.FC<UniverseSceneProps> = ({
   nodes,
+  links = [],
   selectedNodeId,
   onNodeClick,
   onNodeHover,
+  cameraRef,
   className = 'w-full h-full relative',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -89,6 +96,13 @@ export const UniverseScene: React.FC<UniverseSceneProps> = ({
             />
           </mesh>
 
+          {/* Glowing 3D Bezier Dependency Splines */}
+          <DependencySplines
+            links={links}
+            nodes={nodes}
+            selectedNodeId={selectedNodeId}
+          />
+
           {/* LOD Constellation Nodes */}
           <LODSystem
             nodes={nodes}
@@ -96,15 +110,17 @@ export const UniverseScene: React.FC<UniverseSceneProps> = ({
             onNodeClick={onNodeClick}
             onNodeHover={onNodeHover}
           />
+
+          {/* HTML Node Labels HUD */}
+          <NodeLabelOverlay
+            nodes={nodes}
+            selectedNodeId={selectedNodeId}
+            onNodeClick={onNodeClick}
+          />
         </group>
 
-        {/* Interactive Camera Orbit Controls */}
-        <OrbitControls
-          enableDamping
-          dampingFactor={0.05}
-          minDistance={15}
-          maxDistance={800}
-        />
+        {/* Interactive Camera Orbit Controls with Fly-To interpolation */}
+        <CameraController ref={cameraRef} />
       </Canvas>
     </div>
   );
