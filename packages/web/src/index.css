@@ -14,6 +14,17 @@
     --text-muted: #9ca3af;
     --accent-primary: #10b981;
     --accent-glow: rgba(16, 185, 129, 0.25);
+
+    /* Baseline structural geometric tokens & safe fallbacks */
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0.5rem;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: var(--border-subtle);
+    --theme-bracket-display: none;
+    --theme-font-headline: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --theme-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --theme-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   /* 1. Cyberpunk Theme */
@@ -233,4 +244,86 @@ body {
   border: 0;
   border-top: 1px solid #334155;
   margin: 1.5em 0;
+}
+
+/* ==========================================================================
+   Structural HUD Geometric Utilities (Wipeout & Architectural Design System)
+   ========================================================================== */
+
+/* 1. Chamfered / clipped card container with theme-reactive geometry */
+.hud-box {
+  clip-path: var(--theme-clip-cut, none);
+  border-radius: var(--theme-corner-radius, 0.5rem);
+  border: var(--theme-border-width, 1px) var(--theme-border-style, solid) var(--theme-border-color, var(--border-subtle));
+}
+
+/* 2. Top-left and bottom-right 8x8px technical corner bracket lines */
+.hud-brackets {
+  position: relative;
+}
+
+.hud-brackets::before,
+.hud-brackets::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  display: var(--theme-bracket-display, none);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--accent-primary);
+  border-left: 2px solid var(--accent-primary);
+}
+
+.hud-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--accent-primary);
+  border-right: 2px solid var(--accent-primary);
+}
+
+/* 3. Technical corner characters (┌ and ┘) */
+.tech-border-corners {
+  position: relative;
+}
+
+.tech-border-corners::before,
+.tech-border-corners::after {
+  position: absolute;
+  display: var(--theme-bracket-display, none);
+  font-family: var(--theme-font-mono, monospace);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--accent-primary);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tech-border-corners::before {
+  content: "┌";
+  top: 1px;
+  left: 2px;
+}
+
+.tech-border-corners::after {
+  content: "┘";
+  bottom: 1px;
+  right: 2px;
+}
+
+/* 4. Subtle 14px dot matrix background pattern */
+.tech-grid-bg {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* 5. High-density 5px dot matrix pattern */
+.dot-matrix {
+  background-image: radial-gradient(var(--accent-primary) 1.5px, transparent 1.5px);
+  background-size: 5px 5px;
 }
