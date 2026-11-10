@@ -162,7 +162,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 08-01-PLAN.md — Three.js and R3F v9 scene foundation with singleton WebGL context lifecycle manager, recursive disposal, and InstancedMesh LOD
+- [x] 08-01-PLAN.md — Three.js and R3F v9 scene foundation with singleton WebGL context lifecycle manager, recursive disposal, and InstancedMesh LOD
 - [ ] 08-02-PLAN.md — Dedicated Web Worker 3D force physics simulation with zero-copy Float32Array streaming, Coulomb repulsion, and Hooke springs
 - [ ] 08-03-PLAN.md — Cosmic 3D view interaction in packages/web: OrbitControls, fly-to camera focus animations, glowing splines, and drawer linkage
 
