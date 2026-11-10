@@ -1,5 +1,16 @@
 import { create } from 'zustand';
-import type { ProjectSnapshot, Phase, Plan, Status, ConsolidatedAlert } from '@gsd-viz/shared';
+import type {
+  ProjectSnapshot,
+  Phase,
+  Plan,
+  Status,
+  ConsolidatedAlert,
+  Comment,
+  Annotation,
+  CreateCommentInput,
+  CreateAnnotationInput,
+  MentionWithComment,
+} from '@gsd-viz/shared';
 import { type AppTheme, isValidTheme } from '../components/theme/theme-types.ts';
 import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
 
@@ -68,6 +79,12 @@ export interface ProjectStoreState {
   uxMode: UXMode;
   activeAlerts: ConsolidatedAlert[];
 
+  // Collaboration State (Phase 7)
+  commentsByEntity: Record<string, Comment[]>;
+  annotationsByFile: Record<string, Annotation[]>;
+  unreadMentions: MentionWithComment[];
+  activeCollabPanelOpen: boolean;
+
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
   updatePhase: (phase: Phase) => void;
@@ -84,6 +101,16 @@ export interface ProjectStoreState {
   setAlerts: (alerts: ConsolidatedAlert[]) => void;
   dismissAlert: (fingerprint: string) => void;
   clearAlerts: () => void;
+
+  // Collaboration Actions (Phase 7)
+  fetchComments: (entityType: string, entityId: string) => Promise<void>;
+  addComment: (commentData: CreateCommentInput) => Promise<Comment | null>;
+  deleteComment: (id: string, entityType: string, entityId: string) => Promise<boolean>;
+  fetchAnnotations: (filePath: string) => Promise<void>;
+  addAnnotation: (annotationData: CreateAnnotationInput) => Promise<Annotation | null>;
+  deleteAnnotation: (id: string, filePath: string) => Promise<boolean>;
+  toggleCollabPanel: (open?: boolean) => void;
+  handleCollabSSEEvent: (eventType: string, data: any) => void;
 }
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
@@ -96,6 +123,10 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   activeTheme: getInitialTheme(),
   uxMode: getInitialUXMode(),
   activeAlerts: [],
+  commentsByEntity: {},
+  annotationsByFile: {},
+  unreadMentions: [],
+  activeCollabPanelOpen: false,
 
   setSnapshot: (snapshot) => {
     set((prev) => {
@@ -242,5 +273,219 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
     })),
 
   clearAlerts: () => set({ activeAlerts: [] }),
+
+  // Collaboration Actions
+  fetchComments: async (entityType: string, entityId: string) => {
+    try {
+      const res = await fetch(`/api/comments?entityType=${encodeURIComponent(entityType)}&entityId=${encodeURIComponent(entityId)}`);
+      if (!res.ok) return;
+      const data: Comment[] = await res.json();
+      const key = `${entityType}:${entityId}`;
+      set((prev) => ({
+        commentsByEntity: {
+          ...prev.commentsByEntity,
+          [key]: data,
+        },
+      }));
+    } catch (err) {
+      console.error('[Collab] Failed to fetch comments:', err);
+    }
+  },
+
+  addComment: async (commentData: CreateCommentInput) => {
+    try {
+      const res = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commentData),
+      });
+      if (!res.ok) return null;
+      const created: Comment = await res.json();
+      const key = `${created.entity_type}:${created.entity_id}`;
+      set((prev) => {
+        const existing = prev.commentsByEntity[key] || [];
+        if (existing.some((c) => c.id === created.id)) return prev;
+        return {
+          commentsByEntity: {
+            ...prev.commentsByEntity,
+            [key]: [...existing, created],
+          },
+        };
+      });
+      return created;
+    } catch (err) {
+      console.error('[Collab] Failed to add comment:', err);
+      return null;
+    }
+  },
+
+  deleteComment: async (id: string, entityType: string, entityId: string) => {
+    try {
+      const res = await fetch(`/api/comments/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) return false;
+      const key = `${entityType}:${entityId}`;
+      set((prev) => ({
+        commentsByEntity: {
+          ...prev.commentsByEntity,
+          [key]: (prev.commentsByEntity[key] || []).filter((c) => c.id !== id),
+        },
+      }));
+      return true;
+    } catch (err) {
+      console.error('[Collab] Failed to delete comment:', err);
+      return false;
+    }
+  },
+
+  fetchAnnotations: async (filePath: string) => {
+    try {
+      const res = await fetch(`/api/annotations?filePath=${encodeURIComponent(filePath)}`);
+      if (!res.ok) return;
+      const data: Annotation[] = await res.json();
+      set((prev) => ({
+        annotationsByFile: {
+          ...prev.annotationsByFile,
+          [filePath]: data,
+        },
+      }));
+    } catch (err) {
+      console.error('[Collab] Failed to fetch annotations:', err);
+    }
+  },
+
+  addAnnotation: async (annotationData: CreateAnnotationInput) => {
+    try {
+      const res = await fetch('/api/annotations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(annotationData),
+      });
+      if (!res.ok) return null;
+      const created: Annotation = await res.json();
+      const filePath = created.file_path;
+      set((prev) => {
+        const existing = prev.annotationsByFile[filePath] || [];
+        if (existing.some((a) => a.id === created.id)) return prev;
+        return {
+          annotationsByFile: {
+            ...prev.annotationsByFile,
+            [filePath]: [...existing, created],
+          },
+        };
+      });
+      return created;
+    } catch (err) {
+      console.error('[Collab] Failed to add annotation:', err);
+      return null;
+    }
+  },
+
+  deleteAnnotation: async (id: string, filePath: string) => {
+    try {
+      const res = await fetch(`/api/annotations/${encodeURIComponent(id)}?filePath=${encodeURIComponent(filePath)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) return false;
+      set((prev) => ({
+        annotationsByFile: {
+          ...prev.annotationsByFile,
+          [filePath]: (prev.annotationsByFile[filePath] || []).filter((a) => a.id !== id),
+        },
+      }));
+      return true;
+    } catch (err) {
+      console.error('[Collab] Failed to delete annotation:', err);
+      return false;
+    }
+  },
+
+  toggleCollabPanel: (open?: boolean) => {
+    set((prev) => ({
+      activeCollabPanelOpen: typeof open === 'boolean' ? open : !prev.activeCollabPanelOpen,
+    }));
+  },
+
+  handleCollabSSEEvent: (eventType: string, data: any) => {
+    if (!data) return;
+
+    if (eventType === 'comment:added') {
+      const comment = data as Comment;
+      const key = `${comment.entity_type}:${comment.entity_id}`;
+      set((prev) => {
+        const list = prev.commentsByEntity[key] || [];
+        const index = list.findIndex((c) => c.id === comment.id);
+        const updated = index >= 0
+          ? list.map((c, i) => (i === index ? comment : c))
+          : [...list, comment];
+        return {
+          commentsByEntity: {
+            ...prev.commentsByEntity,
+            [key]: updated,
+          },
+        };
+      });
+    } else if (eventType === 'comment:deleted') {
+      const { id, entityType, entityId } = data as { id: string; entityType?: string; entityId?: string };
+      set((prev) => {
+        if (entityType && entityId) {
+          const key = `${entityType}:${entityId}`;
+          return {
+            commentsByEntity: {
+              ...prev.commentsByEntity,
+              [key]: (prev.commentsByEntity[key] || []).filter((c) => c.id !== id),
+            },
+          };
+        }
+        // If entityType/entityId not specified, filter across all entities
+        const newComments: Record<string, Comment[]> = {};
+        for (const [k, v] of Object.entries(prev.commentsByEntity)) {
+          newComments[k] = v.filter((c) => c.id !== id);
+        }
+        return { commentsByEntity: newComments };
+      });
+    } else if (eventType === 'annotation:created') {
+      const ann = data as Annotation;
+      const filePath = ann.file_path;
+      set((prev) => {
+        const list = prev.annotationsByFile[filePath] || [];
+        const index = list.findIndex((a) => a.id === ann.id);
+        const updated = index >= 0
+          ? list.map((a, i) => (i === index ? ann : a))
+          : [...list, ann];
+        return {
+          annotationsByFile: {
+            ...prev.annotationsByFile,
+            [filePath]: updated,
+          },
+        };
+      });
+    } else if (eventType === 'annotation:deleted') {
+      const { id, filePath } = data as { id: string; filePath?: string };
+      set((prev) => {
+        if (filePath) {
+          return {
+            annotationsByFile: {
+              ...prev.annotationsByFile,
+              [filePath]: (prev.annotationsByFile[filePath] || []).filter((a) => a.id !== id),
+            },
+          };
+        }
+        const newAnnotations: Record<string, Annotation[]> = {};
+        for (const [k, v] of Object.entries(prev.annotationsByFile)) {
+          newAnnotations[k] = v.filter((a) => a.id !== id);
+        }
+        return { annotationsByFile: newAnnotations };
+      });
+    } else if (eventType === 'mention:created') {
+      const mention = data as MentionWithComment;
+      set((prev) => ({
+        unreadMentions: prev.unreadMentions.some((m) => m.id === mention.id)
+          ? prev.unreadMentions
+          : [...prev.unreadMentions, mention],
+      }));
+    }
+  },
 }));
 

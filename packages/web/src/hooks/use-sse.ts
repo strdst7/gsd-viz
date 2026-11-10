@@ -69,6 +69,13 @@ export function useSSE(options: UseSSEOptions = {}) {
               }
               break;
             }
+            case 'comment:added':
+            case 'comment:deleted':
+            case 'annotation:created':
+            case 'annotation:deleted':
+            case 'mention:created':
+              useProjectStore.getState().handleCollabSSEEvent(streamEvent.type, streamEvent.data);
+              break;
             case 'HEARTBEAT':
               // Heartbeat confirms alive connection
               break;
