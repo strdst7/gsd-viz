@@ -10,6 +10,8 @@ import type {
   CreateCommentInput,
   CreateAnnotationInput,
   MentionWithComment,
+  DiscoveredProject,
+  ProjectScanResult,
 } from '@gsd-viz/shared';
 import { type AppTheme, isValidTheme } from '../components/theme/theme-types.ts';
 import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
@@ -18,6 +20,39 @@ export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'dis
 
 const THEME_STORAGE_KEY = 'gsd-theme';
 const UX_MODE_STORAGE_KEY = 'gsd-ux-mode';
+const WORKSPACE_ROOTS_STORAGE_KEY = 'gsd-workspace-roots';
+
+function normalizePath(p: string | null | undefined): string {
+  if (!p) return '';
+  return p.replace(/\\/g, '/').toLowerCase().replace(/\/+$/, '');
+}
+
+export function getInitialWorkspaceRoots(): string[] {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const stored = window.localStorage.getItem(WORKSPACE_ROOTS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).slice(0, 10);
+        }
+      }
+    }
+  } catch {
+    // Ignore localStorage access failures
+  }
+  return [];
+}
+
+export function saveWorkspaceRoots(roots: string[]) {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(WORKSPACE_ROOTS_STORAGE_KEY, JSON.stringify(roots.slice(0, 10)));
+    }
+  } catch {
+    // Ignore
+  }
+}
 
 export function getInitialTheme(): AppTheme {
   try {
@@ -85,6 +120,14 @@ export interface ProjectStoreState {
   unreadMentions: MentionWithComment[];
   activeCollabPanelOpen: boolean;
 
+  // Multi-Project Discovery & Hub State (Phase 14 / HUB-05)
+  discoveredProjects: DiscoveredProject[];
+  activeProjectRoot: string | null;
+  isScanning: boolean;
+  isSwitching: boolean;
+  recentWorkspaceRoots: string[];
+  isScanModalOpen: boolean;
+
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
   updatePhase: (phase: Phase) => void;
@@ -101,6 +144,15 @@ export interface ProjectStoreState {
   setAlerts: (alerts: ConsolidatedAlert[]) => void;
   dismissAlert: (fingerprint: string) => void;
   clearAlerts: () => void;
+
+  // Multi-Project Discovery & Hub Actions (Phase 14 / HUB-05)
+  setDiscoveredProjects: (projects: DiscoveredProject[]) => void;
+  setActiveProjectRoot: (root: string | null) => void;
+  setIsScanModalOpen: (open: boolean) => void;
+  addRecentWorkspaceRoot: (root: string) => void;
+  scanWorkspace: (root?: string, depth?: number) => Promise<ProjectScanResult | null>;
+  switchActiveProject: (path: string) => Promise<boolean>;
+  fetchCurrentProject: () => Promise<void>;
 
   // Collaboration Actions (Phase 7)
   fetchComments: (entityType: string, entityId: string) => Promise<void>;
@@ -127,6 +179,14 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   annotationsByFile: {},
   unreadMentions: [],
   activeCollabPanelOpen: false,
+
+  // Multi-Project Discovery & Hub State
+  discoveredProjects: [],
+  activeProjectRoot: null,
+  isScanning: false,
+  isSwitching: false,
+  recentWorkspaceRoots: getInitialWorkspaceRoots(),
+  isScanModalOpen: false,
 
   setSnapshot: (snapshot) => {
     set((prev) => {
@@ -485,6 +545,125 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
           ? prev.unreadMentions
           : [...prev.unreadMentions, mention],
       }));
+    }
+  },
+
+  // Multi-Project Discovery & Hub Actions (HUB-05)
+  setDiscoveredProjects: (projects) => set({ discoveredProjects: projects }),
+
+  setActiveProjectRoot: (root) => set({ activeProjectRoot: root }),
+
+  setIsScanModalOpen: (open) => set({ isScanModalOpen: open }),
+
+  addRecentWorkspaceRoot: (root) => {
+    if (!root || !root.trim()) return;
+    const trimmed = root.trim();
+    set((prev) => {
+      const filtered = prev.recentWorkspaceRoots.filter(
+        (r) => normalizePath(r) !== normalizePath(trimmed)
+      );
+      const updated = [trimmed, ...filtered].slice(0, 10);
+      saveWorkspaceRoots(updated);
+      return { recentWorkspaceRoots: updated };
+    });
+  },
+
+  scanWorkspace: async (root?: string, depth?: number) => {
+    set({ isScanning: true });
+    try {
+      const params = new URLSearchParams();
+      if (root && root.trim()) {
+        params.append('root', root.trim());
+      }
+      if (typeof depth === 'number' && depth >= 1) {
+        params.append('depth', String(depth));
+      }
+
+      const queryString = params.toString();
+      const url = `/api/projects/scan${queryString ? `?${queryString}` : ''}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        console.error('[ProjectHub] Scan request failed with status:', res.status);
+        return null;
+      }
+
+      const scanResult: ProjectScanResult = await res.json();
+      set((prev) => {
+        const discovered = scanResult.projects || [];
+        const scanRoot = scanResult.root || root?.trim();
+        let updatedRoots = prev.recentWorkspaceRoots;
+        if (scanRoot) {
+          const filtered = prev.recentWorkspaceRoots.filter(
+            (r) => normalizePath(r) !== normalizePath(scanRoot)
+          );
+          updatedRoots = [scanRoot, ...filtered].slice(0, 10);
+          saveWorkspaceRoots(updatedRoots);
+        }
+
+        return {
+          discoveredProjects: discovered,
+          recentWorkspaceRoots: updatedRoots,
+        };
+      });
+
+      return scanResult;
+    } catch (err) {
+      console.error('[ProjectHub] Failed to scan workspace:', err);
+      return null;
+    } finally {
+      set({ isScanning: false });
+    }
+  },
+
+  switchActiveProject: async (targetPath: string) => {
+    if (!targetPath || !targetPath.trim()) return false;
+    set({ isSwitching: true });
+    try {
+      const res = await fetch('/api/projects/active', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: targetPath.trim() }),
+      });
+
+      if (!res.ok) {
+        console.error('[ProjectHub] Switch request failed with status:', res.status);
+        set({ isSwitching: false });
+        return false;
+      }
+
+      const data = await res.json();
+      set({
+        activeProjectRoot: data.project?.path || targetPath.trim(),
+      });
+      return true;
+    } catch (err) {
+      console.error('[ProjectHub] Failed to switch active project:', err);
+      set({ isSwitching: false });
+      return false;
+    }
+  },
+
+  fetchCurrentProject: async () => {
+    try {
+      const res = await fetch('/api/projects/current');
+      if (!res.ok) return;
+      const data: DiscoveredProject = await res.json();
+      if (data && data.path) {
+        set((prev) => {
+          const normalizedCurrent = normalizePath(data.path);
+          const exists = prev.discoveredProjects.some(
+            (p) => normalizePath(p.path) === normalizedCurrent
+          );
+          return {
+            activeProjectRoot: data.path,
+            discoveredProjects: exists
+              ? prev.discoveredProjects
+              : [data, ...prev.discoveredProjects],
+          };
+        });
+      }
+    } catch (err) {
+      console.error('[ProjectHub] Failed to fetch current project:', err);
     }
   },
 }));
