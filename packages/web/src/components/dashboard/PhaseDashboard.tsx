@@ -11,7 +11,7 @@ import { MacroGraphCanvas } from '../graph/macro/MacroGraphCanvas.tsx';
 import { SpatialUniverseView } from '../graph3d/SpatialUniverseView.tsx';
 import { ViewModeTabs, type ViewMode } from '../layout/ViewModeTabs.tsx';
 import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-react';
-import { getPlanDocumentPath } from '../../utils/plan-path.ts';
+import { getPlanDocumentPath, getPhaseContextDocumentPath } from '../../utils/plan-path.ts';
 
 export const PhaseDashboard: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
@@ -53,12 +53,10 @@ export const PhaseDashboard: React.FC = () => {
   const isReadMode = uxMode === 'read';
 
   return (
-    <div className={`flex-1 overflow-y-auto transition-all duration-200 ${isReadMode ? 'p-8 max-w-6xl mx-auto space-y-8' : 'p-6 space-y-6'}`}>
+    <div className="flex-1 overflow-y-auto transition-all duration-200 p-6 space-y-6">
       {/* Active Phase Header Banner */}
       <div
-        className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md transition-all duration-200 ${
-          isReadMode ? 'p-7 sm:p-8 space-y-5' : 'p-5 sm:p-6 space-y-4'
-        }`}
+        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md transition-all duration-200 p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
@@ -78,7 +76,7 @@ export const PhaseDashboard: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const phaseSlug = activePhase.slug || `phase-${activePhase.number}`;
-                  openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
+                  openDocument(getPhaseContextDocumentPath(phaseSlug, activePhase.number));
                 }}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium text-[var(--accent-primary)] bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] transition-colors cursor-pointer"
               >

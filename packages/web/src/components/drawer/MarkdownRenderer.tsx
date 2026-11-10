@@ -79,7 +79,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
   return (
     <div
-      className={`prose prose-invert prose-slate ${modeTypography}
+      className={`markdown-body prose prose-invert prose-slate ${modeTypography}
         prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-slate-100
         prose-h1:text-lg sm:prose-h1:text-xl prose-h1:border-b prose-h1:border-slate-800 prose-h1:pb-2 prose-h1:mb-3
         prose-h2:text-sm sm:prose-h2:text-base prose-h2:border-b prose-h2:border-slate-800/60 prose-h2:pb-1 prose-h2:mt-4 prose-h2:mb-2

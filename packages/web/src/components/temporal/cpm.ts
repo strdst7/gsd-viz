@@ -28,9 +28,17 @@ export interface CPMScheduleResult {
 function resolveDependencyId(dep: string, planIds: Set<string>): string | null {
   if (planIds.has(dep)) return dep;
 
-  // Try matching by plan index or suffix (e.g. "01" matching "03-01")
+  const cleanDep = dep.replace(/-PLAN$/i, '');
+
   for (const id of planIds) {
-    if (id.endsWith(`-${dep}`) || id === dep || id.endsWith(dep)) {
+    const cleanId = id.replace(/-PLAN$/i, '');
+    if (
+      id === dep ||
+      cleanId === cleanDep ||
+      cleanId.endsWith(`-${cleanDep}`) ||
+      id.endsWith(`-${dep}`) ||
+      cleanId.endsWith(cleanDep)
+    ) {
       return id;
     }
   }

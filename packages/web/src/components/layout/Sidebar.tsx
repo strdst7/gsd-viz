@@ -2,6 +2,7 @@ import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { Layers, CheckCircle2, CircleDashed, Clock, ChevronRight, FileText } from 'lucide-react';
 import type { Status } from '@gsd-viz/shared';
+import { getPhaseContextDocumentPath } from '../../utils/plan-path.ts';
 
 function StatusBadge({ status }: { status: Status }) {
   switch (status) {
@@ -120,7 +121,7 @@ export const Sidebar: React.FC = () => {
                         onClick={(e) => {
                           e.stopPropagation();
                           const phaseSlug = phase.slug || `phase-${phase.number}`;
-                          openDocument(`.planning/phases/${phaseSlug}/${phaseSlug}-CONTEXT.md`);
+                          openDocument(getPhaseContextDocumentPath(phaseSlug, phase.number));
                         }}
                         className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
                       >

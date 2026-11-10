@@ -28,8 +28,16 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
       return;
     }
 
-    // Default scroll to anchor in document
-    const element = document.getElementById(id);
+    // Default scroll to anchor in document (supporting both container scroll and global getElementById)
+    let element = document.getElementById(id);
+    if (!element) {
+      try {
+        element = document.querySelector(`[id="${CSS.escape(id)}"]`) as HTMLElement | null;
+      } catch {
+        // ignore selector escaping issues
+      }
+    }
+
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }

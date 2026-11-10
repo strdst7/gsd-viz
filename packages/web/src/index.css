@@ -110,3 +110,127 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary);
 }
+
+/* Fallback & Enhanced Typography for MarkdownRenderer */
+.markdown-body {
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: #f1f5f9;
+  font-weight: 600;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.markdown-body h1 {
+  font-size: 1.5rem;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 0.3em;
+}
+
+.markdown-body h2 {
+  font-size: 1.25rem;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.25em;
+}
+
+.markdown-body h3 {
+  font-size: 1.05rem;
+  color: #38bdf8;
+}
+
+.markdown-body p {
+  margin: 0.8em 0;
+  color: #cbd5e1;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.8em 0;
+  padding-left: 1.5em;
+  color: #cbd5e1;
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.825rem;
+  overflow-x: auto;
+  display: table;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #334155;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.markdown-body tr:nth-child(even) {
+  background-color: rgba(30, 41, 59, 0.4);
+}
+
+.markdown-body tr:hover {
+  background-color: rgba(51, 65, 85, 0.3);
+}
+
+.markdown-body pre {
+  background-color: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.markdown-body code {
+  background-color: #1e293b;
+  color: #38bdf8;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.markdown-body pre code {
+  background-color: transparent;
+  color: #e2e8f0;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85em;
+}
+
+.markdown-body blockquote {
+  border-left: 3px solid #06b6d4;
+  padding-left: 1rem;
+  margin: 1em 0;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.markdown-body a {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid #334155;
+  margin: 1.5em 0;
+}

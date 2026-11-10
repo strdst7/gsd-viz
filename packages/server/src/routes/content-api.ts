@@ -46,12 +46,28 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
         stats = await fs.stat(safePath);
       } catch (statErr: any) {
         // Tolerant auto-repair for doubled suffix e.g. -PLAN-PLAN.md -> -PLAN.md
-        if (statErr?.code === 'ENOENT' && safePath.includes('-PLAN-PLAN.md')) {
-          const repairedPath = safePath.replace('-PLAN-PLAN.md', '-PLAN.md');
-          try {
-            stats = await fs.stat(repairedPath);
-            safePath = repairedPath;
-          } catch {
+        // or slug-CONTEXT.md -> num-CONTEXT.md (e.g. 01-core-...-CONTEXT.md -> 01-CONTEXT.md)
+        if (statErr?.code === 'ENOENT') {
+          let repairedPath: string | null = null;
+          if (safePath.includes('-PLAN-PLAN.md')) {
+            repairedPath = safePath.replace('-PLAN-PLAN.md', '-PLAN.md');
+          } else if (safePath.endsWith('-CONTEXT.md')) {
+            const dir = path.dirname(safePath);
+            const folderName = path.basename(dir);
+            const numMatch = folderName.match(/^0*([0-9]+)/);
+            if (numMatch) {
+              repairedPath = path.join(dir, `${numMatch[1].padStart(2, '0')}-CONTEXT.md`);
+            }
+          }
+
+          if (repairedPath) {
+            try {
+              stats = await fs.stat(repairedPath);
+              safePath = repairedPath;
+            } catch {
+              throw statErr;
+            }
+          } else {
             throw statErr;
           }
         } else {

@@ -25,13 +25,24 @@ export function buildGraphNodesAndEdges(
   }
 
   // Find plan status by plan identifier or id for parent edge styling
+  // We index: plan.id ("01-01-PLAN"), "01-01", "1", "01", etc.
   const planById = new Map<string, Plan>();
   for (const plan of plans) {
     planById.set(plan.id, plan);
+    planById.set(plan.id.toLowerCase(), plan);
+    const idWithoutPlan = plan.id.replace(/-PLAN$/i, '');
+    planById.set(idWithoutPlan, plan);
     planById.set(String(plan.plan), plan);
-    // Also map full format like "02-01" or "01"
     const planPadded = String(plan.plan).padStart(2, '0');
     planById.set(planPadded, plan);
+    // Also index "phaseNumber-planNumber" like "01-01" or "1-1"
+    if (plan.phase) {
+      const match = plan.phase.match(/^0*(\d+)/);
+      if (match) {
+        const pNum = match[1].padStart(2, '0');
+        planById.set(`${pNum}-${planPadded}`, plan);
+      }
+    }
   }
 
   // Calculate coordinates:
@@ -60,14 +71,19 @@ export function buildGraphNodesAndEdges(
       if (plan.depends_on && plan.depends_on.length > 0) {
         for (const dep of plan.depends_on) {
           const parentPlan = planById.get(dep);
+          const sourceId = parentPlan ? parentPlan.id : dep;
+          // React Flow requires both source and target to exist in nodes
+          const sourceExists = plans.some((p) => p.id === sourceId);
+          if (!sourceExists) continue;
+
           const isParentInProgress = parentPlan?.status === 'in-progress';
           const isParentCompleted = parentPlan?.status === 'completed';
 
           edges.push({
-            id: `edge-${dep}->${plan.id}`,
-            source: parentPlan ? parentPlan.id : dep,
+            id: `edge-${sourceId}->${plan.id}`,
+            source: sourceId,
             target: plan.id,
-            type: 'smoothstep',
+            type: 'default', // React Flow's default is cubic Bezier curve
             animated: isParentInProgress,
             style: {
               stroke: isParentCompleted

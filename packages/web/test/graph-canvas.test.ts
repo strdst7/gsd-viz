@@ -78,14 +78,14 @@ describe('Graph Conversion and Dependency Routing', () => {
     assert.notEqual(node2.position.y, node3.position.y);
   });
 
-  test('generates directed edges for depends_on links with smoothstep type', () => {
+  test('generates directed edges for depends_on links with bezier/default curve type', () => {
     const { edges } = buildGraphNodesAndEdges(samplePhase);
     assert.equal(edges.length, 2);
 
     const edgeTo02 = edges.find((e) => e.target === '02-02');
     assert.ok(edgeTo02);
     assert.equal(edgeTo02.source, '02-01');
-    assert.equal(edgeTo02.type, 'smoothstep');
+    assert.equal(edgeTo02.type, 'default');
   });
 
   test('animates edges originating from in-progress parent plans', () => {

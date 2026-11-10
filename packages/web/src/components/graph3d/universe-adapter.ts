@@ -1,6 +1,6 @@
 import type { ProjectSnapshot, Phase, Plan } from '@gsd-viz/shared';
 import { SpatialNode3D, SpatialLink3D, SpatialGraphData3D } from './types';
-import { getPlanDocumentPath } from '../../utils/plan-path.ts';
+import { getPlanDocumentPath, getPhaseContextDocumentPath } from '../../utils/plan-path.ts';
 
 /**
  * Builds 3D cosmic nodes and links from the current Phase or whole ProjectSnapshot.
@@ -56,7 +56,7 @@ export function buildUniverseGraphData(
         phaseNumber: phase.number,
         goal: phase.goal,
         requirements: phase.requirements,
-        documentPath: `.planning/phases/${phase.slug || `phase-${phase.number}`}/${phase.slug || `phase-${phase.number}`}-CONTEXT.md`,
+        documentPath: getPhaseContextDocumentPath(phase.slug || `phase-${phase.number}`, phase.number),
       },
     });
 

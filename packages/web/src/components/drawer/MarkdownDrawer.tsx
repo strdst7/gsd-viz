@@ -12,7 +12,6 @@ export const MarkdownDrawer: React.FC = () => {
   const isDrawerOpen = useProjectStore((s) => s.isDrawerOpen);
   const selectedDocumentPath = useProjectStore((s) => s.selectedDocumentPath);
   const closeDrawer = useProjectStore((s) => s.closeDrawer);
-  const uxMode = useProjectStore((s) => s.uxMode);
 
   const activeCollabPanelOpen = useProjectStore((s) => s.activeCollabPanelOpen);
   const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
@@ -102,48 +101,50 @@ export const MarkdownDrawer: React.FC = () => {
     ? 'w-full'
     : activeCollabPanelOpen
     ? 'w-full md:w-[920px] lg:w-[1100px] xl:w-[1240px] max-w-[98vw]'
-    : uxMode === 'read'
-    ? 'w-full md:w-[850px] lg:w-[960px] max-w-[96vw]'
-    : 'w-full md:w-[680px] lg:w-[800px]';
+    : 'w-full md:w-[720px] lg:w-[850px]';
 
   return (
-    <div
-      className={`fixed inset-y-0 right-0 z-50 bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col transition-all duration-300 ease-in-out ${drawerWidthClass}`}
-    >
-      {/* Header */}
-      <DrawerHeader
-        filePath={selectedDocumentPath}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        isFullScreen={isFullScreen}
-        onToggleFullScreen={() => setIsFullScreen((prev) => !prev)}
-        rawContent={rawContent}
-        onClose={closeDrawer}
-        isCollabOpen={activeCollabPanelOpen}
-        onToggleCollab={() => toggleCollabPanel()}
-        commentCount={docComments.length}
+    <>
+      {/* Backdrop overlay for outside click to close drawer */}
+      <div
+        className="fixed inset-0 bg-black/50 z-40 transition-opacity backdrop-blur-[2px]"
+        onClick={closeDrawer}
+        aria-hidden="true"
       />
 
-      {/* Drawer Body */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left TOC rail - visible only in rendered mode if headings exist */}
-        {viewMode === 'rendered' && headings.length > 0 && !loading && !error && (
-          <aside
-            className={`border-r border-slate-800/80 bg-slate-950/40 p-2 overflow-y-auto hidden sm:block shrink-0 transition-all ${
-              uxMode === 'read' ? 'w-52 lg:w-60' : 'w-48 lg:w-56'
-            }`}
-          >
-            <TableOfContents headings={headings} />
-          </aside>
-        )}
+      <div
+        className={`fixed inset-y-0 right-0 z-50 bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col transition-all duration-300 ease-in-out ${drawerWidthClass}`}
+      >
+        {/* Header */}
+        <DrawerHeader
+          filePath={selectedDocumentPath}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          isFullScreen={isFullScreen}
+          onToggleFullScreen={() => setIsFullScreen((prev) => !prev)}
+          rawContent={rawContent}
+          onClose={closeDrawer}
+          isCollabOpen={activeCollabPanelOpen}
+          onToggleCollab={() => toggleCollabPanel()}
+          commentCount={docComments.length}
+        />
 
-        {/* Main Content Area */}
-        <div
-          ref={contentContainerRef}
-          className={`relative flex-1 overflow-y-auto bg-slate-950/60 font-sans transition-all ${
-            uxMode === 'read' ? 'p-8 sm:p-10' : 'p-6'
-          }`}
-        >
+        {/* Drawer Body */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* Left TOC rail - visible only in rendered mode if headings exist */}
+          {viewMode === 'rendered' && headings.length > 0 && !loading && !error && (
+            <aside
+              className="border-r border-slate-800/80 bg-slate-950/40 p-2 overflow-y-auto hidden sm:block shrink-0 transition-all w-48 lg:w-56"
+            >
+              <TableOfContents headings={headings} />
+            </aside>
+          )}
+
+          {/* Main Content Area */}
+          <div
+            ref={contentContainerRef}
+            className="relative flex-1 overflow-y-auto bg-slate-950/60 font-sans transition-all p-6"
+          >
           {loading && (
             <div className="flex flex-col items-center justify-center h-64 space-y-3 text-slate-400">
               <Loader2 className="h-7 w-7 animate-spin text-cyan-400" />
@@ -197,5 +198,6 @@ export const MarkdownDrawer: React.FC = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
