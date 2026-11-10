@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import syncFs from 'node:fs';
 import path from 'node:path';
 import type { ProjectSnapshot, Phase, Plan } from '@gsd-viz/shared';
 import { assertSafeWorkspacePath } from '../security/sandbox.js';
@@ -26,12 +27,28 @@ export class PlanningParserEngine {
     const requirementsPath = path.join(this.planningDir, 'REQUIREMENTS.md');
     const phasesDirPath = path.join(this.planningDir, 'phases');
 
-    // Read top-level planning documents concurrently
-    const [rawRoadmap, rawState, rawRequirements] = await Promise.all([
+    const [rawRoadmap, rawState] = await Promise.all([
       this.safeReadFile(roadmapPath),
       this.safeReadFile(statePath),
-      this.safeReadFile(requirementsPath),
     ]);
+
+    let rawRequirements = await this.safeReadFile(requirementsPath);
+
+    // If REQUIREMENTS.md was archived upon milestone completion, check .planning/milestones/
+    if (!rawRequirements) {
+      try {
+        const milestonesDir = path.join(this.planningDir, 'milestones');
+        if (syncFs.existsSync(milestonesDir)) {
+          const files = await fs.readdir(milestonesDir);
+          const reqFile = files.filter((f) => f.endsWith('-REQUIREMENTS.md') || f === 'REQUIREMENTS.md').sort().reverse()[0];
+          if (reqFile) {
+            rawRequirements = await this.safeReadFile(path.join(milestonesDir, reqFile));
+          }
+        }
+      } catch {
+        // Fallback to empty if milestones directory inaccessible
+      }
+    }
 
     const roadmapData = rawRoadmap
       ? parseRoadmap(rawRoadmap)

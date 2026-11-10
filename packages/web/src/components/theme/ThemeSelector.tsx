@@ -69,7 +69,7 @@ export const ThemeSelector: React.FC = () => {
         <div
           role="listbox"
           aria-label="Available themes"
-          className="absolute right-0 mt-1.5 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 mt-1.5 w-60 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-2xl z-[60] animate-in fade-in zoom-in-95 duration-100"
           style={{ backdropFilter: 'blur(12px)' }}
         >
           <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-subtle)]/50 mb-1">

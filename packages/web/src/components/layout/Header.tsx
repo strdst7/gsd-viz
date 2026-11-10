@@ -33,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
   }, [projectSnapshot?.workspaceRoot]);
 
   return (
-    <header className="relative h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
+    <header className="relative z-40 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--bg-canvas)] font-bold shadow-md shadow-[var(--accent-glow)]">

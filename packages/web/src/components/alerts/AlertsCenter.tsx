@@ -28,7 +28,7 @@ export const AlertsCenter: React.FC<AlertsCenterProps> = ({ isOpen, onClose }) =
   if (!isOpen) return null;
 
   return (
-    <div className="absolute right-0 top-14 w-96 sm:w-[450px] max-h-[80vh] flex flex-col bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl rounded-b-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150 backdrop-blur-md">
+    <div className="absolute right-0 top-14 w-96 sm:w-[450px] max-h-[80vh] flex flex-col bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl rounded-b-xl z-[60] animate-in fade-in slide-in-from-top-2 duration-150 backdrop-blur-md">
       {/* Header */}
       <div className="p-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between">
         <div className="flex items-center space-x-2">
