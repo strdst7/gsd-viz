@@ -4,6 +4,7 @@ import { Activity, FolderGit2, Search, Bell } from 'lucide-react';
 import { ThemeSelector } from '../theme/ThemeSelector.tsx';
 import { ModeToggle } from '../mode/ModeToggle.tsx';
 import { AlertsCenter } from '../alerts/AlertsCenter.tsx';
+import { BrandIcon } from '../brand/BrandIcon.tsx';
 
 interface HeaderProps {
   onOpenPalette?: () => void;
@@ -36,9 +37,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette }) => {
     <header className="relative z-40 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--bg-canvas)] font-bold shadow-md shadow-[var(--accent-glow)]">
-            G
-          </div>
+          <BrandIcon variant="mark" size={32} className="h-8 w-8 shrink-0 drop-shadow-sm" />
           <div className="flex flex-col">
             <span className="font-semibold text-sm tracking-tight text-[var(--text-primary)] flex items-center gap-1.5">
               gsd-viz
