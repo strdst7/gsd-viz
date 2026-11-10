@@ -67,7 +67,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Containerization & Deployment
 
-- [ ] **DEPLOY-01**: Multi-stage `Dockerfile` (`deps` -> `builder` -> `runner`) based on `node:22-bookworm-slim`.
+- [x] **DEPLOY-01**: Multi-stage `Dockerfile` (`deps` -> `builder` -> `runner`) based on `node:22-bookworm-slim`.
 - [ ] **DEPLOY-02**: `docker-compose.yml` mounts the host project's `.planning/` directory as read-only (`:ro`).
 - [ ] **DEPLOY-03**: Persistent named volume preserves the sidecar SQLite database across container restarts.
 
@@ -136,7 +136,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GRAPH3D-01 | Phase 8 | Pending |
 | GRAPH3D-02 | Phase 8 | Pending |
 | GRAPH3D-03 | Phase 8 | Pending |
-| DEPLOY-01 | Phase 9 | Pending |
+| DEPLOY-01 | Phase 9 | Complete |
 | DEPLOY-02 | Phase 9 | Pending |
 | DEPLOY-03 | Phase 9 | Pending |
 
