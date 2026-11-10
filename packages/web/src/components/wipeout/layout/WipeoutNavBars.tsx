@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ViewMode } from '../layout/ViewModeTabs.tsx';
+import type { ViewMode } from '../../layout/ViewModeTabs.tsx';
 import { playTelemetrySound } from '../telemetry-sound.ts';
 import { WipeoutCutBox } from '../WipeoutCutBox.tsx';
 

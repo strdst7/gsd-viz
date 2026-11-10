@@ -24,9 +24,9 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
 
   // Active milestone name or speed class fallback
   const activeMilestone =
-    milestones.find((m) => m.status === 'in-progress' || m.status === 'active') ||
+    milestones.find((m) => m.status === 'in-progress') ||
     milestones[0];
-  const speedClassName = activeMilestone?.title || 'VENOM 2048';
+  const speedClassName = activeMilestone?.name || 'VENOM 2048';
 
   // Aggregate phase plan metrics
   const totalPlans = phases.reduce((acc, p) => acc + (p.plans?.length || 0), 0);
@@ -100,7 +100,7 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
                   <div className="flex items-center space-x-2 truncate pr-2">
                     <span className="text-xs shrink-0">▶</span>
                     <span className="truncate">
-                      PHASE {phase.number !== undefined ? phase.number : phase.id}: {phase.name}
+                      PHASE {phase.number}: {phase.name}
                     </span>
                   </div>
                   <span
