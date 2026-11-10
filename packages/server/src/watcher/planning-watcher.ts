@@ -65,6 +65,10 @@ export class PlanningWatcher {
 
     const watchGlob = path.join(this.planningDir, '**/*').replace(/\\/g, '/');
 
+    const usePolling = process.env.CHOKIDAR_USEPOLLING === 'true' || process.env.CHOKIDAR_USEPOLLING === '1';
+    const intervalEnv = process.env.CHOKIDAR_INTERVAL ? parseInt(process.env.CHOKIDAR_INTERVAL, 10) : undefined;
+    const interval = Number.isFinite(intervalEnv) ? intervalEnv : 1000;
+
     this.watcher = watch(watchGlob, {
       ignored: [
         '**/node_modules/**',
@@ -76,6 +80,8 @@ export class PlanningWatcher {
       ignoreInitial: true,
       awaitWriteFinish: false,
       persistent: true,
+      usePolling,
+      interval,
     });
 
     this.watcher.on('add', (filePath: string) => {
@@ -89,6 +95,42 @@ export class PlanningWatcher {
     this.watcher.on('unlink', (filePath: string) => {
       this.onFileSystemEvent(filePath, 'unlink');
     });
+  }
+
+  /**
+   * Re-scans the `.planning/` directory and queues all detected planning files
+   * to guarantee synchronization even if filesystem events are delayed or missed.
+   */
+  public async triggerRefresh(): Promise<void> {
+    if (this.isClosed) return;
+
+    const scanDirectory = async (dirPath: string): Promise<string[]> => {
+      let results: string[] = [];
+      try {
+        const entries = await fs.readdir(dirPath, { withFileTypes: true });
+        for (const entry of entries) {
+          const fullPath = path.join(dirPath, entry.name);
+          if (entry.isDirectory()) {
+            if (['node_modules', '.git'].includes(entry.name)) continue;
+            results = results.concat(await scanDirectory(fullPath));
+          } else if (entry.isFile()) {
+            const ext = path.extname(entry.name).toLowerCase();
+            if (['.md', '.yaml', '.yml', '.json'].includes(ext)) {
+              results.push(fullPath);
+            }
+          }
+        }
+      } catch (_err) {
+        // Directory may not exist yet or was deleted
+      }
+      return results;
+    };
+
+    const files = await scanDirectory(this.planningDir);
+    for (const filePath of files) {
+      this.onFileSystemEvent(filePath, 'change');
+    }
+    await this.flush();
   }
 
   private onFileSystemEvent(rawPath: string, action: 'add' | 'change' | 'unlink'): void {

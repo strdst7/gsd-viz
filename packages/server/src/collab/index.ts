@@ -9,6 +9,12 @@ export function initCollabDatabase(workspaceRoot?: string, customDbPath?: string
   if (customDbPath) {
     return new CollabDatabase(customDbPath);
   }
+  if (process.env.DB_PATH) {
+    return new CollabDatabase(process.env.DB_PATH);
+  }
+  if (process.env.GSD_DATA_DIR) {
+    return new CollabDatabase(path.resolve(process.env.GSD_DATA_DIR, 'collaboration.sqlite'));
+  }
   const root = workspaceRoot || process.cwd();
   const dbPath = path.resolve(root, '.gsd-viz', 'collaboration.sqlite');
   return new CollabDatabase(dbPath);

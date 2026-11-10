@@ -195,8 +195,19 @@ describe('PlanningWatcher & Fastify server integration', () => {
     assert.ok(planningWatcher);
     assert.equal(typeof planningWatcher.flush, 'function');
     assert.equal(typeof planningWatcher.close, 'function');
+    assert.equal(typeof planningWatcher.triggerRefresh, 'function');
+
+    // Test POST /api/refresh
+    const res = await server.inject({
+      method: 'POST',
+      url: '/api/refresh',
+    });
+    assert.equal(res.statusCode, 200);
+    const body = JSON.parse(res.body);
+    assert.equal(body.status, 'ok');
 
     await server.close();
   });
 });
+
 

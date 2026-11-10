@@ -80,6 +80,7 @@ export async function createServer(options: ServerOptions = {}) {
   await server.register(apiRoutes, {
     workspaceRoot,
     sseHub,
+    planningWatcher,
   });
 
   // Register Parser API routes
