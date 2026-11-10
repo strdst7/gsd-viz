@@ -94,20 +94,8 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
   };
 
   // If view is grid (Fleet Overview), render the FleetOverview dashboard view
-  if (viewMode === 'grid') {
-    return (
-      <section
-        className={`flex-1 flex flex-col p-4 overflow-y-auto select-none ${className}`}
-        role="region"
-        aria-label="Wipeout Fleet Telemetry Cluster"
-      >
-        <FleetOverview />
-      </section>
-    );
-  }
-
-  // If view is not the default overview/grid, render the specialized view embedded in Wipeout frame
-  const isOverview = false;
+  // Otherwise, if view is a specialized canvas view, render it below the KPI cards
+  const isOverview = viewMode === 'grid';
 
   return (
     <section
