@@ -29,9 +29,9 @@ export default function App() {
 
   // Initial snapshot fetch on mount for immediate hydration
   useEffect(() => {
-    fetch('/api/snapshot')
+    fetch('/api/project')
       .then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch snapshot');
+        if (!res.ok) throw new Error('Failed to fetch project');
         return res.json();
       })
       .then((data) => {
