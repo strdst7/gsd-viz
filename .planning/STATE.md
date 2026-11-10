@@ -4,17 +4,17 @@ milestone: v1.1
 milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
 current_phase: 13
 current_phase_name: Wipeout Telemetry Layout Shell & Views
-status: in_progress
-last_updated: "2026-11-10T19:15:00.000Z"
+status: completed
+last_updated: "2026-11-10T19:35:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed 13-01-PLAN.md (Wipeout Telemetry Layout Frame Components)
-state_head: 547af80
+last_activity_desc: Completed 13-02-PLAN.md (Telemetry Workspace Cluster, Right HUD Drawer, App Integration & Layout Tests)
+state_head: 03cd981
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 8
-  completed_plans: 7
-  percent: 70
+  completed_plans: 8
+  percent: 85
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 13 (Wipeout Telemetry Layout Shell & Views) — IN PROGRESS
-Current Plan: 1 of 2
+Phase: 13 (Wipeout Telemetry Layout Shell & Views) — COMPLETE
+Current Plan: 2 of 2
 Total Plans in Phase: 2
-Status: Completed Plan 13-01
-Last activity: 2026-11-11 — Completed 13-01-PLAN.md (Wipeout Telemetry Layout Frame Components)
+Status: Completed Phase 13
+Last activity: 2026-11-11 — Completed 13-02-PLAN.md (Telemetry Workspace Cluster, Right HUD Drawer, App Integration & Layout Tests)
 
-Progress: [███████░░░] 70%
+Progress: [████████░░] 85%
 
 ## Accumulated Context
 
@@ -56,3 +56,6 @@ Progress: [███████░░░] 70%
 - Implemented DottedMeter and DashedProgressBar as high-density visual meters directly derived from sample theme telemetry widgets.
 - Encapsulate active repository context in WorkspaceManager so Fastify route handlers dynamically resolve workspaceRoot and collabDb per request without server restart.
 - Broadcast project:switched followed by full STATE_SNAPSHOT across active SSE clients upon switching to immediately rehydrate client dashboards.
+- Wrapped specialized views within high-contrast Wipeout HUD bracket frames in WipeoutTelemetryCluster when activeView is not grid.
+- Pure SVG vector hover craft wireframe in WipeoutVesselHud with dynamic accent colors and system gauges reflecting live plan metrics.
+- Conditioned WipeoutLayout in App.tsx strictly on activeTheme === 'wipeout' while preserving SSE listeners and store states.

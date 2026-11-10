@@ -39,12 +39,12 @@
   - Enterprise Modules: Interactive phases list with status chips and active selection
   - Speed Class: Current milestone progress, completion percentage, and plan counts
   - Runtime Health: Live GSD execution status, wave progression, and anomaly counters
-- [ ] **LAY-04**: Middle Workspace Telemetry Cluster implemented:
+- [x] **LAY-04**: Middle Workspace Telemetry Cluster implemented:
   - Objective Speed: Selected Phase's plans list with dot-matrix progress indicators
   - Pass Bonus Rating: Selected Phase's atomic tasks and checklist items
   - Acceleration Pads: Phase progress with mechanical dashed progress meters
   - Directive Area: Live running phase summary feed and execution directive
-- [ ] **LAY-05**: Pop-out Right Sidebar implemented:
+- [x] **LAY-05**: Pop-out Right Sidebar implemented:
   - Vessel Telemetry HUD: Detailed Node/Plan Inspector, plan metadata, AST raw markdown preview, and sidecar team annotations
 - [x] **LAY-06**: Bottom Telemetry Status Bar implemented:
   - System metrics strip: live file watcher event counter, connected SSE stream state, latency ping, and hotkey quick-legend (`[ESC] Recenter`, `[/] Search`, `[TAB] HUD`)
