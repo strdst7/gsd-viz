@@ -7,6 +7,7 @@ import {
   Copy,
   Check,
   X,
+  MessageSquare,
 } from 'lucide-react';
 
 export type ViewMode = 'rendered' | 'raw';
@@ -19,6 +20,9 @@ export interface DrawerHeaderProps {
   onToggleFullScreen: () => void;
   rawContent: string;
   onClose: () => void;
+  isCollabOpen?: boolean;
+  onToggleCollab?: () => void;
+  commentCount?: number;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
@@ -29,6 +33,9 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onToggleFullScreen,
   rawContent,
   onClose,
+  isCollabOpen = false,
+  onToggleCollab,
+  commentCount = 0,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -102,6 +109,26 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             <Copy className="h-4 w-4" />
           )}
         </button>
+
+        {onToggleCollab && (
+          <button
+            type="button"
+            onClick={onToggleCollab}
+            title={isCollabOpen ? 'Hide Discussion' : 'Show Discussion & Annotations'}
+            className={`relative p-1.5 rounded-md transition-colors flex items-center gap-1 ${
+              isCollabOpen
+                ? 'bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/80'
+            }`}
+          >
+            <MessageSquare className="h-4 w-4" />
+            {commentCount > 0 && (
+              <span className="text-[10px] font-mono px-1 rounded-full bg-cyan-500 text-slate-950 font-bold">
+                {commentCount}
+              </span>
+            )}
+          </button>
+        )}
 
         <button
           type="button"

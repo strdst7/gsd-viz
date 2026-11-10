@@ -1,9 +1,11 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { DrawerHeader, ViewMode } from './DrawerHeader.tsx';
 import { TableOfContents } from './TableOfContents.tsx';
 import { MarkdownRenderer } from './MarkdownRenderer.tsx';
 import { extractHeadingsFromMarkdown } from './markdown-utils.ts';
+import { CommentThread } from '../collab/CommentThread.tsx';
+import { AnnotationOverlay } from '../collab/AnnotationOverlay.tsx';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 export const MarkdownDrawer: React.FC = () => {
@@ -12,11 +14,23 @@ export const MarkdownDrawer: React.FC = () => {
   const closeDrawer = useProjectStore((s) => s.closeDrawer);
   const uxMode = useProjectStore((s) => s.uxMode);
 
+  const activeCollabPanelOpen = useProjectStore((s) => s.activeCollabPanelOpen);
+  const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
+  const commentsByEntity = useProjectStore((s) => s.commentsByEntity);
+
+  const contentContainerRef = useRef<HTMLDivElement>(null);
+
   const [rawContent, setRawContent] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('rendered');
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
+
+  // Compute entityType and entityId for document comments
+  const entityType = 'doc';
+  const entityId = selectedDocumentPath || 'unknown';
+  const commentKey = `${entityType}:${entityId}`;
+  const docComments = commentsByEntity[commentKey] || [];
 
   // Esc key listener to close drawer
   useEffect(() => {
@@ -83,10 +97,11 @@ export const MarkdownDrawer: React.FC = () => {
   if (!isDrawerOpen || !selectedDocumentPath) return null;
 
   // Drawer width adaptation:
-  // In read mode: expand to distraction-free reading container (md:w-[850px] lg:w-[960px] or max-w-4xl)
-  // In operate mode: standard compact tactical drawer (md:w-[680px] lg:w-[800px])
+  // If collab panel open: widen drawer to accommodate side-by-side discussion rail
   const drawerWidthClass = isFullScreen
     ? 'w-full'
+    : activeCollabPanelOpen
+    ? 'w-full md:w-[920px] lg:w-[1100px] xl:w-[1240px] max-w-[98vw]'
     : uxMode === 'read'
     ? 'w-full md:w-[850px] lg:w-[960px] max-w-[96vw]'
     : 'w-full md:w-[680px] lg:w-[800px]';
@@ -104,6 +119,9 @@ export const MarkdownDrawer: React.FC = () => {
         onToggleFullScreen={() => setIsFullScreen((prev) => !prev)}
         rawContent={rawContent}
         onClose={closeDrawer}
+        isCollabOpen={activeCollabPanelOpen}
+        onToggleCollab={() => toggleCollabPanel()}
+        commentCount={docComments.length}
       />
 
       {/* Drawer Body */}
@@ -121,7 +139,8 @@ export const MarkdownDrawer: React.FC = () => {
 
         {/* Main Content Area */}
         <div
-          className={`flex-1 overflow-y-auto bg-slate-950/60 font-sans transition-all ${
+          ref={contentContainerRef}
+          className={`relative flex-1 overflow-y-auto bg-slate-950/60 font-sans transition-all ${
             uxMode === 'read' ? 'p-8 sm:p-10' : 'p-6'
           }`}
         >
@@ -148,7 +167,13 @@ export const MarkdownDrawer: React.FC = () => {
           {!loading && !error && (
             <>
               {viewMode === 'rendered' ? (
-                <MarkdownRenderer markdown={rawContent} />
+                <>
+                  <MarkdownRenderer markdown={rawContent} />
+                  <AnnotationOverlay
+                    filePath={selectedDocumentPath}
+                    containerRef={contentContainerRef}
+                  />
+                </>
               ) : (
                 <div className="font-mono text-xs text-slate-300 bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto">
                   <pre className="whitespace-pre-wrap leading-relaxed selection:bg-cyan-500 selection:text-white">
@@ -159,6 +184,17 @@ export const MarkdownDrawer: React.FC = () => {
             </>
           )}
         </div>
+
+        {/* Right Collapsible Collaboration Rail */}
+        {activeCollabPanelOpen && (
+          <aside className="w-80 lg:w-96 border-l border-slate-800 bg-slate-950/90 flex flex-col shrink-0 animate-in slide-in-from-right duration-200">
+            <CommentThread
+              entityType={entityType}
+              entityId={entityId}
+              className="flex-1"
+            />
+          </aside>
+        )}
       </div>
     </div>
   );
