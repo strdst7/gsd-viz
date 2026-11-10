@@ -1,9 +1,13 @@
+import path from 'node:path';
+import fs from 'node:fs';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import fastifyStatic from '@fastify/static';
 import { apiRoutes } from './routes/api.js';
 import { SSEHub } from './streaming/sse-hub.js';
 import { assertSafeWorkspacePath } from './security/sandbox.js';
+import { PRODUCTION_CSP_DIRECTIVES } from './security/csp.js';
 
 import { PlanningWatcher } from './watcher/planning-watcher.js';
 import { CollabDatabase, initCollabDatabase } from './collab/index.js';
@@ -15,6 +19,8 @@ export interface ServerOptions {
   heartbeatIntervalMs?: number;
   enableWatcher?: boolean;
   collabDb?: CollabDatabase;
+  staticClientPath?: string;
+  enableStaticServe?: boolean;
 }
 
 export async function createServer(options: ServerOptions = {}) {
@@ -25,6 +31,11 @@ export async function createServer(options: ServerOptions = {}) {
 
   // Validate canonical workspace path
   const workspaceRoot = assertSafeWorkspacePath(rawWorkspaceRoot, rawWorkspaceRoot);
+
+  const isProduction = process.env.NODE_ENV === 'production';
+  const shouldServeStatic =
+    options.enableStaticServe ??
+    (isProduction || Boolean(options.staticClientPath));
 
   const server = Fastify({
     logger: process.env.NODE_ENV === 'test' ? false : true,
@@ -37,10 +48,20 @@ export async function createServer(options: ServerOptions = {}) {
     credentials: true,
   });
 
-  // Security headers
-  await server.register(helmet, {
-    contentSecurityPolicy: false, // Allow flex for dev/dashboard preview
-  });
+  // Security headers & CSP
+  if (isProduction || options.enableStaticServe) {
+    await server.register(helmet, {
+      contentSecurityPolicy: {
+        directives: PRODUCTION_CSP_DIRECTIVES,
+      },
+      frameguard: { action: 'deny' },
+      noSniff: true,
+    });
+  } else {
+    await server.register(helmet, {
+      contentSecurityPolicy: false, // Allow flex for dev/dashboard preview
+    });
+  }
 
   // Initialize SSE Hub
   const sseHub = new SSEHub(options.heartbeatIntervalMs ?? 15000);
@@ -89,6 +110,52 @@ export async function createServer(options: ServerOptions = {}) {
     collabDb,
     sseHub,
   });
+
+  // Static asset serving and SPA fallback for production / unified deployment
+  if (shouldServeStatic) {
+    let clientDistPath = options.staticClientPath;
+    if (!clientDistPath) {
+      // Default to packages/web/dist relative to workspace root or current package
+      const candidatePaths = [
+        path.resolve(workspaceRoot, 'packages/web/dist'),
+        path.resolve(process.cwd(), 'packages/web/dist'),
+        path.resolve(process.cwd(), '../web/dist'),
+      ];
+      clientDistPath = candidatePaths.find((p) => fs.existsSync(p)) || candidatePaths[0];
+    }
+
+    if (fs.existsSync(clientDistPath)) {
+      await server.register(fastifyStatic, {
+        root: clientDistPath,
+        prefix: '/',
+        wildcard: false,
+        dotfiles: 'ignore',
+      });
+
+      // SPA fallback routing: rewrite non-API and non-SSE GET requests to index.html
+      server.setNotFoundHandler((req, reply) => {
+        const url = req.raw.url || req.url || '';
+        // If route targets /api or /events, respond with standard 404 JSON
+        if (url.startsWith('/api') || url.startsWith('/events')) {
+          return reply.status(404).send({
+            error: 'Not Found',
+            message: `Route ${req.method}:${url} not found`,
+            statusCode: 404,
+          });
+        }
+
+        // Only fallback to index.html for GET / HEAD requests
+        if (req.method === 'GET' || req.method === 'HEAD') {
+          return reply.sendFile('index.html');
+        }
+
+        return reply.status(404).send({
+          error: 'Not Found',
+          statusCode: 404,
+        });
+      });
+    }
+  }
 
   // Clean up hub, watcher, and collabDb on server close
   server.addHook('onClose', async () => {
