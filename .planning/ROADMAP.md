@@ -181,8 +181,8 @@ Plans:
 
 Plans:
 - [x] 09-01-PLAN.md — Production unified serving with @fastify/static, SPA fallback routing, secret scrubbing, and CSP headers
-- [ ] 09-02-PLAN.md — Hardened Multi-Stage Dockerfile (deps -> builder -> runner) using node:22-bookworm-slim and non-root USER node
-- [ ] 09-03-PLAN.md — Production docker-compose.yml with read-only host workspace mounting (:ro), persistent sidecar volume, and container watcher adaptation
+- [x] 09-02-PLAN.md — Hardened Multi-Stage Dockerfile (deps -> builder -> runner) using node:22-bookworm-slim and non-root USER node
+- [x] 09-03-PLAN.md — Production docker-compose.yml with read-only host workspace mounting (:ro), persistent sidecar volume, and container watcher adaptation
 
 ## Progress
 
@@ -199,4 +199,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 6. Graph Analytics, Anomaly Detection & Consolidated Alerting | 0/3 | Not started | - |
 | 7. Sidecar Team Collaboration | 0/3 | Not started | - |
 | 8. 3D Spatial Universe & WebGL Multi-Engine | 0/3 | Not started | - |
-| 9. Containerization, Hardening & Security Sandbox | 1/3 | In progress | - |
+| 9. Containerization, Hardening & Security Sandbox | 3/3 | Complete | 2026-11-10 |
