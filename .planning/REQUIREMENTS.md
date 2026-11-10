@@ -73,10 +73,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HUB-01 | TBD | Pending |
-| HUB-02 | TBD | Pending |
-| HUB-03 | TBD | Pending |
-| HUB-04 | TBD | Pending |
+| HUB-01 | TBD | Complete |
+| HUB-02 | TBD | Complete |
+| HUB-03 | TBD | Complete |
+| HUB-04 | TBD | Complete |
 | HUB-05 | Phase 14 | Complete |
 | THM-01 | Phase 10 | Complete |
 | THM-02 | Phase 10 | Complete |
@@ -84,11 +84,11 @@
 | WIP-01 | Phase 11 | Complete |
 | WIP-02 | Phase 11 | Complete |
 | WIP-03 | Phase 11 | Complete |
-| LAY-01 | TBD | Pending |
-| LAY-02 | TBD | Pending |
-| LAY-03 | TBD | Pending |
-| LAY-04 | TBD | Pending |
-| LAY-05 | TBD | Pending |
-| LAY-06 | TBD | Pending |
+| LAY-01 | TBD | Complete |
+| LAY-02 | TBD | Complete |
+| LAY-03 | TBD | Complete |
+| LAY-04 | TBD | Complete |
+| LAY-05 | TBD | Complete |
+| LAY-06 | TBD | Complete |
 | BRD-01 | Phase 10 | Complete |
 | BRD-02 | Phase 10 | Complete |
