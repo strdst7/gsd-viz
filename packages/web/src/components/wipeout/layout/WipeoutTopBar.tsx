@@ -7,7 +7,7 @@ import {
   isSoundEnabled,
   playTelemetrySound,
 } from '../telemetry-sound.ts';
-import { Volume2, VolumeX, Bell } from 'lucide-react';
+import { Volume2, VolumeX, Bell, Radar } from 'lucide-react';
 
 export interface WipeoutTopBarProps {
   onOpenPalette?: () => void;
@@ -23,6 +23,7 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const connectionState = useProjectStore((s) => s.connectionState);
   const activeAlerts = useProjectStore((s) => s.activeAlerts);
+  const setIsScanModalOpen = useProjectStore((s) => s.setIsScanModalOpen);
   const [isAlertsOpen, setIsAlertsOpen] = React.useState(false);
   const [soundOn, setSoundOn] = React.useState(() => isSoundEnabled());
 
@@ -88,6 +89,23 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
 
         {/* Right Telemetry Cluster & Controls */}
         <div className="flex items-center space-x-3 self-end sm:self-center font-mono-tech text-xs">
+          {/* Sector Scanner Modal Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              playTelemetrySound('nav');
+              setIsScanModalOpen(true);
+            }}
+            className="flex items-center space-x-1.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-400 px-2.5 py-1 rounded text-black transition-colors"
+            title="Scan Workspace Repositories"
+            aria-label="Scan Sectors"
+          >
+            <Radar className="w-3.5 h-3.5 text-[#ff001e]" />
+            <span className="font-bold text-[10px] uppercase tracking-wider text-neutral-700 hidden sm:inline">
+              SCAN SECTORS
+            </span>
+          </button>
+
           {/* Quick Search Trigger */}
           {onOpenPalette && (
             <button

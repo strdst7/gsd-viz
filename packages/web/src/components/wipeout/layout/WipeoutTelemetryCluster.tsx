@@ -10,6 +10,7 @@ import { TechBorderCorners } from '../TechBorderCorners.tsx';
 import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
 // Specialized Views
+import { FleetOverview } from '../../fleet/FleetOverview.tsx';
 import { GraphCanvas } from '../../graph/GraphCanvas.tsx';
 import { SpatialUniverseView } from '../../graph3d/SpatialUniverseView.tsx';
 import { MacroGraphCanvas } from '../../graph/macro/MacroGraphCanvas.tsx';
@@ -92,8 +93,21 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
     }
   };
 
+  // If view is grid (Fleet Overview), render the FleetOverview dashboard view
+  if (viewMode === 'grid') {
+    return (
+      <section
+        className={`flex-1 flex flex-col p-4 overflow-y-auto select-none ${className}`}
+        role="region"
+        aria-label="Wipeout Fleet Telemetry Cluster"
+      >
+        <FleetOverview />
+      </section>
+    );
+  }
+
   // If view is not the default overview/grid, render the specialized view embedded in Wipeout frame
-  const isOverview = viewMode === 'grid';
+  const isOverview = false;
 
   return (
     <section
