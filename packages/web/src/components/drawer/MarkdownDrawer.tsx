@@ -90,8 +90,8 @@ export const MarkdownDrawer: React.FC = () => {
   // Extract headings for Table of Contents
   const headings = useMemo(() => {
     if (!rawContent) return [];
-    return extractHeadingsFromMarkdown(rawContent);
-  }, [rawContent]);
+    return extractHeadingsFromMarkdown(rawContent, selectedDocumentPath || undefined);
+  }, [rawContent, selectedDocumentPath]);
 
   if (!isDrawerOpen || !selectedDocumentPath) return null;
 
@@ -169,7 +169,7 @@ export const MarkdownDrawer: React.FC = () => {
             <>
               {viewMode === 'rendered' ? (
                 <>
-                  <MarkdownRenderer markdown={rawContent} />
+                  <MarkdownRenderer markdown={rawContent} filePath={selectedDocumentPath} />
                   <AnnotationOverlay
                     filePath={selectedDocumentPath}
                     containerRef={contentContainerRef}

@@ -7,12 +7,33 @@ export interface HeadingItem {
   level: number;
 }
 
+export function isCodeOrDataFile(filePath: string): boolean {
+  if (!filePath) return false;
+  const ext = filePath.split(/[/\\]/).pop()?.split('.').pop()?.toLowerCase();
+  const codeExts = new Set([
+    'ts', 'tsx', 'js', 'jsx', 'json', 'yaml', 'yml', 'css', 'scss',
+    'html', 'sh', 'bash', 'ps1', 'sql', 'toml', 'env', 'py', 'rs', 'go'
+  ]);
+  return Boolean(ext && codeExts.has(ext));
+}
+
 /**
  * Preprocesses GSD-specific file structures (YAML frontmatter blocks and custom XML tags
  * like <objective>, <tasks>, <task>, <context>, etc.) into standard, beautiful GitHub-flavored markdown.
+ * For raw code and configuration files, formats them into a titled, syntax-highlighted code block.
  */
-export function preprocessGSDMarkdown(raw: string): string {
+export function preprocessGSDMarkdown(raw: string, filePath?: string): string {
   if (!raw) return '';
+
+  // If this is a source code or data file (e.g. .ts, .json, .yaml) rather than a markdown doc,
+  // wrap it into a clean titled syntax-highlighted code block for rendered view.
+  if (filePath && isCodeOrDataFile(filePath)) {
+    const ext = filePath.split(/[/\\]/).pop()?.split('.').pop()?.toLowerCase() || '';
+    const lang = ext === 'ts' || ext === 'tsx' ? 'typescript' : ext === 'js' || ext === 'jsx' ? 'javascript' : ext;
+    const fileName = filePath.split(/[/\\]/).pop() || filePath;
+    return `## \`${fileName}\`\n\n\`\`\`${lang}\n${raw.trim()}\n\`\`\`\n`;
+  }
+
   let md = raw;
 
   // 1. Convert frontmatter to a syntax-highlighted YAML block
@@ -84,10 +105,10 @@ export function slugify(text: string): string {
 /**
  * Scans raw markdown text for h1..h3 headings and extracts their title, level, and anchor slug.
  */
-export function extractHeadingsFromMarkdown(markdown: string): HeadingItem[] {
+export function extractHeadingsFromMarkdown(markdown: string, filePath?: string): HeadingItem[] {
   if (!markdown) return [];
 
-  const preprocessed = preprocessGSDMarkdown(markdown);
+  const preprocessed = preprocessGSDMarkdown(markdown, filePath);
   const headings: HeadingItem[] = [];
   const lines = preprocessed.split(/\r?\n/);
   const seenSlugs = new Map<string, number>();
@@ -125,11 +146,11 @@ export function extractHeadingsFromMarkdown(markdown: string): HeadingItem[] {
  * Parses markdown to HTML and strictly sanitizes it with DOMPurify (STRIDE T-01-08).
  * In Node.js environments (like tests), leverages JSDOM or fallback DOMPurify instance if window is undefined.
  */
-export async function renderAndSanitizeMarkdown(markdown: string): Promise<string> {
+export async function renderAndSanitizeMarkdown(markdown: string, filePath?: string): Promise<string> {
   if (!markdown) return '';
 
   // Preprocess GSD XML tags and frontmatter into standard Markdown elements
-  const preprocessed = preprocessGSDMarkdown(markdown);
+  const preprocessed = preprocessGSDMarkdown(markdown, filePath);
 
   // Configure marked with GFM options
   marked.setOptions({

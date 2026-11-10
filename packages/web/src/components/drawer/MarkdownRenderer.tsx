@@ -5,12 +5,14 @@ import { Loader2 } from 'lucide-react';
 
 export interface MarkdownRendererProps {
   markdown: string;
+  filePath?: string;
   className?: string;
   onHeadingsExtracted?: (headings: any[]) => void;
 }
 
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   markdown,
+  filePath = '',
   className = '',
 }) => {
   const uxMode = useProjectStore((s) => s.uxMode);
@@ -21,7 +23,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     let isCancelled = false;
     setRendering(true);
 
-    renderAndSanitizeMarkdown(markdown)
+    renderAndSanitizeMarkdown(markdown, filePath)
       .then((html) => {
         if (!isCancelled) {
           // Augment heading tags with id attributes matching slugified headings so TOC links jump correctly
