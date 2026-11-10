@@ -12,9 +12,9 @@
 
 ### Category 2: Structural Geometric Theme Engine (THM)
 
-- [ ] **THM-01**: Theme engine architecture expanded from color variable sets to include structural geometry tokens (`clip-path` polygon cutouts, border brackets, technical ticks, grid patterns, dot matrices, font stacks).
-- [ ] **THM-02**: Theme registry supports pluggable layout definitions and component decoration variants (e.g. standard rounded vs. mechanical chamfered cut-boxes).
-- [ ] **THM-03**: User can switch between active themes (Default Operate, Wipeout Enterprise, Blueprint, Cyberpunk) with seamless instant CSS variable and structural class re-binding.
+- [x] **THM-01**: Theme engine architecture expanded from color variable sets to include structural geometry tokens (`clip-path` polygon cutouts, border brackets, technical ticks, grid patterns, dot matrices, font stacks).
+- [x] **THM-02**: Theme registry supports pluggable layout definitions and component decoration variants (e.g. standard rounded vs. mechanical chamfered cut-boxes).
+- [x] **THM-03**: User can switch between active themes (Default Operate, Wipeout Enterprise, Blueprint, Cyberpunk) with seamless instant CSS variable and structural class re-binding.
 
 ### Category 3: Wipeout AG-Racing Design System (WIP)
 
@@ -78,9 +78,9 @@
 | HUB-03 | TBD | Pending |
 | HUB-04 | TBD | Pending |
 | HUB-05 | TBD | Pending |
-| THM-01 | TBD | Pending |
-| THM-02 | TBD | Pending |
-| THM-03 | TBD | Pending |
+| THM-01 | Phase 10 | Complete |
+| THM-02 | Phase 10 | Complete |
+| THM-03 | Phase 10 | Complete |
 | WIP-01 | TBD | Pending |
 | WIP-02 | TBD | Pending |
 | WIP-03 | TBD | Pending |
