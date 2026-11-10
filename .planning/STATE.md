@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
-current_phase: 11
-current_phase_name: Wipeout AG-Racing Component Primitives
+current_phase: 12
+current_phase_name: Multi-Project Scanner & Dynamic Switching Backend
 status: in_progress
-last_updated: "2026-11-10T18:32:00.000Z"
+last_updated: "2026-11-10T18:47:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed 11-02-PLAN.md (Telemetry Meters & Web Audio Synthesizer)
-state_head: e73340f11181f084ba4c814aa75086ee73be742c
+last_activity_desc: Completed 12-01-PLAN.md (Multi-Project Scanner & Metadata Extraction Service)
+state_head: b26bc45
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
-  percent: 40
+  total_plans: 6
+  completed_plans: 5
+  percent: 50
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 11 (Wipeout AG-Racing Component Primitives) — COMPLETED
-Current Plan: 2 of 2
+Phase: 12 (Multi-Project Scanner & Dynamic Switching Backend) — IN PROGRESS
+Current Plan: 1 of 2
 Total Plans in Phase: 2
-Status: Completed Plan 11-02
-Last activity: 2026-11-11 — Completed 11-02-PLAN.md (Telemetry Meters & Web Audio Synthesizer)
+Status: Completed Plan 12-01
+Last activity: 2026-11-11 — Completed 12-01-PLAN.md (Multi-Project Scanner & Metadata Extraction Service)
 
-Progress: [████░░░░░░] 40%
+Progress: [█████░░░░░] 50%
 
 ## Accumulated Context
 
@@ -48,4 +48,7 @@ Progress: [████░░░░░░] 40%
 - Wipeout theme activates polygon clip-cuts, technical brackets, and AG-racing fonts (Rajdhani, Barlow Condensed, Share Tech Mono).
 - WipeoutCutBox, HudBrackets, and TechBorderCorners implemented as robust, polymorphic React 19 primitives with hardware-accelerated CSS clip-paths.
 - Defaulted telemetry audio synthesizer to disabled/silent state to strictly honor browser autoplay policies and prevent unsolicited playback (T-11-04).
+- Extracted project metadata using lightweight linear regex parsing over PROJECT.md and STATE.md, achieving sub-millisecond per-workspace extraction without AST overhead.
+- Clamped directory scan depth (1-5, default 3) and tracked canonical paths to eliminate symlink loops and runaway recursions (T-12-01, T-12-02).
+- Automatically pruned recursion once a .planning directory is encountered to treat GSD workspaces atomically.
 - Implemented DottedMeter and DashedProgressBar as high-density visual meters directly derived from sample theme telemetry widgets.

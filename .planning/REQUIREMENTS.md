@@ -4,8 +4,8 @@
 
 ### Category 1: Multi-Repo & Multi-Project Discovery (HUB)
 
-- [ ] **HUB-01**: Backend API endpoint allows scanning a specified root directory or configured path list to recursively discover all valid `.planning/` directories.
-- [ ] **HUB-02**: Backend extracts summary metadata for each discovered project (Project Name, core value, active milestone, phase count, current running phase, last activity).
+- [x] **HUB-01**: Backend API endpoint allows scanning a specified root directory or configured path list to recursively discover all valid `.planning/` directories.
+- [x] **HUB-02**: Backend extracts summary metadata for each discovered project (Project Name, core value, active milestone, phase count, current running phase, last activity).
 - [ ] **HUB-03**: Backend provides dynamic active project switching endpoint that safely re-binds chokidar file watchers and redirects SSE live state streams without server restarts.
 - [ ] **HUB-04**: Frontend provides a Fleet Overview dashboard displaying all registered projects as high-density status cards with overall progress bars and health chips.
 - [ ] **HUB-05**: User can input or select a workspace root path via UI dialog to discover and register new repositories instantly.
