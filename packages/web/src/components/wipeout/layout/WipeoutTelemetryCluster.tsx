@@ -93,8 +93,7 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
     }
   };
 
-  // If view is grid (Fleet Overview), render the FleetOverview dashboard view
-  // Otherwise, if view is a specialized canvas view, render it below the KPI cards
+  // If view is grid (Phase HUD), render the Wipeout Leaderboard Table
   const isOverview = viewMode === 'grid';
 
   return (
@@ -187,9 +186,11 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
         </div>
       </div>
 
-      {/* Main View Area: Either Overview Table or Specialized Canvas */}
+      {/* Main View Area: Either Fleet Overview, Live Telemetry Matrix, or Specialized Canvas */}
       {isOverview ? (
-        <div className="bg-white border-2 border-black p-4 relative shadow-sm flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col gap-4 min-h-0">
+          <FleetOverview />
+          <div className="bg-white border-2 border-black p-4 relative shadow-sm flex-1 flex flex-col min-h-0">
           {/* Table Header & Search Filter */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b-2 border-black mb-3 gap-2 flex-shrink-0">
             <div>
@@ -311,6 +312,7 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
             <span>SELECT ROW TO TRANSMIT TELEMETRY TO HUD</span>
           </div>
         </div>
+      </div>
       ) : (
         /* Specialized View Port with Wipeout High-Contrast HUD Brackets */
         <div className="bg-white border-2 border-black p-2 relative shadow-sm flex-1 flex flex-col min-h-[500px] overflow-hidden hud-brackets">
