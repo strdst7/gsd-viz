@@ -15,6 +15,14 @@
     --accent-primary: #10b981;
     --accent-glow: rgba(16, 185, 129, 0.25);
 
+    /* Wipeout AG-Racing Design Tokens (WIP-01) */
+    --wo-red: #ff001e;
+    --wo-black: #0b0c10;
+    --wo-light-gray: #e6e9ed;
+    --wo-row-gray: #eceff2;
+    --wo-blue-hud: #002244;
+    --wo-green-pass: #0d8744;
+
     /* Baseline structural geometric tokens & safe fallbacks */
     --theme-clip-cut: none;
     --theme-corner-radius: 0.5rem;
@@ -349,4 +357,33 @@ body {
 .dot-matrix {
   background-image: radial-gradient(var(--accent-primary) 1.5px, transparent 1.5px);
   background-size: 5px 5px;
+}
+
+/* 6. Wipeout Exact Chamfer Box Geometry (WIP-01, WIP-02) */
+.wo-cut-box {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wo-cut-box:hover:not(.active-cut-box) {
+  background-color: var(--wo-red, #ff001e) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.wo-cut-box-top {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wo-cut-box-top:hover:not(.active-cut-box) {
+  background-color: var(--wo-red, #ff001e) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.active-cut-box {
+  background-color: var(--wo-red, #ff001e) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 0, 30, 0.35);
 }
