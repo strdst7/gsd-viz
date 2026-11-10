@@ -11,3 +11,9 @@ export type { HudBracketsProps } from './HudBrackets.tsx';
 
 export { TechBorderCorners } from './TechBorderCorners.tsx';
 export type { TechBorderCornersProps } from './TechBorderCorners.tsx';
+
+export { DottedMeter } from './DottedMeter.tsx';
+export type { DottedMeterProps } from './DottedMeter.tsx';
+
+export { DashedProgressBar } from './DashedProgressBar.tsx';
+export type { DashedProgressBarProps } from './DashedProgressBar.tsx';
