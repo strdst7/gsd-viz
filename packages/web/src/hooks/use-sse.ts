@@ -20,6 +20,7 @@ export function useSSE(options: UseSSEOptions = {}) {
   const updatePlan = useProjectStore((s) => s.updatePlan);
   const setConnectionState = useProjectStore((s) => s.setConnectionState);
   const connectionState = useProjectStore((s) => s.connectionState);
+  const setActiveProjectRoot = useProjectStore((s) => s.setActiveProjectRoot);
 
   const connect = () => {
     if (eventSourceRef.current) {
@@ -54,6 +55,9 @@ export function useSSE(options: UseSSEOptions = {}) {
           switch (streamEvent.type) {
             case 'STATE_SNAPSHOT':
               setSnapshot(streamEvent.data as ProjectSnapshot);
+              if (useProjectStore.getState().isSwitching) {
+                useProjectStore.setState({ isSwitching: false });
+              }
               break;
             case 'PHASE_UPDATED':
               updatePhase(streamEvent.data as Phase);
@@ -61,6 +65,18 @@ export function useSSE(options: UseSSEOptions = {}) {
             case 'PLAN_UPDATED':
               updatePlan(streamEvent.data as Plan);
               break;
+            case 'project:switched': {
+              const payload = streamEvent.data as any;
+              const newPath =
+                payload?.project?.path ||
+                payload?.currentProject?.path ||
+                payload?.path;
+              if (newPath) {
+                setActiveProjectRoot(newPath);
+              }
+              useProjectStore.setState({ isSwitching: false });
+              break;
+            }
             case 'alerts:consolidated':
             case 'ALERTS_CONSOLIDATED': {
               const payload = streamEvent.data as { alerts: ConsolidatedAlert[] };
