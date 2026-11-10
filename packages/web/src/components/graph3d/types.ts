@@ -1,4 +1,5 @@
 import { Status } from '@gsd-viz/shared';
+export type { Status };
 
 export type SpatialTier3D = 'root' | 'milestone' | 'phase' | 'plan' | 'task';
 

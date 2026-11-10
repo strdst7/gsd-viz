@@ -16,7 +16,6 @@ export class WebGLContextManager {
   private listeners: Set<ContextEventListener> = new Set();
   private isPaused: boolean = false;
   private canvasElement: HTMLCanvasElement | null = null;
-  private glContext: WebGLRenderingContext | WebGL2RenderingContext | null = null;
 
   private constructor(options?: WebGLContextManagerOptions) {
     if (options?.maxContexts) {
@@ -77,7 +76,6 @@ export class WebGLContextManager {
     if (this.canvasElement === canvas) {
       this.pauseRendering();
       this.canvasElement = null;
-      this.glContext = null;
       this.activeContexts = 0;
     }
   }
@@ -103,7 +101,6 @@ export class WebGLContextManager {
     this.pauseRendering();
     this.listeners.clear();
     this.canvasElement = null;
-    this.glContext = null;
     this.activeContexts = 0;
   }
 }
