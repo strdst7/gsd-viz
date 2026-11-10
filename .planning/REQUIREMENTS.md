@@ -18,8 +18,8 @@
 
 ### Category 3: Wipeout AG-Racing Design System (WIP)
 
-- [ ] **WIP-01**: Typography & Color tokens established for Wipeout Enterprise: Rajdhani, Barlow Condensed, Share Tech Mono, `--wo-red` (#ff001e), `--wo-black` (#0b0c10), `--wo-light-gray` (#e6e9ed), `--wo-blue-hud` (#002244), and `--wo-green-pass` (#0d8744).
-- [ ] **WIP-02**: Structural component utilities built: `.wo-cut-box` (chamfered polygon clip-path), `.hud-brackets` (corner bracket lines), `.tech-border-corners` (bracket text symbols), `.tech-grid-bg` (radial grid dots), and `.dot-matrix` / dashed progress indicators.
+- [x] **WIP-01**: Typography & Color tokens established for Wipeout Enterprise: Rajdhani, Barlow Condensed, Share Tech Mono, `--wo-red` (#ff001e), `--wo-black` (#0b0c10), `--wo-light-gray` (#e6e9ed), `--wo-blue-hud` (#002244), and `--wo-green-pass` (#0d8744).
+- [x] **WIP-02**: Structural component utilities built: `.wo-cut-box` (chamfered polygon clip-path), `.hud-brackets` (corner bracket lines), `.tech-border-corners` (bracket text symbols), `.tech-grid-bg` (radial grid dots), and `.dot-matrix` / dashed progress indicators.
 - [ ] **WIP-03**: Interactive audio and hover telemetry feedback: mechanical transitions, active row red glow, high-contrast hover states matching `sample_themes/wipeout_enterprise_dashboard.html`.
 
 ### Category 4: Wipeout Telemetry Layout Shell & Views (LAY)
@@ -81,8 +81,8 @@
 | THM-01 | Phase 10 | Complete |
 | THM-02 | Phase 10 | Complete |
 | THM-03 | Phase 10 | Complete |
-| WIP-01 | TBD | Pending |
-| WIP-02 | TBD | Pending |
+| WIP-01 | Phase 11 | Complete |
+| WIP-02 | Phase 11 | Complete |
 | WIP-03 | TBD | Pending |
 | LAY-01 | TBD | Pending |
 | LAY-02 | TBD | Pending |

@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Multi-Repo Hub & Wipeout Geometry Theme Engine
-current_phase: 10
-current_phase_name: Brand Asset Polish & Geometric Theme Architecture
-status: completed
-last_updated: "2026-11-10T18:14:00.000Z"
+current_phase: 11
+current_phase_name: Wipeout AG-Racing Component Primitives
+status: in_progress
+last_updated: "2026-11-10T18:27:00.000Z"
 last_activity: 2026-11-11
-last_activity_desc: Completed Phase 10 (Brand Asset Polish & Geometric Theme Architecture)
-state_head: 601932215818f134f3ddf0aac34c07d6319d3d74
+last_activity_desc: Completed 11-01-PLAN.md (Wipeout Structural Box and Bracket Primitives)
+state_head: 014981de5d039b76c942ff8cb97fb08c1359b621
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 20
+  total_plans: 4
+  completed_plans: 3
+  percent: 30
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-11)
 
 ## Current Position
 
-Phase: 10 (Brand Asset Polish & Geometric Theme Architecture) — COMPLETED
-Current Plan: 2 of 2
+Phase: 11 (Wipeout AG-Racing Component Primitives) — IN PROGRESS
+Current Plan: 1 of 2
 Total Plans in Phase: 2
-Status: Completed Phase 10
-Last activity: 2026-11-11 — Completed 10-02-PLAN.md (Structural geometric theme engine & Wipeout registration)
+Status: Completed Plan 11-01
+Last activity: 2026-11-11 — Completed 11-01-PLAN.md (Wipeout Structural Box and Bracket Primitives)
 
-Progress: [██░░░░░░░░] 20%
+Progress: [███░░░░░░░] 30%
 
 ## Accumulated Context
 
@@ -46,3 +46,4 @@ Progress: [██░░░░░░░░] 20%
 - Brand logo from `brand/` will be cleaned and integrated into the Wipeout HUD Top Bar.
 - Baseline geometric tokens in `:root` fall back to standard rounding and hidden brackets, ensuring zero regression across legacy themes (Obsidian, Cyberpunk, Blueprint, Paper, Terminal).
 - Wipeout theme activates polygon clip-cuts, technical brackets, and AG-racing fonts (Rajdhani, Barlow Condensed, Share Tech Mono).
+- WipeoutCutBox, HudBrackets, and TechBorderCorners implemented as robust, polymorphic React 19 primitives with hardware-accelerated CSS clip-paths.
