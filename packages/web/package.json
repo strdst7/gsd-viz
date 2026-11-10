@@ -16,7 +16,10 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@gsd-viz/shared": "*",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@types/dagre": "^0.7.54",
+    "@types/three": "^0.187.0",
     "@xyflow/react": "^12.12.1",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.17",
@@ -25,6 +28,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.0.2",
+    "three": "^0.187.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
