@@ -4,16 +4,19 @@ import path from 'node:path';
 import { assertSafeWorkspacePath, PathTraversalError } from '../security/sandbox.js';
 import { readFileWithRetry } from '../parser/retry.js';
 import { scrubSecrets } from '../security/secret-scrubber.js';
+import type { WorkspaceManager } from '../services/workspace-manager.js';
 
 export interface ContentApiOptions {
-  workspaceRoot: string;
+  workspaceRoot?: string;
+  workspaceManager?: WorkspaceManager;
 }
 
 export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
   fastify: FastifyInstance,
   options: ContentApiOptions
 ) => {
-  const { workspaceRoot } = options;
+  const { workspaceRoot, workspaceManager } = options;
+  const getActiveRoot = () => workspaceManager ? workspaceManager.getWorkspaceRoot() : (workspaceRoot || process.cwd());
 
   const handleFileContent = async (req: any, reply: any) => {
     const queryPath = (req.query as { path?: string })?.path;
@@ -24,9 +27,10 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
       });
     }
 
+    const currentWorkspaceRoot = getActiveRoot();
     let safePath: string;
     try {
-      safePath = assertSafeWorkspacePath(queryPath, workspaceRoot);
+      safePath = assertSafeWorkspacePath(queryPath, currentWorkspaceRoot);
     } catch (err: any) {
       if (err instanceof PathTraversalError || err?.code === 'ERR_PATH_TRAVERSAL') {
         return reply.status(403).send({
@@ -66,7 +70,7 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
             safePath.endsWith('REQUIREMENTS.md') ||
             safePath.endsWith('ROADMAP.md')
           ) {
-            const milestonesDir = path.join(workspaceRoot, '.planning', 'milestones');
+            const milestonesDir = path.join(currentWorkspaceRoot, '.planning', 'milestones');
             try {
               const mFiles = await fs.readdir(milestonesDir);
               const targetSuffix = safePath.endsWith('REQUIREMENTS.md')
@@ -143,7 +147,7 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
       const content = scrubSecrets(rawContent);
 
       // Compute relative path from workspace root for clean client presentation
-      const relativePath = path.relative(workspaceRoot, safePath).split(path.sep).join('/');
+      const relativePath = path.relative(currentWorkspaceRoot, safePath).split(path.sep).join('/');
 
       return {
         path: relativePath,

@@ -13,11 +13,13 @@ import { resolveAnchor, type ResolvedAnchor } from '../collab/anchor-engine.js';
 import type { SSEHub } from '../streaming/sse-hub.js';
 import { assertSafeWorkspacePath, PathTraversalError } from '../security/sandbox.js';
 import { readFileWithRetry } from '../parser/retry.js';
+import type { WorkspaceManager } from '../services/workspace-manager.js';
 
 export interface CollabApiOptions {
-  workspaceRoot: string;
-  collabDb: CollabDatabase;
+  workspaceRoot?: string;
+  collabDb?: CollabDatabase;
   sseHub: SSEHub;
+  workspaceManager?: WorkspaceManager;
 }
 
 export interface AnnotationWithResolvedAnchor extends Annotation {
@@ -37,7 +39,14 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
   fastify: FastifyInstance,
   options: CollabApiOptions
 ) => {
-  const { workspaceRoot, collabDb, sseHub } = options;
+  const { workspaceRoot, collabDb, sseHub, workspaceManager } = options;
+
+  const getActiveRoot = () => workspaceManager ? workspaceManager.getWorkspaceRoot() : (workspaceRoot || process.cwd());
+  const getActiveDb = () => {
+    if (workspaceManager) return workspaceManager.getCollabDb();
+    if (collabDb) return collabDb;
+    throw new Error('CollabDatabase not available');
+  };
 
   // ==========================================
   // Comments Endpoints
@@ -54,7 +63,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
     }
 
     const { entityType, entityId } = parseResult.data;
-    const comments = collabDb.getComments(entityType, entityId);
+    const db = getActiveDb();
+    const comments = db.getComments(entityType, entityId);
     return comments;
   });
 
@@ -68,13 +78,14 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       });
     }
 
-    const created = collabDb.addComment(parseResult.data);
+    const db = getActiveDb();
+    const created = db.addComment(parseResult.data);
 
     // Broadcast SSE event
     sseHub.broadcast('comment:added', created);
 
     // If mentions were extracted, broadcast mention events for them
-    const mentions = collabDb.getMentionsForUser(parseResult.data.author);
+    const mentions = db.getMentionsForUser(parseResult.data.author);
     // Broadcast mention notifications if applicable
     for (const mention of mentions) {
       if (mention.comment_id === created.id) {
@@ -92,8 +103,9 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       return reply.status(400).send({ error: 'Missing comment ID' });
     }
 
-    const existing = collabDb.getCommentById(id);
-    const deleted = collabDb.deleteComment(id);
+    const db = getActiveDb();
+    const existing = db.getCommentById(id);
+    const deleted = db.deleteComment(id);
     if (!deleted) {
       return reply.status(404).send({ error: 'Comment not found' });
     }
@@ -123,11 +135,12 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
     }
 
     const { filePath } = parseResult.data;
+    const currentRoot = getActiveRoot();
 
     // Validate safe path sandbox (STRIDE T-07-05)
     let safePath: string;
     try {
-      safePath = assertSafeWorkspacePath(filePath, workspaceRoot);
+      safePath = assertSafeWorkspacePath(filePath, currentRoot);
     } catch (err: any) {
       if (err instanceof PathTraversalError || err?.code === 'ERR_PATH_TRAVERSAL') {
         return reply.status(403).send({
@@ -152,7 +165,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       // If file does not exist on disk, fileContent remains empty string -> will result in orphan anchor
     }
 
-    const annotations = collabDb.getAnnotations(filePath);
+    const db = getActiveDb();
+    const annotations = db.getAnnotations(filePath);
 
     // Resolve anchors dynamically
     const enriched: AnnotationWithResolvedAnchor[] = annotations.map((ann) => {
@@ -177,10 +191,11 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
     }
 
     const { file_path } = parseResult.data;
+    const currentRoot = getActiveRoot();
 
     // Validate safe path sandbox
     try {
-      assertSafeWorkspacePath(file_path, workspaceRoot);
+      assertSafeWorkspacePath(file_path, currentRoot);
     } catch (err: any) {
       return reply.status(403).send({
         error: 'Access denied: Path outside workspace sandbox',
@@ -188,7 +203,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       });
     }
 
-    const created = collabDb.addAnnotation(parseResult.data);
+    const db = getActiveDb();
+    const created = db.addAnnotation(parseResult.data);
 
     // Broadcast SSE event
     sseHub.broadcast('annotation:created', created);
@@ -203,7 +219,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       return reply.status(400).send({ error: 'Missing annotation ID' });
     }
 
-    const deleted = collabDb.deleteAnnotation(id);
+    const db = getActiveDb();
+    const deleted = db.deleteAnnotation(id);
     if (!deleted) {
       return reply.status(404).send({ error: 'Annotation not found' });
     }
@@ -228,7 +245,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       return reply.status(400).send({ error: 'Missing username parameter' });
     }
 
-    const mentions = collabDb.getMentionsForUser(username, unreadOnly);
+    const db = getActiveDb();
+    const mentions = db.getMentionsForUser(username, unreadOnly);
     return mentions;
   });
 
@@ -239,7 +257,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       return reply.status(400).send({ error: 'Missing mention ID' });
     }
 
-    const updated = collabDb.acknowledgeMention(id);
+    const db = getActiveDb();
+    const updated = db.acknowledgeMention(id);
     if (!updated) {
       return reply.status(404).send({ error: 'Mention not found' });
     }
@@ -264,7 +283,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       });
     }
 
-    const coords = collabDb.getCoordinates(viewParse.data);
+    const db = getActiveDb();
+    const coords = db.getCoordinates(viewParse.data);
     return coords;
   });
 
@@ -278,7 +298,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       });
     }
 
-    const coords = collabDb.getCoordinates(viewParse.data);
+    const db = getActiveDb();
+    const coords = db.getCoordinates(viewParse.data);
     return coords;
   });
 
@@ -292,7 +313,8 @@ export const collabApiRoutes: FastifyPluginAsync<CollabApiOptions> = async (
       });
     }
 
-    collabDb.saveCoordinates(parseResult.data);
+    const db = getActiveDb();
+    db.saveCoordinates(parseResult.data);
     return reply.status(200).send(parseResult.data);
   };
 

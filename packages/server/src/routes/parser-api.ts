@@ -1,21 +1,28 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { PlanningParserEngine } from '../parser/engine.js';
 import { ProjectSnapshotSchema } from '@gsd-viz/shared';
+import type { WorkspaceManager } from '../services/workspace-manager.js';
 
 export interface ParserApiOptions {
-  workspaceRoot: string;
+  workspaceRoot?: string;
+  workspaceManager?: WorkspaceManager;
 }
 
 export const parserApiRoutes: FastifyPluginAsync<ParserApiOptions> = async (
   fastify: FastifyInstance,
   options: ParserApiOptions
 ) => {
-  const { workspaceRoot } = options;
-  const engine = new PlanningParserEngine(workspaceRoot);
+  const { workspaceRoot, workspaceManager } = options;
+
+  const getEngine = () => {
+    const root = workspaceManager ? workspaceManager.getWorkspaceRoot() : (workspaceRoot || process.cwd());
+    return new PlanningParserEngine(root);
+  };
 
   // Full project snapshot
   fastify.get('/api/project', async (_req, reply) => {
     try {
+      const engine = getEngine();
       const snapshot = await engine.parseWorkspace();
       const validated = ProjectSnapshotSchema.parse(snapshot);
       return validated;
@@ -30,6 +37,7 @@ export const parserApiRoutes: FastifyPluginAsync<ParserApiOptions> = async (
   // Project summary (state metrics + counts)
   fastify.get('/api/project/summary', async (_req, reply) => {
     try {
+      const engine = getEngine();
       const snapshot = await engine.parseWorkspace();
       return {
         projectName: snapshot.projectName,
@@ -51,6 +59,7 @@ export const parserApiRoutes: FastifyPluginAsync<ParserApiOptions> = async (
   fastify.get<{ Params: { number: string } }>('/api/phases/:number', async (req, reply) => {
     try {
       const { number } = req.params;
+      const engine = getEngine();
       const snapshot = await engine.parseWorkspace();
       const target = snapshot.phases.find(
         (p) => String(p.number) === number || p.slug === number

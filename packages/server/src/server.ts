@@ -11,6 +11,8 @@ import { PRODUCTION_CSP_DIRECTIVES } from './security/csp.js';
 
 import { PlanningWatcher } from './watcher/planning-watcher.js';
 import { CollabDatabase, initCollabDatabase } from './collab/index.js';
+import { WorkspaceManager } from './services/workspace-manager.js';
+import { projectsRoutes } from './routes/projects.js';
 
 export interface ServerOptions {
   workspaceRoot?: string;
@@ -81,43 +83,52 @@ export async function createServer(options: ServerOptions = {}) {
   // Initialize SSE Hub
   const sseHub = new SSEHub(options.heartbeatIntervalMs ?? 15000);
 
-  // Initialize Planning Watcher
-  let planningWatcher: PlanningWatcher | null = null;
-  if (options.enableWatcher !== false) {
-    planningWatcher = new PlanningWatcher({
-      workspaceRoot,
-      sseHub,
-    });
-    await planningWatcher.start();
-  }
+  // Initialize WorkspaceManager to manage dynamic project switching,
+  // watcher hot-rebinding, and SQLite sidecar isolation
+  const workspaceManager = new WorkspaceManager({
+    initialWorkspaceRoot: workspaceRoot,
+    sseHub,
+    enableWatcher: options.enableWatcher,
+    collabDb: options.collabDb,
+  });
+  await workspaceManager.initialize();
+
+  const planningWatcher = workspaceManager.getPlanningWatcher();
+  const collabDb = workspaceManager.getCollabDb();
+
+  // Register Projects API routes (HUB-01, HUB-02, HUB-03)
+  await server.register(projectsRoutes, {
+    workspaceManager,
+  });
 
   // Register API routes
   await server.register(apiRoutes, {
     workspaceRoot,
     sseHub,
     planningWatcher,
+    workspaceManager,
   });
 
   // Register Parser API routes
   const { parserApiRoutes } = await import('./routes/parser-api.js');
   await server.register(parserApiRoutes, {
     workspaceRoot,
+    workspaceManager,
   });
 
   // Register Content API routes
   const { contentApiRoutes } = await import('./routes/content-api.js');
   await server.register(contentApiRoutes, {
     workspaceRoot,
+    workspaceManager,
   });
 
   // Register Analytics API routes
   const { analyticsApiRoutes } = await import('./routes/analytics-api.js');
   await server.register(analyticsApiRoutes, {
     workspaceRoot,
+    workspaceManager,
   });
-
-  // Initialize CollabDatabase (Sidecar SQLite)
-  const collabDb = options.collabDb || initCollabDatabase(workspaceRoot);
 
   // Register Collab API routes (COLLAB-02)
   const { collabApiRoutes } = await import('./routes/collab-api.js');
@@ -125,6 +136,7 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceRoot,
     collabDb,
     sseHub,
+    workspaceManager,
   });
 
   // Static asset serving and SPA fallback for production / unified deployment
@@ -173,13 +185,10 @@ export async function createServer(options: ServerOptions = {}) {
     }
   }
 
-  // Clean up hub, watcher, and collabDb on server close
+  // Clean up resources on server close
   server.addHook('onClose', async () => {
-    if (planningWatcher) {
-      await planningWatcher.close();
-    }
+    await workspaceManager.close();
     sseHub.close();
-    collabDb.close();
   });
 
   return {
@@ -187,6 +196,7 @@ export async function createServer(options: ServerOptions = {}) {
     sseHub,
     planningWatcher,
     collabDb,
+    workspaceManager,
     workspaceRoot,
   };
 }

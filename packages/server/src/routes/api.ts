@@ -1,18 +1,23 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import type { SSEHub } from '../streaming/sse-hub.js';
 import type { PlanningWatcher } from '../watcher/planning-watcher.js';
+import type { WorkspaceManager } from '../services/workspace-manager.js';
 
 export interface ApiRoutesOptions {
-  workspaceRoot: string;
+  workspaceRoot?: string;
   sseHub: SSEHub;
   planningWatcher?: PlanningWatcher | null;
+  workspaceManager?: WorkspaceManager;
 }
 
 export const apiRoutes: FastifyPluginAsync<ApiRoutesOptions> = async (
   fastify: FastifyInstance,
   options: ApiRoutesOptions
 ) => {
-  const { workspaceRoot, sseHub, planningWatcher } = options;
+  const { sseHub, workspaceManager } = options;
+
+  const getActiveRoot = () => workspaceManager ? workspaceManager.getWorkspaceRoot() : (options.workspaceRoot || process.cwd());
+  const getActiveWatcher = () => workspaceManager ? workspaceManager.getPlanningWatcher() : options.planningWatcher;
 
   // Health endpoint
   fastify.get('/api/health', async () => {
@@ -26,15 +31,16 @@ export const apiRoutes: FastifyPluginAsync<ApiRoutesOptions> = async (
   // Workspace status endpoint
   fastify.get('/api/workspace', async () => {
     return {
-      workspaceRoot,
+      workspaceRoot: getActiveRoot(),
       status: 'ready',
     };
   });
 
   // Manual refresh trigger endpoint for container volume synchronization
   fastify.post('/api/refresh', async () => {
-    if (planningWatcher) {
-      await planningWatcher.triggerRefresh();
+    const watcher = getActiveWatcher();
+    if (watcher) {
+      await watcher.triggerRefresh();
     }
     return {
       status: 'ok',

@@ -10,10 +10,12 @@ import {
 } from '../analytics/index.js';
 import type { Anomaly, BottleneckMetric, ProjectSnapshot } from '@gsd-viz/shared';
 import crypto from 'node:crypto';
+import type { WorkspaceManager } from '../services/workspace-manager.js';
 
 export interface AnalyticsApiOptions {
-  workspaceRoot: string;
+  workspaceRoot?: string;
   parserEngine?: PlanningParserEngine;
+  workspaceManager?: WorkspaceManager;
 }
 
 export interface AnalyticsAlertsResponse {
@@ -39,11 +41,17 @@ export const analyticsApiRoutes: FastifyPluginAsync<AnalyticsApiOptions> = async
   fastify: FastifyInstance,
   options: AnalyticsApiOptions
 ) => {
-  const { workspaceRoot } = options;
-  const engine = options.parserEngine || new PlanningParserEngine(workspaceRoot);
+  const { workspaceRoot, workspaceManager } = options;
+
+  const getEngine = () => {
+    if (options.parserEngine) return options.parserEngine;
+    const root = workspaceManager ? workspaceManager.getWorkspaceRoot() : (workspaceRoot || process.cwd());
+    return new PlanningParserEngine(root);
+  };
 
   fastify.get('/api/analytics/alerts', async (_req, reply) => {
     try {
+      const engine = getEngine();
       const snapshot: ProjectSnapshot = await engine.parseWorkspace();
 
       // Compute hash of snapshot data for cache key
