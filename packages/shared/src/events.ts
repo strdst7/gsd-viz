@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ProjectSnapshotSchema, PhaseSchema, PlanSchema, ConsolidatedAlertSchema } from './types.js';
+import { DiscoveredProjectSchema } from './types/project-hub.js';
 
 // ==========================================
 // SSE Stream Event Domain Schemas
@@ -18,6 +19,7 @@ export const StreamEventTypeSchema = z.enum([
   'annotation:created',
   'annotation:deleted',
   'mention:created',
+  'project:switched',
 ]);
 export type StreamEventType = z.infer<typeof StreamEventTypeSchema>;
 
@@ -36,6 +38,11 @@ export const ConsolidatedAlertsPayloadSchema = z.object({
 });
 export type ConsolidatedAlertsPayload = z.infer<typeof ConsolidatedAlertsPayloadSchema>;
 
+export const ProjectSwitchedPayloadSchema = z.object({
+  project: DiscoveredProjectSchema,
+});
+export type ProjectSwitchedPayload = z.infer<typeof ProjectSwitchedPayloadSchema>;
+
 export const StreamEventPayloadMap = {
   STATE_SNAPSHOT: ProjectSnapshotSchema,
   PHASE_UPDATED: PhaseSchema,
@@ -46,6 +53,7 @@ export const StreamEventPayloadMap = {
   }),
   'alerts:consolidated': ConsolidatedAlertsPayloadSchema,
   ALERTS_CONSOLIDATED: ConsolidatedAlertsPayloadSchema,
+  'project:switched': ProjectSwitchedPayloadSchema,
 };
 
 export const StreamEventSchema = z.object({
