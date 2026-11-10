@@ -23,11 +23,26 @@ export interface ServerOptions {
   enableStaticServe?: boolean;
 }
 
+function resolveDefaultWorkspaceRoot(): string {
+  if (process.env.GSD_PROJECT_DIR) {
+    return process.env.GSD_PROJECT_DIR;
+  }
+  const cwd = process.cwd();
+  // If started from inside packages/server (e.g. via npm --prefix packages/server run dev),
+  // check if parent directory has .planning or package.json monorepo root.
+  if (path.basename(cwd) === 'server' && path.basename(path.dirname(cwd)) === 'packages') {
+    const parentRoot = path.resolve(cwd, '../..');
+    if (fs.existsSync(path.join(parentRoot, '.planning')) || fs.existsSync(path.join(parentRoot, 'package.json'))) {
+      return parentRoot;
+    }
+  }
+  return cwd;
+}
+
 export async function createServer(options: ServerOptions = {}) {
   const rawWorkspaceRoot =
     options.workspaceRoot ||
-    process.env.GSD_PROJECT_DIR ||
-    process.cwd();
+    resolveDefaultWorkspaceRoot();
 
   // Validate canonical workspace path
   const workspaceRoot = assertSafeWorkspacePath(rawWorkspaceRoot, rawWorkspaceRoot);
