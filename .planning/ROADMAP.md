@@ -144,7 +144,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 07-01-PLAN.md — Embedded node:sqlite sidecar database and schema with WAL mode, automated migrations, and zero .planning/ mutation guarantee
+- [x] 07-01-PLAN.md — Embedded node:sqlite sidecar database and schema with WAL mode, automated migrations, and zero .planning/ mutation guarantee
 - [ ] 07-02-PLAN.md — 4-tier AST anchor cascade engine (Node ID -> Heading -> Fingerprint -> Line) and collaboration REST/SSE routes
 - [ ] 07-03-PLAN.md — UI collaboration layer with drawer comment threads, inline annotation triggers, teammate mentions, and card badges
 
