@@ -6,6 +6,7 @@ import { SSEHub } from './streaming/sse-hub.js';
 import { assertSafeWorkspacePath } from './security/sandbox.js';
 
 import { PlanningWatcher } from './watcher/planning-watcher.js';
+import { CollabDatabase, initCollabDatabase } from './collab/index.js';
 
 export interface ServerOptions {
   workspaceRoot?: string;
@@ -13,6 +14,7 @@ export interface ServerOptions {
   host?: string;
   heartbeatIntervalMs?: number;
   enableWatcher?: boolean;
+  collabDb?: CollabDatabase;
 }
 
 export async function createServer(options: ServerOptions = {}) {
@@ -77,18 +79,23 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceRoot,
   });
 
-  // Clean up hub and watcher on server close
+  // Initialize CollabDatabase (Sidecar SQLite)
+  const collabDb = options.collabDb || initCollabDatabase(workspaceRoot);
+
+  // Clean up hub, watcher, and collabDb on server close
   server.addHook('onClose', async () => {
     if (planningWatcher) {
       await planningWatcher.close();
     }
     sseHub.close();
+    collabDb.close();
   });
 
   return {
     server,
     sseHub,
     planningWatcher,
+    collabDb,
     workspaceRoot,
   };
 }

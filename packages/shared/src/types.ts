@@ -159,4 +159,84 @@ export const ConsolidatedAlertSchema = z.object({
   lastSeen: z.string(),
 });
 export type ConsolidatedAlert = z.infer<typeof ConsolidatedAlertSchema>;
+// ==========================================
+// Collaboration Domain Schemas (Phase 7)
+// ==========================================
 
+export const CommentEntityTypeSchema = z.enum(['plan', 'task', 'requirement', 'doc']);
+export type CommentEntityType = z.infer<typeof CommentEntityTypeSchema>;
+
+export const CommentSchema = z.object({
+  id: z.string().uuid(),
+  entity_type: CommentEntityTypeSchema,
+  entity_id: z.string(),
+  author: z.string(),
+  avatar: z.string().optional(),
+  content: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  parent_id: z.string().uuid().nullable().optional(),
+});
+export type Comment = z.infer<typeof CommentSchema>;
+
+export const CreateCommentInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  entity_type: CommentEntityTypeSchema,
+  entity_id: z.string(),
+  author: z.string(),
+  avatar: z.string().optional(),
+  content: z.string(),
+  parent_id: z.string().uuid().nullable().optional(),
+});
+export type CreateCommentInput = z.infer<typeof CreateCommentInputSchema>;
+
+export const AnchorTypeSchema = z.enum(['node', 'heading', 'fingerprint', 'line', 'orphan']);
+export type AnchorType = z.infer<typeof AnchorTypeSchema>;
+
+export const AnnotationSchema = z.object({
+  id: z.string().uuid(),
+  file_path: z.string(),
+  anchor_type: AnchorTypeSchema,
+  anchor_target: z.string(),
+  anchor_offset: z.number().optional(),
+  text: z.string(),
+  author: z.string(),
+  created_at: z.string(),
+});
+export type Annotation = z.infer<typeof AnnotationSchema>;
+
+export const CreateAnnotationInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  file_path: z.string(),
+  anchor_type: AnchorTypeSchema,
+  anchor_target: z.string(),
+  anchor_offset: z.number().optional(),
+  text: z.string(),
+  author: z.string(),
+});
+export type CreateAnnotationInput = z.infer<typeof CreateAnnotationInputSchema>;
+
+export const MentionSchema = z.object({
+  id: z.string().uuid(),
+  comment_id: z.string().uuid(),
+  username: z.string(),
+  acknowledged: z.boolean().default(false),
+});
+export type Mention = z.infer<typeof MentionSchema>;
+
+export const MentionWithCommentSchema = MentionSchema.extend({
+  comment: CommentSchema.optional(),
+});
+export type MentionWithComment = z.infer<typeof MentionWithCommentSchema>;
+
+export const CoordinateViewTypeSchema = z.enum(['2d_dag', 'kanban', '3d_space']);
+export type CoordinateViewType = z.infer<typeof CoordinateViewTypeSchema>;
+
+export const CustomCoordinateSchema = z.object({
+  node_id: z.string(),
+  view_type: CoordinateViewTypeSchema,
+  x: z.number(),
+  y: z.number(),
+  updated_at: z.string(),
+});
+export type CustomCoordinate = z.infer<typeof CustomCoordinateSchema>;
