@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { assertSafeWorkspacePath, PathTraversalError } from '../security/sandbox.js';
 import { readFileWithRetry } from '../parser/retry.js';
+import { scrubSecrets } from '../security/secret-scrubber.js';
 
 export interface ContentApiOptions {
   workspaceRoot: string;
@@ -48,7 +49,8 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
         });
       }
 
-      const content = await readFileWithRetry(safePath);
+      const rawContent = await readFileWithRetry(safePath);
+      const content = scrubSecrets(rawContent);
 
       // Compute relative path from workspace root for clean client presentation
       const relativePath = path.relative(workspaceRoot, safePath).split(path.sep).join('/');
