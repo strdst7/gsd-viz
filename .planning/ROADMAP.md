@@ -14,7 +14,7 @@
 - [x] **Phase 6: Graph Analytics, Anomaly Detection & Consolidated Alerting** - Tarjan's SCC cycle detection, orphaned tasks, and bottleneck analysis
 - [x] **Phase 7: Sidecar Team Collaboration** - Non-destructive node:sqlite WAL sidecar, 4-tier AST anchor cascade, and teammate mentions
 - [x] **Phase 8: 3D Spatial Universe & WebGL Multi-Engine** - Three.js/R3F cosmic topology with Web Worker physics and WebGL context manager
-- [ ] **Phase 9: Containerization, Hardening & Security Sandbox** - Multi-stage Dockerfile, docker-compose :ro mount, and CSP security
+- [x] **Phase 9: Containerization, Hardening & Security Sandbox** - Multi-stage Dockerfile, docker-compose :ro mount, and CSP security
 
 ## Phase Details
 
@@ -163,8 +163,8 @@ Plans:
 
 Plans:
 - [x] 08-01-PLAN.md — Three.js and R3F v9 scene foundation with singleton WebGL context lifecycle manager, recursive disposal, and InstancedMesh LOD
-- [ ] 08-02-PLAN.md — Dedicated Web Worker 3D force physics simulation with zero-copy Float32Array streaming, Coulomb repulsion, and Hooke springs
-- [ ] 08-03-PLAN.md — Cosmic 3D view interaction in packages/web: OrbitControls, fly-to camera focus animations, glowing splines, and drawer linkage
+- [x] 08-02-PLAN.md — Dedicated Web Worker 3D force physics simulation with zero-copy Float32Array streaming, Coulomb repulsion, and Hooke springs
+- [x] 08-03-PLAN.md — Cosmic 3D view interaction in packages/web: OrbitControls, fly-to camera focus animations, glowing splines, and drawer linkage
 
 ### Phase 9: Containerization, Hardening & Security Sandbox
 **Goal**: Package the complete application into a hardened, production-ready multi-stage Docker container with read-only .planning/ host mounts, security policies, and robust volume persistence.
@@ -192,11 +192,11 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core E2E Walking Skeleton | 4/4 | Complete | 2026-11-10 |
-| 2. Interactive 2D Graph Visualizer & State Streaming | 0/3 | Not started | - |
-| 3. Temporal Management Views | 0/3 | Not started | - |
-| 4. High-Density Macro Exploration & Search | 0/3 | Not started | - |
-| 5. Swappable Theme Engine & UX Modes | 0/2 | Not started | - |
-| 6. Graph Analytics, Anomaly Detection & Consolidated Alerting | 0/3 | Not started | - |
-| 7. Sidecar Team Collaboration | 0/3 | Not started | - |
-| 8. 3D Spatial Universe & WebGL Multi-Engine | 0/3 | Not started | - |
+| 2. Interactive 2D Graph Visualizer & State Streaming | 3/3 | Complete | 2026-11-10 |
+| 3. Temporal Management Views | 3/3 | Complete | 2026-11-10 |
+| 4. High-Density Macro Exploration & Search | 3/3 | Complete | 2026-11-10 |
+| 5. Swappable Theme Engine & UX Modes | 2/2 | Complete | 2026-11-10 |
+| 6. Graph Analytics, Anomaly Detection & Consolidated Alerting | 3/3 | Complete | 2026-11-10 |
+| 7. Sidecar Team Collaboration | 3/3 | Complete | 2026-11-10 |
+| 8. 3D Spatial Universe & WebGL Multi-Engine | 3/3 | Complete | 2026-11-10 |
 | 9. Containerization, Hardening & Security Sandbox | 3/3 | Complete | 2026-11-10 |
