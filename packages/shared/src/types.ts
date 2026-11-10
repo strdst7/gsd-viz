@@ -240,3 +240,9 @@ export const CustomCoordinateSchema = z.object({
   updated_at: z.string(),
 });
 export type CustomCoordinate = z.infer<typeof CustomCoordinateSchema>;
+
+// ==========================================
+// Project Hub Domain Re-exports (Phase 12)
+// ==========================================
+export * from './types/project-hub.js';
+
