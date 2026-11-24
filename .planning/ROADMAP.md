@@ -169,6 +169,6 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete    | 2026-11-25 |
 | 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 2/2 | Complete    | 2026-11-25 |
-| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 0/3 | Not Started | — |
+| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 0/2 | Not Started | — |
 | 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 0/2 | Not Started | — |
 | 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | v1.5 | 0/2 | Not Started | — |
