@@ -51,13 +51,13 @@
     {
       "number": "33",
       "name": "Geometry Preview Station Upgrade, Contrast & Comprehensive Verification",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 33)",
-    "reason": "Phase 5 of 5 — needs a plan"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-11-24T18:24:43.970Z"
+  "updated_at": "2026-11-24T19:27:45.550Z"
 }

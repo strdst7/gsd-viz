@@ -1,5 +1,14 @@
 # Milestones
 
+## v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine (Shipped: 2026-11-25)
+
+**Phases completed:** 5 phases, 10 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v1.4 — Morphological Theme Engine & Structural Component Geometry (Shipped: 2026-11-24)
 
 - **Status:** Complete (Verified)
