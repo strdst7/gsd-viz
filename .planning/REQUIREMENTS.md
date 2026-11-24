@@ -14,11 +14,11 @@ Transform the visual appearance and structural component geometries across `gsd-
 - [x] **REQ-MORPH-03**: Upgrade polymorphic primitives (`ChamferCard`, `PolygonTab`, `HudFrame`) to render expanded morphology geometries (dual-angle notches, 3D beveled borders, CRT frames, asymmetric monolith chamfers) seamlessly without layout shift (CLS = 0).
 
 ### 2. Authentic Thematic Refactoring of Existing Themes (STYLE)
-- [ ] **REQ-STYLE-01**: Refactor `cyberpunk` with dual-angle 45° notch slots, neon cyan/magenta tier frames, cyber grid overlays, and `JetBrains Mono` / `Space Mono` typography.
-- [ ] **REQ-STYLE-02**: Refactor `terminal` with authentic CRT phosphor green aesthetics: scanline overlay, glowing text-shadow, convex screen vignette, flashing block cursor, and `VT323` / `Chivo Mono` typography.
-- [ ] **REQ-STYLE-03**: Refactor `paper` with authentic editorial publication aesthetics: `Newsreader` serif headlines, warm ivory canvas (`#fcfbf7`), hairline rule dividers, and forensic ink/wax audit stamps.
-- [ ] **REQ-STYLE-04**: Refactor `blueprint_cad` and `blueprint` with authentic ISO CAD drafting spec-sheet aesthetics: 24px precision drafting grid, cyan drafting lines, crosshair calipers, and drawing title block headers.
-- [ ] **REQ-STYLE-05**: Refactor `wipeout_light`, `wipeout_dark`, and Tokyo themes (`tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`) with bespoke angled chamfers, high-contrast racing telemetry badges, and neon radiance.
+- [x] **REQ-STYLE-01**: Refactor `cyberpunk` with dual-angle 45° notch slots, neon cyan/magenta tier frames, cyber grid overlays, and `JetBrains Mono` / `Space Mono` typography.
+- [x] **REQ-STYLE-02**: Refactor `terminal` with authentic CRT phosphor green aesthetics: scanline overlay, glowing text-shadow, convex screen vignette, flashing block cursor, and `VT323` / `Chivo Mono` typography.
+- [x] **REQ-STYLE-03**: Refactor `paper` with authentic editorial publication aesthetics: `Newsreader` serif headlines, warm ivory canvas (`#fcfbf7`), hairline rule dividers, and forensic ink/wax audit stamps.
+- [x] **REQ-STYLE-04**: Refactor `blueprint_cad` and `blueprint` with authentic ISO CAD drafting spec-sheet aesthetics: 24px precision drafting grid, cyan drafting lines, crosshair calipers, and drawing title block headers.
+- [x] **REQ-STYLE-05**: Refactor `wipeout_light`, `wipeout_dark`, and Tokyo themes (`tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`) with bespoke angled chamfers, high-contrast racing telemetry badges, and neon radiance.
 
 ### 3. New Authentic Themes Sourced from Sample Themes (THEME)
 - [ ] **REQ-THEME-01**: Implement `imperial_bridge` theme from `imperial_bridge_tactical_console.html` with monolithic 40px asymmetric chamfers, stark gloss black & clinical white, blood-red illuminated tracks, repeating chevron tickers (`▲▼▲▼▲▼`), and `Orbitron` / `Share Tech Mono`.
