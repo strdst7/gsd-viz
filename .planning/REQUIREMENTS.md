@@ -35,9 +35,9 @@ Transform the visual appearance and structural component geometries across `gsd-
 - [x] **REQ-CTRL-04**: Implement `SpeakerGrille` & `RockerSwitch` tactile components for Dieter Rams appliance styling.
 
 ### 5. Geometry & Theme Preview Station Upgrade & Verification (PREV)
-- [ ] **REQ-PREV-01**: Upgrade `GeometryPreviewStation` and `ThemeSelector` to showcase all 17 authentic themes and their respective morphology types with interactive controls.
-- [ ] **REQ-PREV-02**: Automated WCAG 2.2 AA contrast compliance test suite across all 17 themes (light, dark, CRT, high-contrast, editorial).
-- [ ] **REQ-PREV-03**: Automated unit & integration tests verifying CLS stability (zero shift across all geometry profiles), zero runtime crashes, and clean theme switching.
+- [x] **REQ-PREV-01**: Upgrade `GeometryPreviewStation` and `ThemeSelector` to showcase all 17 authentic themes and their respective morphology types with interactive controls.
+- [x] **REQ-PREV-02**: Automated WCAG 2.2 AA contrast compliance test suite across all 17 themes (light, dark, CRT, high-contrast, editorial).
+- [x] **REQ-PREV-03**: Automated unit & integration tests verifying CLS stability (zero shift across all geometry profiles), zero runtime crashes, and clean theme switching.
 
 ---
 
@@ -61,24 +61,24 @@ Transform the visual appearance and structural component geometries across `gsd-
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| REQ-MORPH-01 | Phase 29 | Pending |
-| REQ-MORPH-02 | Phase 29 | Pending |
-| REQ-MORPH-03 | Phase 29 | Pending |
-| REQ-STYLE-01 | Phase 30 | Pending |
-| REQ-STYLE-02 | Phase 30 | Pending |
-| REQ-STYLE-03 | Phase 30 | Pending |
-| REQ-STYLE-04 | Phase 30 | Pending |
-| REQ-STYLE-05 | Phase 30 | Pending |
-| REQ-THEME-01 | Phase 31 | Pending |
-| REQ-THEME-02 | Phase 31 | Pending |
-| REQ-THEME-03 | Phase 31 | Pending |
-| REQ-THEME-04 | Phase 31 | Pending |
-| REQ-THEME-05 | Phase 31 | Pending |
-| REQ-THEME-06 | Phase 31 | Pending |
-| REQ-CTRL-01 | Phase 32 | Pending |
-| REQ-CTRL-02 | Phase 32 | Pending |
-| REQ-CTRL-03 | Phase 32 | Pending |
-| REQ-CTRL-04 | Phase 32 | Pending |
-| REQ-PREV-01 | Phase 33 | Pending |
-| REQ-PREV-02 | Phase 33 | Pending |
-| REQ-PREV-03 | Phase 33 | Pending |
+| REQ-MORPH-01 | Phase 29 | Complete |
+| REQ-MORPH-02 | Phase 29 | Complete |
+| REQ-MORPH-03 | Phase 29 | Complete |
+| REQ-STYLE-01 | Phase 30 | Complete |
+| REQ-STYLE-02 | Phase 30 | Complete |
+| REQ-STYLE-03 | Phase 30 | Complete |
+| REQ-STYLE-04 | Phase 30 | Complete |
+| REQ-STYLE-05 | Phase 30 | Complete |
+| REQ-THEME-01 | Phase 31 | Complete |
+| REQ-THEME-02 | Phase 31 | Complete |
+| REQ-THEME-03 | Phase 31 | Complete |
+| REQ-THEME-04 | Phase 31 | Complete |
+| REQ-THEME-05 | Phase 31 | Complete |
+| REQ-THEME-06 | Phase 31 | Complete |
+| REQ-CTRL-01 | Phase 32 | Complete |
+| REQ-CTRL-02 | Phase 32 | Complete |
+| REQ-CTRL-03 | Phase 32 | Complete |
+| REQ-CTRL-04 | Phase 32 | Complete |
+| REQ-PREV-01 | Phase 33 | Complete |
+| REQ-PREV-02 | Phase 33 | Complete |
+| REQ-PREV-03 | Phase 33 | Complete |
