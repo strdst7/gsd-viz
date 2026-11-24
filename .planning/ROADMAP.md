@@ -106,7 +106,11 @@ Plans:
   3. `MechanicalToggle` operates with realistic 3D beveled rocker perspective, knurled grip textures, glowing LED jewel indicator, and tactile pointer-down displacement while preserving standard `<button role="switch">` accessibility semantics.
   4. `HudFrame` and `CadCrosshairs` render precise corner brackets (`┌ ┘`), crosshair calipers, and dimension ticks when placed in Technical or CAD theme contexts.
   5. `DiagnosticCallout` renders 45° angled leader lines connecting targeted UI anchors to floating telemetry status badges with formatted register addresses.
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 25-01-PLAN.md — ChamferCard & PolygonTab Structural Primitives
+- [ ] 25-02-PLAN.md — Skeuomorphic 3D Mechanical Rocker Toggle
+- [ ] 25-03-PLAN.md — HUD Framing, CAD Crosshairs & Diagnostic Callouts
 **UI hint**: yes
 
 ### Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization
@@ -149,7 +153,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |---|---|---|---|---|
 | 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 0/2 | In progress | - |
-| 25. Polymorphic Structural Primitives Suite | v1.4 | 0/TBD | Not started | - |
+| 25. Polymorphic Structural Primitives Suite | v1.4 | 0/3 | In progress | - |
 | 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 0/TBD | Not started | - |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 0/TBD | Not started | - |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 0/TBD | Not started | - |
