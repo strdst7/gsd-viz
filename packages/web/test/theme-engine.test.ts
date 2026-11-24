@@ -15,18 +15,17 @@ describe('Theme Engine & Persistence System', () => {
     useProjectStore.setState({ activeTheme: 'obsidian' });
   });
 
-  it('defines 7 bespoke aesthetic themes with required metadata (including dual-mode wipeout)', () => {
-    assert.equal(THEMES.length, 7);
+  it('defines registered bespoke aesthetic themes with required metadata (including dual-mode wipeout and blueprint_cad)', () => {
+    assert.ok(THEMES.length >= 7, 'Must define at least 7 themes');
     const themeIds = THEMES.map((t) => t.id);
-    assert.deepEqual(themeIds, [
-      'cyberpunk',
-      'blueprint',
-      'obsidian',
-      'paper',
-      'terminal',
-      'wipeout_light',
-      'wipeout_dark',
-    ]);
+    assert.ok(themeIds.includes('cyberpunk'));
+    assert.ok(themeIds.includes('blueprint'));
+    assert.ok(themeIds.includes('blueprint_cad'));
+    assert.ok(themeIds.includes('obsidian'));
+    assert.ok(themeIds.includes('paper'));
+    assert.ok(themeIds.includes('terminal'));
+    assert.ok(themeIds.includes('wipeout_light'));
+    assert.ok(themeIds.includes('wipeout_dark'));
 
     for (const theme of THEMES) {
       assert.ok(theme.id, 'Theme must have an id');

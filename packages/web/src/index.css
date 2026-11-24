@@ -148,6 +148,29 @@
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
   }
+
+  /* 8. Architectural Blueprint CAD Geometric Theme */
+  [data-theme="blueprint_cad"] {
+    --bg-canvas: #081220;
+    --bg-surface: #0d223a;
+    --bg-muted: #132f50;
+    --border-subtle: #1e4570;
+    --border-glow: #64ffda;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-primary: #64ffda;
+    --accent-secondary: #38bdf8;
+    --accent-glow: rgba(100, 255, 218, 0.25);
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    --theme-corner-radius: 2px;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: #1e4570;
+    --theme-bracket-display: block;
+    --theme-font-headline: 'Share Tech Mono', monospace;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
 }
 
 body {
@@ -546,6 +569,14 @@ body {
 /* 3. Technical corner characters (┌ and ┘) */
 .tech-border-corners {
   position: relative;
+}
+
+/* 4. CAD Drafting Grid Background Pattern */
+[data-theme="blueprint_cad"] .bg-\[var\(--bg-canvas\)\] {
+  background-image: 
+    linear-gradient(to right, rgba(100, 255, 218, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 255, 218, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .tech-border-corners::before,

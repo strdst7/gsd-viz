@@ -1,6 +1,7 @@
 export type AppTheme =
   | 'cyberpunk'
   | 'blueprint'
+  | 'blueprint_cad'
   | 'obsidian'
   | 'paper'
   | 'terminal'
@@ -42,6 +43,16 @@ export const THEMES: ThemeDefinition[] = [
     surfaceColor: '#112240',
     isDark: true,
     geometry: 'standard',
+  },
+  {
+    id: 'blueprint_cad',
+    name: 'Architectural Blueprint CAD',
+    description: 'Precision drafting CAD with technical navy, 24px grid, cyan accents, and crosshair calipers',
+    previewColor: '#081220',
+    accentColor: '#64ffda',
+    surfaceColor: '#0d223a',
+    isDark: true,
+    geometry: 'technical',
   },
   {
     id: 'obsidian',
