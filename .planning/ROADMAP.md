@@ -25,14 +25,12 @@
 - [x] 17-01: Implement Blueprint CAD Theme Tokens, Grid Styling, and Decorator Primitives
 **Status:** Completed (Verified)
 
-### Phase 18: Neon Tokyo Geometric Theme
-**Goal:** Design and integrate the Neon Tokyo theme with Shinjuku midnight surfaces, vibrant cyber-magenta/cyan/amber glow, geometric chamfers, and Japanese telemetry accents.
+### Phase 18: Neon Tokyo Geometric Theme Trilogy
+**Goal:** Design and integrate the Tokyo Cyberpunk Geometric Theme Trilogy (Shinjuku Midnight, Akihabara High-Voltage, Neo-Ginza Noir) with vibrant neon accents, Japanese telemetry badges, and WCAG contrast compliance.
 **Requirements:** `THM-03`, `THM-04`, `THM-05`, `VER-02`
-**Deliverables:**
-- Register `neon_tokyo` in `theme-types.ts` and `THEMES`.
-- CSS custom properties in `index.css` for pitch dark canvas (`#080811`), neon pink (`#ff007f`), electric cyan (`#00f5ff`), and cyber yellow (`#ffe600`).
-- Geometric chamfered boxes and cyber telemetry badges.
-- Contrast and glow performance verification.
+**Plans:** 1/1 plan executed and verified
+- [x] 18-01: Implement Tokyo Cyberpunk Trilogy Themes and Japanese Telemetry Badges
+**Status:** Completed (Verified)
 
 ### Phase 19: Synthwave Telemetry & Web Audio Synthesizer
 **Goal:** Replace basic audio clicks with a rich analog-inspired synthwave Web Audio engine, delivering contextual telemetry audio cues, chord swells, arpeggios, and volume persistence.
