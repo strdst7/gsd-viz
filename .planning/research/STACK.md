@@ -1,417 +1,335 @@
-# Technology Stack & Ecosystem Architecture
-**Project:** `gsd-viz` (Real-Time Visual Management Dashboard for GSD Projects)  
-**Researched:** 2026-11-10  
-**Domain:** Real-Time Visual Project Management, AST Markdown Analysis & 2D/3D Interactive Visualization  
-**Status:** Recommended & Verified
+# Stack Research
+
+**Domain:** Morphological Theme Engine, Structural Component Geometry & Tactile State Transitions  
+**Researched:** 2026-11-24  
+**Confidence:** HIGH (Verified via CSS/SVG specifications, browser engine benchmarks, React 19 / Tailwind v4 compatibility checks, and active repository inspection)
 
 ---
 
-## Executive Technology Selection & Rationale
+## Executive Architectural Direction
 
-`gsd-viz` is an interactive visualization and project inspection dashboard designed to parse, monitor, and render `.planning/` directory artifacts from `@opengsd/gsd-core` repositories. It operates as a local workstation web application or containerized sidecar.
+For Milestone v1.4, `gsd-viz` advances beyond CSS color-token switching into a true **physical and morphological theme engine**. All 11 application themes will dynamically project one of four distinct structural geometries:
+1. **`standard`**: Refined, classic rounded containers (`border-radius: 0.5rem`, rectangular solid borders, standard elevations).
+2. **`chamfered`**: High-velocity anti-gravity racing and cyberpunk aesthetic with 45° beveled diagonal cutouts (8px–12px polygon cuts, dual-layer border strokes, angled tab ears).
+3. **`technical`**: Terminal HUD brackets, 8x8px corner calipers, ASCII/Unicode corner reticles (`┌`, `┘`), and monospace telemetry accents.
+4. **`cad`**: Architectural drafting calipers, precision crosshairs, dimensional tick marks, and 24px blueprint drafting grids.
 
-### Core Architectural Mandates
-1. **Source-of-Truth Non-Destructiveness:** The application inspects `.planning` markdown and frontmatter files without risk of corruption. All write operations (user comments, tags, UI layouts) are decoupled into a dedicated SQLite database.
-2. **Sub-200ms Latency on File Changes:** Instant visual updates when files are modified by GSD agents or developers via an event-driven push architecture (`chokidar` -> Fastify WebSocket/SSE -> Zustand store).
-3. **Zero-Friction Containerization:** Multi-stage Docker builds that compile and deploy reliably across ARM64 (Apple Silicon) and x86_64 without native C++ compilation failures.
-4. **Hybrid 2D/3D Visualization:** React Flow (`@xyflow/react`) for semantic interactive workflow cards; AntV G6 for large-scale DAG dependency graphs; Three.js / React Three Fiber (`@react-three/fiber`) & `3d-force-graph` for 3D spatial phase topologies.
-
----
-
-## Recommended Stack Matrix
-
-### Core Frameworks & Runtime
-
-| Layer | Technology | Recommended Version | Purpose | Selection Rationale |
-|---|---|---|---|---|
-| **Runtime** | Node.js | `>=22.12.0` (LTS) / `24.x` | Backend runtime & CLI execution | Matches `gsd-core` Node baseline; provides native `node:sqlite`, native RegExp enhancements, and high-performance WebStreams. |
-| **Backend Server** | Fastify | `^5.2.0` | HTTP, WebSocket & SSE server | Up to 2x faster than Express, native TypeScript types, async plugin lifecycle architecture, seamless WebSocket/SSE integration. |
-| **Frontend Framework** | React | `^19.0.0` | User interface layer | Concurrent rendering, modern Actions, optimized memoization, official support in all selected graph libraries. |
-| **Build Tooling** | Vite | `^6.2.0` | Frontend dev server & bundler | Instant HMR, native ESM dev server, first-class Tailwind CSS v4 support via `@tailwindcss/vite`. |
-| **Type System** | TypeScript | `^5.8.0` | Static typing across full monorepo | Strict type guarantees across AST parsing schemas, WebSocket IPC, and graph node data payloads. |
-| **Monorepo Manager** | npm workspaces / pnpm | `^10.0.0` / `^9.15.0` | Workspace orchestration | Simple package separation between `/apps/web`, `/apps/server`, and `/packages/shared-types`. |
+To deliver this across high-density 2D workflow graphs (`@xyflow/react`) and 3D WebGL phase topologies (`@react-three/fiber`), the stack adopts a **strict zero-external-dependency architectural mandate**. Instead of introducing heavy UI frameworks (such as Arwes or Framer Motion) or audio middleware (such as Tone.js or Howler.js), the system relies on native browser primitives: **CSS `clip-path: polygon()`, dual-layer pseudo-element border rendering, static SVG corner overlays with `vector-effect="non-scaling-stroke"`, and low-latency procedural Web Audio API synthesis**.
 
 ---
 
-## Frontend Architecture & Packages
+## Recommended Stack
 
-### 1. Styling & Design System
-* **Tailwind CSS v4 (`tailwindcss@^4.0.0` & `@tailwindcss/vite@^4.0.0`):**
-  * **Why v4 over v3:** Tailwind v4 moves to an engine written in Rust/LightningCSS with CSS-first configuration (`@import "tailwindcss";`), eliminating `tailwind.config.js`. It cuts build and HMR times by over 70%.
-  * **Theme System:** Native CSS custom properties define the 5 project themes (*Cyberpunk*, *Blueprint*, *Obsidian Dark*, *Crisp Paper*, *Terminal HUD*). Switching themes requires updating a `data-theme` attribute on the root HTML element.
-* **Component Library: `shadcn/ui` with Radix UI Primitives:**
-  * Uses Tailwind v4 native CSS variables.
-  * Primitives required: `@radix-ui/react-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-tooltip`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-tabs`, `@radix-ui/react-scroll-area`.
-* **Icons:** `lucide-react` (`^1.16.0`).
+### Core Technologies
 
-### 2. 2D Graph Visualizations
-* **Interactive Node/Card Flows: `@xyflow/react` (`^12.4.0`):**
-  * **Role:** Phase cards, task dependency drill-downs, plan DAGs with custom interactive React DOM nodes (e.g. task checkboxes, agent badges, expandable summary drawers).
-  * **React 19 Compatibility:** Fully validated. Uses Zustand internally with `use-sync-external-store`.
-  * **Key Features Used:** MiniMap, Controls, Background grid, custom node handles, automatic layout via Dagre (`@dagrejs/dagre`).
-* **High-Density Network Graphs: AntV G6 (`@antv/g6@^5.0.0`):**
-  * **Role:** Full-scale multi-milestone dependency networks containing 500+ nodes where canvas/WebGL performance outclasses DOM-based nodes.
-  * **React Integration:** `@antv/g6-extension-react` (`^0.1.0`) enables custom node rendering inside G6 canvas containers.
+| Technology | Version | Purpose | Why Recommended |
+|------------|---------|---------|-----------------|
+| **CSS `clip-path: polygon()`** | W3C Standard | Fluid structural shape cutout engine for beveled cards and angled tabs | Native compositor-thread GPU execution. Unlike SVGs with `preserveAspectRatio="none"`, `polygon()` combined with CSS `calc(100% - 10px)` guarantees mathematically precise 45° cuts regardless of element width or height. Zero runtime JS overhead. |
+| **Dual-Layer Pseudo-Element Stack** | CSS3 Standard (`::after` inset architecture) | Dynamic 1px/2px border rendering along clipped polygon edges | Solves the classic CSS limitation where native `border` is clipped away by `clip-path`. Outer element acts as border stroke; inner `::after` layer (or content wrapper) is inset by 1px/2px. Yields crisp, responsive borders with zero JS ResizeObservers. |
+| **React 19 Native Primitives** | `^19.0.0` (existing in repo) | Structural UI components (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`) | First-class React 19 concurrent mode support. Eliminates peer-dependency conflicts caused by legacy animation libraries. Full typing via TypeScript 5.8. |
+| **Tailwind CSS v4 Engine** | `^4.0.9` (existing in repo) | Morphological geometry tokens and layout integration | CSS-first configuration via `@import "tailwindcss";`. Exposes morphological tokens (`--theme-clip-cut`, `--theme-corner-radius`, `--theme-border-style`, `--theme-border-width`, `--theme-border-color`, `--theme-bracket-display`) directly to the DOM with zero bundle overhead. |
+| **Native Web Audio API Synth** | W3C Standard (singleton in `telemetry-sound.ts`) | Sub-16ms tactile mechanical switch audio synchronization | Procedurally synthesizes high-frequency noise bursts and low-frequency switch-housing thumps on `pointerdown` and `pointerup`. Zero network latency, zero audio asset downloads, and zero audio node memory leaks. |
 
-### 3. 3D Spatial & Force-Directed Graphs
-* **3D Universe & Force Topologies: `react-force-graph-3d` (`^1.26.0`) & `3d-force-graph` (`^1.77.0`):**
-  * **Role:** 3D force-directed phase cosmos displaying cross-phase coupling, milestone clusters, and orphaned task clouds.
-  * **Rendering Engine:** WebGL via Three.js (`three@^0.174.0`).
-  * **React 19 Compatibility:** Peer dependency declared as `"react": "*"`. Safe for direct consumption in React 19 client components.
-* **Custom 3D Spatial Canvas: `@react-three/fiber` (`^9.0.0`) & `@react-three/drei` (`^10.0.0`):**
-  * **Role:** Freeform 3D inspection views, spatial milestone layers, interactive cameras with orbit controls.
-  * **Crucial Rule:** Must use R3F v9 (R3F v8 strictly supports React 18 and breaks on React 19).
+### Supporting Libraries & Internal Zero-Dep Utilities
 
-### 4. Kanban & Gantt Views
-* **Kanban Drag-and-Drop: `@dnd-kit/react` (`^0.1.0`):**
-  * **Crucial Upgrade Notice:** Older `@dnd-kit/core` and `@dnd-kit/sortable` (v6.x) fail under React 19 due to peer dependency mismatches. The modern `@dnd-kit/react` package was rewritten specifically for modern React concurrent rendering and React 19.
-* **Gantt / Timeline: SVAR React Gantt (`wx-react-gantt` / `@svar/react-gantt` `^2.1.0`) or Custom Visx Timeline:**
-  * **Role:** Interactive timeline by phase, estimated plan dates, and task durations.
-  * **Alternative:** Custom lightweight SVG Gantt rendered using `@visx/scale` and `@visx/shape` for total styling control under Tailwind CSS.
+| Library | Version | Purpose | When to Use |
+|---------|---------|---------|-------------|
+| **Zero-Dep SVG Corner Overlays** | Native SVG2 | Architectural CAD crosshairs, dimension ticks, and HUD corner brackets | For non-scaling technical corner elements (e.g., 8x8px corner brackets, CAD calipers) where lines must be strictly 1px vector strokes. Utilizes `vector-effect="non-scaling-stroke"` and fixed-pixel positioning (`top: -1px; left: -1px`) to prevent aspect-ratio warping. |
+| **Parent `filter: drop-shadow` Wrappers** | CSS Filter Module Level 1 | Structural elevation and neon glows on cut shapes | Required because putting `filter: drop-shadow()` on the same element as `clip-path` causes the shadow to be clipped off. The outer wrapper applies the drop-shadow filter based on the child's clipped alpha mask. |
+| **`clsx` & `tailwind-merge`** | `clsx@^2.1.1`, `tailwind-merge@^3.0.2` (in repo) | Deterministic Tailwind utility class composition | Merging dynamic variant classes across component primitives (`WipeoutCutBox`, `ChamferCard`, `PolygonTab`) without style collision. |
+| **`lucide-react`** | `^0.477.0` (in repo) | Mechanical switch icons, caliper indicators, HUD controls | Standardized, accessible SVG iconography with uniform stroke weights. |
+| **`zustand`** | `^5.0.3` (in repo) | Geometry preference and theme state persistence | Manages user customizer state, sound toggles, and global theme switching. |
 
-### 5. Client State & Real-Time Sync
-* **High-Frequency UI State: `zustand` (`^5.0.3`):**
-  * Manages active view, filter states, selected node inspection drawers, active theme, and zoom/pan coordinates.
-  * **React 19 Best Practice:** Must use `useShallow` from `zustand/shallow` to prevent selector re-render loops.
-* **Server State & Cache: `@tanstack/react-query` (`^5.66.0`):**
-  * Caches REST queries (initial full repository snapshot, commit history, historical metrics).
-  * Automatically invalidated upon incoming WebSocket file-change events.
+### Development Tools
+
+| Tool | Purpose | Notes |
+|------|---------|-------|
+| **Vite 6** | `^6.2.0` | Ultra-fast HMR and bundling for CSS tokens and React components | `@tailwindcss/vite` compiles CSS rules with zero configuration overhead. |
+| **TypeScript** | `^5.8.2` | Static type safety for geometry contracts and component props | Enforces strict discriminated unions (`geometry: 'standard' \| 'chamfered' \| 'technical' \| 'cad'`). |
+| **Chromium DevTools Rendering & Layers Panel** | Diagnostic profiling | Inspecting composited GPU layers (`will-change: transform`) and verifying paint rectangle invalidations during React Flow pan/zoom. |
 
 ---
 
-## Backend Architecture & Packages
+## Installation
 
-### 1. HTTP Server & Real-Time Transport
-* **Framework: `fastify` (`^5.2.0`):**
-  * High-throughput routing with schema validation via `zod` (`zod-to-json-schema` or `fastify-type-provider-zod`).
-* **WebSocket Integration: `@fastify/websocket` (`^11.0.0`):**
-  * Powered by `ws` (`^8.18.0`). Delivers two-way channel for real-time file change events, comment notifications, and client ping-pong health checks.
-* **Server-Sent Events (SSE): `@fastify/sse-v2` (`^4.0.0`) or native Fastify reply stream:**
-  * Lightweight alternative for clients running in restricted proxy environments that block persistent WebSockets.
-* **CORS & Static Serving:**
-  * `@fastify/cors` (`^10.0.0`) for development Vite proxying.
-  * `@fastify/static` (`^8.0.0`) for serving compiled Vite assets in standalone single-container production mode.
+Because this milestone strictly enforces a **zero external dependency** architecture, **no new npm runtime packages are required**. All capabilities are built using modern web standards and utilities already installed in `@gsd-viz/web`.
 
-### 2. File System Monitoring: `chokidar` v4
-* **Package: `chokidar` (`^4.0.3`):**
-  * **Critical Breaking Change in v4:**
-    1. **Glob support was completely removed** from `chokidar.watch()`. Passing patterns like `.planning/**/*.md` throws or fails silently in v4.
-    2. Instead, watch root directories directly and pass a regular expression or predicate function into `ignored`.
-    3. `fsevents` native dependency was dropped in v4, removing native compilation issues on macOS/Docker.
-  * **Implementation Blueprint:**
-    ```typescript
-    import chokidar from 'chokidar';
-    import path from 'node:path';
+```bash
+# Existing web workspace packages (verified present in packages/web/package.json):
+# Core UI & Framework
+# react@^19.0.0 react-dom@^19.0.0 clsx@^2.1.1 tailwind-merge@^3.0.2 lucide-react@^0.477.0 zustand@^5.0.3
 
-    export function initPlanningWatcher(planningDir: string, onFileChange: (filePath: string, event: string) => void) {
-      const watcher = chokidar.watch(planningDir, {
-        persistent: true,
-        ignoreInitial: true,
-        // Only accept .md and .json files; ignore everything else
-        ignored: (filePath, stats) => {
-          if (!stats) return false;
-          if (stats.isDirectory()) return false;
-          return !/\.(md|json)$/i.test(filePath);
-        },
-        awaitWriteFinish: {
-          stabilityThreshold: 150,
-          pollInterval: 50,
-        },
-      });
+# Build & Dev Tools
+# vite@^6.2.0 @tailwindcss/vite@^4.0.9 tailwindcss@^4.0.9 typescript@^5.8.2 @types/react@^19.0.10
 
-      watcher
-        .on('add', (p) => onFileChange(p, 'add'))
-        .on('change', (p) => onFileChange(p, 'change'))
-        .on('unlink', (p) => onFileChange(p, 'unlink'));
-
-      return watcher;
-    }
-    ```
-
-### 3. Database Layer: Embedded SQLite
-* **Primary Recommendation: Node.js Built-in `node:sqlite` with `drizzle-orm`:**
-  * **Why `node:sqlite`:** Available natively in Node.js `>=22.5.0` (standard in Node 24). It contains zero C++ dependencies and requires no `node-gyp` or python build tools inside Docker images.
-  * **ORM: `drizzle-orm` (`^0.39.0`) with `drizzle-orm/node-sqlite`:**
-    * Type-safe schema definition, instant synchronous reads/writes, zero-latency local queries.
-    * Schema handles: `comments`, `annotations`, `node_bookmarks`, `alert_dismissals`.
-* **Alternative Considered: `better-sqlite3` (`^11.8.0`):**
-  * While mature and battle-tested, `better-sqlite3` requires compiling native C++ binaries (`node-gyp`), adding ~150MB of build tools to Dockerfiles and occasionally breaking on non-standard architectures.
-  * *Verdict:* Use `node:sqlite` for friction-free Docker containers. Fall back to `better-sqlite3` only if older Node <22 environments must be supported.
+# Zero new packages to install!
+```
 
 ---
 
-## Markdown & AST Parsing Pipeline
+## In-Depth Technology Evaluation
 
-The `.planning/` directory contains documents that follow structured formats:
-* `PROJECT.md` (metadata, vision, scope, constraints)
-* `ROADMAP.md` (phases, milestones, phase dependency lists)
-* `STATE.md` (active milestone, current phase, velocity, blocking items)
-* `PLAN.md` (task checklists, frontmatter status, dependencies)
-* `REQUIREMENTS.md` (validated/active/deferred requirement matrices)
-* `SUMMARY.md` (outcomes, artifacts, validation results)
+### 1. Morphology Engine: CSS `clip-path` vs SVG Defs vs Canvas
 
-### Recommended Parsing Toolchain
+```
++----------------------------------------------------------------------------------------------------+
+|                                    MORPHOLOGY ENGINE COMPARISON                                    |
++-------------------+--------------------------------+-----------------------+-----------------------+
+| Criterion         | CSS clip-path: polygon()       | SVG Defs / Overlays   | HTML Canvas 2D        |
++-------------------+--------------------------------+-----------------------+-----------------------+
+| GPU Acceleration  | Full (Compositor thread)       | Variable (CPU filter) | Yes (Bitmap upload)   |
+| Scaling Behavior  | Fixed px cuts via calc()       | Warps with ratio!=1   | Manual repaint needed |
+| Border Rendering  | Requires dual-layer stack      | Native vector stroke  | Manual lineTo()       |
+| DOM Accessibility | 100% Native HTML               | 100% Native DOM/SVG   | 0% (Canvas black box) |
+| React Flow Impact | Minimal (with layer isolation) | High (if filtered)    | Catastrophic          |
+| Bundle Footprint  | 0 KB                           | 0 KB                  | 0 KB                  |
+| Recommendation    | PRIMARY ENGINE FOR CARDS/TABS  | CORNER BRACKETS & CAD | DISCARDED FOR UI      |
++-------------------+--------------------------------+-----------------------+-----------------------+
+```
 
-| Purpose | Library | Version | Role & Advantage |
-|---|---|---|---|
-| **Frontmatter Extraction** | `gray-matter` | `^4.0.3` | Fast, battle-tested YAML frontmatter extractor. Strips metadata and separates content body in `<1ms`. |
-| **Markdown AST Engine** | `unified` | `^11.0.5` | Extensible content processing pipeline framework. |
-| **Markdown Parser** | `remark-parse` | `^11.0.0` | Converts markdown string into MDAST (Markdown Abstract Syntax Tree). |
-| **GFM Syntax Extension** | `remark-gfm` | `^4.0.0` | Adds support for GitHub Flavored Markdown (task checklists `- [ ]`, tables, autolinks). |
-| **AST Traversal Utility** | `unist-util-visit` | `^5.0.0` | Fast tree-traversal visitor for extracting headings, checklist items, and tables. |
-| **Text Extraction Utility** | `mdast-util-to-string` | `^4.0.0` | Converts AST nodes into clean, unformatted plain text. |
-| **Runtime Data Validation** | `zod` | `^3.24.2` | Validates parsed AST objects into strongly-typed models with descriptive schema errors. |
+#### Why CSS `clip-path: polygon()` Wins for Cards and Tabs
+When an element's dimensions depend on user content (variable text length, dynamic task badges), SVG `<polygon>` inside `<svg viewBox="0 0 100 100" preserveAspectRatio="none">` stretches the coordinate system non-uniformly. A 10-unit diagonal cut on a 600px × 80px tab stretches horizontally into an ugly ~14° flattened slope instead of a crisp 45° chamfer.
+Conversely, CSS `clip-path: polygon()` allows mixing percentage bounds with fixed pixel offsets:
+```css
+/* Precise 45-degree chamfer regardless of card dimensions */
+clip-path: polygon(
+  0 0, 
+  100% 0, 
+  100% calc(100% - 10px), 
+  calc(100% - 10px) 100%, 
+  0 100%
+);
+```
+The browser's layout engine calculates `calc(100% - 10px)` against the computed bounding box directly during the layout pass, preserving exact 45° angles.
 
-### AST Extraction Pattern for GSD Documents
+#### Where SVG Overlays Excel
+SVG shines for **non-scaling technical accents**:
+- CAD crosshair reticles (`+`)
+- Dynamic corner calipers with dimension tick marks
+- HUD corner bracket lines (`HudBrackets`)
+By fixing the SVG wrapper to a constant size (e.g. `16px × 16px`) and positioning it absolutely at corner coordinates (`top: -1px; left: -1px;`), SVG renders crisp 1px strokes using `vector-effect="non-scaling-stroke"` without ever suffering from aspect-ratio distortion.
 
-```typescript
-import matter from 'gray-matter';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkGfm from 'remark-gfm';
-import { visit } from 'unist-util-visit';
-import { toString } from 'mdast-util-to-string';
-import { z } from 'zod';
+---
 
-export const TaskItemSchema = z.object({
-  id: z.string(),
-  description: z.string(),
-  completed: z.boolean(),
-  lineNumber: z.number().optional(),
-});
+### 2. Dynamic Border Rendering on Clipped Shapes
 
-export const PhaseDocumentSchema = z.object({
-  frontmatter: z.record(z.any()),
-  title: z.string(),
-  tasks: z.array(TaskItemSchema),
-  sections: z.record(z.string()),
-});
+Standard CSS `border: 1px solid var(--border-color)` paints a rectangle. When `clip-path: polygon()` is applied, the browser clips the element *after* rendering the rectangular borders, completely cutting off the border along the diagonal edge.
 
-export function parseGsdPlanMarkdown(rawContent: string) {
-  // 1. Separate YAML frontmatter from markdown body
-  const { data: frontmatter, content } = matter(rawContent);
+#### The Dual-Layer Pseudo-Element Solution
+The cleanest, zero-dependency pattern for rendering 1px/2px borders on arbitrary clipped polygons is the **Dual-Layer Inset Stack**:
 
-  // 2. Parse markdown body into AST
-  const processor = unified().use(remarkParse).use(remarkGfm);
-  const ast = processor.parse(content);
+```tsx
+// Architectural Pattern: ChamferCard with dynamic 1px/2px border
+export const ChamferCard: React.FC<ChamferCardProps> = ({
+  children,
+  borderWidth = 1,
+  className = '',
+  ...props
+}) => {
+  return (
+    <div 
+      className={clsx("chamfer-card-outer relative", className)}
+      style={{
+        // 1. Outer container defines the border stroke color & outer cutout
+        backgroundColor: 'var(--theme-border-color)',
+        clipPath: 'var(--theme-clip-cut)',
+      }}
+      {...props}
+    >
+      <div
+        className="chamfer-card-inner relative w-full h-full"
+        style={{
+          // 2. Inner layer insets by the border width and shares the clipPath
+          margin: `${borderWidth}px`,
+          width: `calc(100% - ${borderWidth * 2}px)`,
+          height: `calc(100% - ${borderWidth * 2}px)`,
+          backgroundColor: 'var(--bg-surface)',
+          clipPath: 'var(--theme-clip-cut)',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+```
 
-  const tasks: z.infer<typeof TaskItemSchema>[] = [];
-  let title = '';
-  let currentSection = 'root';
-  const sections: Record<string, string> = {};
+**Geometry Nuance on 45° Cuts:**  
+When an inner rectangle is inset by $w$ pixels, the perpendicular distance between the two 45° diagonal cut lines is $w \times \sqrt{2} \approx 1.41 \times w$. For a 1px border ($w = 1$), the diagonal cut thickness is approximately 1.4px; for a 2px border, it is ~2.8px. In visual design testing, this sub-pixel difference is imperceptible on High-DPI displays and produces a natural, aesthetically satisfying structural bevel matching industrial HUD interfaces.
 
-  visit(ast, (node) => {
-    // Extract top heading as document title
-    if (node.type === 'heading' && node.depth === 1 && !title) {
-      title = toString(node);
-    }
-    // Track sections by level-2 headings
-    if (node.type === 'heading' && node.depth === 2) {
-      currentSection = toString(node);
-    }
-    // Extract task checkboxes from GFM list items
-    if (node.type === 'listItem' && typeof node.checked === 'boolean') {
-      tasks.push({
-        id: `task-${node.position?.start.line ?? tasks.length}`,
-        description: toString(node).trim(),
-        completed: node.checked,
-        lineNumber: node.position?.start.line,
-      });
-    }
-  });
+#### Handling Border Radius vs Polygon Cutouts
+When a theme uses `geometry: 'standard'` (e.g. *Obsidian Dark* or *Crisp Paper*), the CSS variables switch:
+```css
+[data-theme="obsidian"] {
+  --theme-clip-cut: none;
+  --theme-corner-radius: 0.5rem;
+  --theme-border-width: 1px;
+}
+```
+When `--theme-clip-cut` is `none`, the inner wrapper expands to 100% or the outer container falls back to standard CSS `border` and `border-radius: var(--theme-corner-radius)`. This provides seamless progressive degradation without modifying React component trees.
 
-  return PhaseDocumentSchema.parse({
-    frontmatter,
-    title,
-    tasks,
-    sections,
-  });
+---
+
+### 3. Tactile & Mechanical UI State Transitions
+
+To create UI controls that feel genuinely physical (like Cherry MX mechanical switches or aircraft cockpit toggles), three synchronized factors are required:
+
+#### A. Micro-Interaction Physical Travel (CSS Springs)
+- **Resting state:** Elevated switch stem with multi-layered directional shadow simulating physical height:
+  ```css
+  box-shadow: 0 3px 0 var(--border-subtle), 0 6px 12px rgba(0, 0, 0, 0.4);
+  ```
+- **Active / Pressed state:** 2px downward displacement with immediate shadow collapse:
+  ```css
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border-subtle), 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.06s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.06s cubic-bezier(0.2, 0, 0, 1);
+  ```
+- **Release / Latched state:** Snappy spring return curve:
+  ```css
+  transition: transform 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  ```
+
+#### B. Sub-16ms Audio Synchronization (Zero Latency)
+Standard `onClick` handlers suffer from a 100ms–250ms event delay on mouse/touch interactions. To trick the human brain into feeling mechanical weight, the audio click must be dispatched within **16ms** (1 frame at 60fps) of physical contact.
+- Bind audio playback directly to **`onPointerDown`** for the downstroke tactile click.
+- Bind a lighter release click to **`onPointerUp`** for the mechanical reset clack.
+- Use procedural synthesis via Web Audio API:
+  - Downstroke: 12ms high-pass filtered noise burst (1400Hz) + 20ms low-pitch thump (180Hz $\to$ 40Hz exponential ramp).
+  - Upstroke: 8ms filtered tick (900Hz).
+  - Both voices execute from the pre-warmed singleton `AudioContext` in `telemetry-sound.ts`, completely eliminating network latency and disk I/O.
+
+---
+
+### 4. Performance Overhead: React Flow & Three.js WebGL
+
+`gsd-viz` actively renders dense DAG workflow graphs via `@xyflow/react` and 3D phase cosmos views via `@react-three/fiber`. Adding geometric cutouts to custom nodes introduces specific rendering considerations:
+
+1. **Layer Promotion & Compositing:**
+   Every element with `clip-path` creates a clipping boundary. If 150 React Flow nodes all receive `clip-path` simultaneously without GPU isolation, the browser re-rasterizes node textures during viewport panning.
+   - **Mitigation:** Custom nodes apply `will-change: transform; transform: translateZ(0);` to promote node contents to dedicated GPU texture layers.
+2. **Dynamic Pan/Zoom Simplification (LOD):**
+   During rapid canvas panning or zooming, React Flow emits viewport change events.
+   - **Mitigation:** Attach `.react-flow.is-panning` or `.react-flow.is-zooming` to the canvas wrapper. When active, complex clip-paths can optionally fall back to rectangular bounding boxes, maintaining an unbroken 60fps/120fps frame budget.
+3. **Strict Ban on SVG Filters inside Graph Nodes:**
+   SVG `<filter>` primitives (`feGaussianBlur`, `feDropShadow`, `feDisplacementMap`) force the browser into CPU-based software rasterization. They must **never** be placed inside React Flow node templates. Use CSS `filter: drop-shadow()` or pure CSS borders instead.
+
+---
+
+## Alternatives Considered
+
+| Recommended | Alternative | When to Use Alternative | Rationale for Recommendation |
+|-------------|-------------|-------------------------|------------------------------|
+| **CSS `clip-path: polygon()` + Dual Layer** | SVG `<clipPath>` definitions | When shapes contain bezier curves or organic non-linear fillets | Inline SVGs distort on non-square containers under `preserveAspectRatio="none"`. CSS `calc()` polygons maintain exact pixel cuts across dynamic widths. |
+| **Zero-dep Procedural Web Audio API** | Howler.js or Tone.js (`npm install tone`) | Complex interactive music synthesizers or multi-track audio playback | Tone.js adds >150KB to the client bundle. Our existing `telemetry-sound.ts` already provides procedural oscillator/filter voices in <300 lines of zero-dep TypeScript. |
+| **CSS `cubic-bezier` micro-transitions** | Framer Motion (`framer-motion`) | Complex orchestrations, layout morphing, exit animations across page routes | Framer Motion adds ~40KB, runs a continuous JS requestAnimationFrame loop that contends with React Flow/WebGL, and often introduces React 19 peer-dependency issues. CSS transitions run off-thread on the compositor. |
+| **Zero-dep Custom Structural Primitives** | Arwes Sci-Fi Framework (`@arwes/core`) | Standalone greenfield sci-fi promotional websites | Arwes is an opinionated design system with heavy external dependencies, rigid color assumptions, and lack of compatibility with Tailwind v4 and React 19. |
+| **Dual-Layer Inset Border Technique** | CSS Houdini Paint API (`CSS.paintWorklet`) | When custom squircle smoothing is required on legacy Chromium | Houdini is completely unsupported in Firefox and Safari without heavy canvas polyfills. Dual-layer CSS is 100% universal across all browsers. |
+
+---
+
+## What NOT to Use
+
+| Avoid | Why | Use Instead |
+|-------|-----|-------------|
+| **CSS `corner-shape: bevel`** | While drafted in CSS Borders Module Level 4 and supported in Chromium 139+, it lacks baseline support in Firefox and Safari. Relying on it breaks cross-browser rendering. | CSS `clip-path: polygon()` with dual-layer inset pseudo-elements. |
+| **SVG `preserveAspectRatio="none"` for diagonal chamfers** | Stretching a non-uniform SVG viewBox warps diagonal angles. A 45° cut stretches into an elongated ~15° slope on wide rectangular cards. | CSS `clip-path: polygon()` using `calc(100% - 10px)` offsets. |
+| **SVG Filters (`<feGaussianBlur>`, `<feDropShadow>`) on graph nodes** | Forces CPU software rendering fallback. When panning in React Flow or moving Three.js cameras, frame rates drop below 20fps. | CSS `filter: drop-shadow()` on parent wrappers, or CSS box-shadows. |
+| **Applying `filter: drop-shadow` directly to clipped elements** | Browsers clip the element's overflow *after* computing the filter, cutting off the shadow completely. | Place `filter: drop-shadow()` on an outer parent wrapper element. |
+| **External Audio Assets (`.wav` / `.mp3` files)** | Network latency, asset loading race conditions, and browser decoding overhead introduce 50–200ms audio lag, destroying tactile feel. | Zero-dep procedural synthesis via the existing Web Audio API engine. |
+| **HTML Canvas 2D for UI cards** | Breaks DOM tree accessibility, text selection, screen readers, keyboard focus, and responsive text reflow. | Native HTML/React components with CSS polygon clipping. |
+
+---
+
+## Stack Patterns by Variant
+
+### Geometry Variant Matrix across all 11 Themes
+
+```
++---------------------------------------------------------------------------------------------------------+
+|                                    GEOMETRY VARIANT MATRIX (11 THEMES)                                  |
++-------------------+----------------+---------------------+-------------------+--------------------------+
+| Theme ID          | Geometry Mode  | Corner Style        | Border Style      | Accents & HUD Calipers   |
++-------------------+----------------+---------------------+-------------------+--------------------------+
+| cyberpunk         | standard       | 0.5rem rounded      | 1px solid neon    | Dual neon cyan/magenta   |
+| blueprint         | standard       | 0.5rem rounded      | 1px subtle navy   | Cyan technical grid      |
+| obsidian          | standard       | 0.5rem rounded      | 1px slate border  | Emerald glow             |
+| paper             | standard       | 0.5rem rounded      | 1px charcoal      | Crisp editorial minimal  |
+| terminal          | technical      | 0px square          | 1px phosphor      | 8x8px brackets, CRT glow |
+| wipeout           | chamfered      | 10px bottom-right   | 1px solid black   | Red racing accents       |
+| wipeout_light     | chamfered      | 10px bottom-right   | 1px solid black   | Red racing accents       |
+| wipeout_dark      | chamfered      | 10px bottom-right   | 1px solid white   | Inverted red telemetry   |
+| tokyo_shinjuku    | chamfered      | 8px dual diagonal   | 1px magenta glow  | Hot magenta / cyan neon  |
+| tokyo_akihabara   | chamfered      | 8px dual diagonal   | 1px lime glow     | Electric lime / purple   |
+| tokyo_ginza       | chamfered      | 8px bottom-right    | 1px crimson laser | Laser crimson / ice blue |
+| blueprint_cad     | cad            | 2px square          | 1px drafting navy | Crosshairs, 24px grid    |
++-------------------+----------------+---------------------+-------------------+--------------------------+
+```
+
+### Pattern 1: Dynamic CSS Token Architecture (`index.css`)
+```css
+/* Base structural geometric tokens */
+:root {
+  --theme-clip-cut: none;
+  --theme-corner-radius: 0.5rem;
+  --theme-border-style: solid;
+  --theme-border-width: 1px;
+  --theme-border-color: var(--border-subtle);
+  --theme-bracket-display: none;
+  --theme-cad-crosshair-display: none;
+}
+
+/* Chamfered Themes (Wipeout & Tokyo variants) */
+[data-theme="wipeout_dark"],
+[data-theme="tokyo_shinjuku"] {
+  --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  --theme-corner-radius: 0px;
+  --theme-border-width: 1px;
+  --theme-bracket-display: block;
+}
+
+/* CAD Drafting Theme */
+[data-theme="blueprint_cad"] {
+  --theme-clip-cut: none;
+  --theme-corner-radius: 2px;
+  --theme-border-width: 1px;
+  --theme-bracket-display: block;
+  --theme-cad-crosshair-display: block;
 }
 ```
 
----
-
-## Containerization & Multi-Stage Docker Best Practices
-
-### Base Image Selection: Debian Slim vs Alpine
-* **Decision: `node:22-bookworm-slim` (or `node:24-bookworm-slim`)**
-* **Rationale:**
-  1. Alpine (`musl` libc) regularly causes subtle native runtime crashes or compilation stalls when packages utilize WebGL, Canvas, or optional native optimizations.
-  2. Debian Bookworm Slim includes standard `glibc` while maintaining a compact footprint (~180MB compressed).
-  3. Prebuilt wheels and binaries from npm install without requiring `python3`, `make`, or `g++`.
-
-### Non-Destructive Mount Strategy
-* In `docker-compose.yml`, the host repository's `.planning/` directory MUST be mounted with the `:ro` (read-only) flag:
-  ```yaml
-  volumes:
-    - /path/to/repo/.planning:/app/.planning:ro
-  ```
-* This physically prevents the container process from performing write, delete, or modify actions against the host `.planning` markdown source-of-truth.
-* An isolated named Docker volume (`gsd_data`) is mounted at `/data` for the SQLite database.
-
-### Production Multi-Stage Dockerfile
-
-```dockerfile
-# ==========================================
-# STAGE 1: Prerequisite & Dependency Installer
-# ==========================================
-FROM node:22-bookworm-slim AS deps
-WORKDIR /app
-
-# Install npm dependencies based on lockfile
-COPY package*.json ./
-COPY apps/web/package*.json ./apps/web/
-COPY apps/server/package*.json ./apps/server/
-COPY packages/shared-types/package*.json ./packages/shared-types/
-
-RUN npm ci
-
-# ==========================================
-# STAGE 2: Code Builder
-# ==========================================
-FROM node:22-bookworm-slim AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-# Build packages, frontend (Vite), and backend (tsc/esbuild)
-ENV NODE_ENV=production
-RUN npm run build
-
-# Prune dev dependencies for clean production footprint
-RUN npm prune --production
-
-# ==========================================
-# STAGE 3: Production Runtime
-# ==========================================
-FROM node:22-bookworm-slim AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOST=0.0.0.0
-ENV DB_PATH=/data/gsd-viz.db
-ENV PLANNING_DIR=/app/.planning
-
-# Create non-root user and persistent data dir
-RUN groupadd -r gsd && useradd -r -g gsd -m -d /home/gsd gsd && \
-    mkdir -p /data /app/.planning && \
-    chown -R gsd:gsd /data /app
-
-# Copy built distribution artifacts & production node_modules
-COPY --from=builder --chown=gsd:gsd /app/node_modules ./node_modules
-COPY --from=builder --chown=gsd:gsd /app/apps/server/dist ./dist/server
-COPY --from=builder --chown=gsd:gsd /app/apps/web/dist ./dist/client
-COPY --from=builder --chown=gsd:gsd /app/package.json ./package.json
-
-USER gsd
-EXPOSE 3000
-
-VOLUME ["/data"]
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD node -e "fetch('http://localhost:3000/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))"
-
-CMD ["node", "dist/server/index.js"]
-```
-
-### Production `docker-compose.yml`
-
-```yaml
-services:
-  gsd-viz:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: gsd-viz
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
-      - PORT=3000
-      - HOST=0.0.0.0
-      - DB_PATH=/data/gsd-viz.db
-      - PLANNING_DIR=/app/.planning
-    volumes:
-      # Read-only mount guaranteeing source-of-truth protection
-      - ./.planning:/app/.planning:ro
-      # Persistent local storage for comments, annotations, and alerts
-      - gsd_data:/data
-
-volumes:
-  gsd_data:
-    name: gsd-viz-data
-```
+### Pattern 2: Structural Primitives Contract (`@gsd-viz/web`)
+1. **`ChamferCard`**: Responsive card container supporting optional dual-corner cutouts, 1px/2px dynamic borders, and hover elevation.
+2. **`PolygonTab`**: Asymmetric angled tab for navigation headers, inspection panels, and drawer tabs.
+3. **`MechanicalToggle`**: Tactile rocker switch with physical displacement (`translateY(2px)`), multi-depth shadow collapse, and synchronized Web Audio down/up clicks.
+4. **`HudFrame`**: Card wrapper with non-scaling SVG corner reticles (`HudBrackets`) and CAD caliper marks.
 
 ---
 
-## Installation & Dependency Matrix
+## Version Compatibility
 
-### 1. Workspace Root & Backend Packages (`apps/server`)
-
-```bash
-# Core Fastify & Networking
-npm install fastify@^5.2.0 @fastify/websocket@^11.0.0 @fastify/cors@^10.0.0 @fastify/static@^8.0.0 ws@^8.18.0
-
-# File Watcher
-npm install chokidar@^4.0.3
-
-# Markdown & AST Toolchain
-npm install gray-matter@^4.0.3 unified@^11.0.5 remark-parse@^11.0.0 remark-gfm@^4.0.0 unist-util-visit@^5.0.0 mdast-util-to-string@^4.0.0
-
-# Validation & SQLite Database
-npm install zod@^3.24.2 drizzle-orm@^0.39.0
-
-# Dev Dependencies (Server)
-npm install -D typescript@^5.8.0 tsx@^4.19.0 drizzle-kit@^0.30.0 @types/node@^22.12.0 @types/ws@^8.5.14
-```
-
-### 2. Frontend Packages (`apps/web`)
-
-```bash
-# Core React 19 & Routing
-npm install react@^19.0.0 react-dom@^19.0.0
-
-# 2D Graph Visualizations
-npm install @xyflow/react@^12.4.0 @dagrejs/dagre@^1.1.4 @antv/g6@^5.0.0 @antv/g6-extension-react@^0.1.0
-
-# 3D Visualizations & WebGL
-npm install three@^0.174.0 @react-three/fiber@^9.0.0 @react-three/drei@^10.0.0 react-force-graph-3d@^1.26.0
-
-# Kanban & Drag-and-Drop (React 19 Native)
-npm install @dnd-kit/react@^0.1.0
-
-# UI Primitives, State & Query
-npm install zustand@^5.0.3 @tanstack/react-query@^5.66.0 lucide-react@^1.16.0 clsx@^2.1.1 tailwind-merge@^3.0.0
-npm install @radix-ui/react-dialog @radix-ui/react-popover @radix-ui/react-tooltip @radix-ui/react-tabs @radix-ui/react-scroll-area
-
-# Styling & Build Engine (Vite + Tailwind v4)
-npm install -D tailwindcss@^4.0.0 @tailwindcss/vite@^4.0.0 vite@^6.2.0 @vitejs/plugin-react@^4.3.4
-npm install -D @types/react@^19.0.0 @types/react-dom@^19.0.0 @types/three@^0.174.0
-```
+| Package / API | Compatible With | Notes |
+|---------------|-----------------|-------|
+| `react@^19.0.0` | `@xyflow/react@^12.12.1` | Fully validated with modern React 19 concurrent renderer and actions. |
+| `react@^19.0.0` | `@react-three/fiber@^9.8.2` | R3F v9 is required for React 19 compatibility; verified in current repository. |
+| `tailwindcss@^4.0.9` | `@tailwindcss/vite@^4.0.9` | High-speed Rust-based CSS build engine; native CSS custom property theming without `tailwind.config.js`. |
+| `CSS.clipPath` | All Evergreen Browsers | Standard CSS Masking Module Level 1; supported across 99%+ of global browsers. |
+| `Web Audio API` | All Evergreen Browsers | Standard AudioContext singleton with lazy activation on first user gesture. |
 
 ---
 
-## Alternatives Considered & Discarded
+## Sources
 
-| Category | Recommended | Discarded Alternative | Rationale for Discarding |
-|---|---|---|---|
-| **Styling** | Tailwind CSS v4 | Tailwind CSS v3 | Tailwind v4 is 3-5x faster to build, drops cumbersome `tailwind.config.js`, and natively supports CSS variable themes required by our 5 colorways. |
-| **2D Graph** | React Flow (`@xyflow/react`) + AntV G6 | Cytoscape.js | Cytoscape has weak React 19 bindings, imperative DOM manipulation, and sub-par custom HTML card styling compared to `@xyflow/react`. |
-| **3D Graph** | `react-force-graph-3d` + R3F v9 | Raw Three.js Canvas | Building force physics, node-link meshes, billboard sprites, and camera raycasting from raw Three.js requires thousands of lines of boilerplate. `react-force-graph-3d` encapsulates Vasco Asturiano's battle-tested d3-force-3d engine. |
-| **File Watcher** | `chokidar` v4 | Node `fs.watch(..., { recursive: true })` | Native `fs.watch` has inconsistent cross-platform recursive support on Linux and fires duplicate/incomplete write events. Chokidar provides write-finish debouncing (`awaitWriteFinish`). |
-| **Database** | `node:sqlite` + Drizzle ORM | PostgreSQL / MySQL | `gsd-viz` is designed for developer-local workstations and single-container execution. External database servers require additional containers and network configuration. |
-| **Markdown Parser** | `unified` + `remark-parse` | Regular Expressions | Regex parsing of nested markdown checklists, sub-headings, and tables is fragile and prone to ReDoS or state desynchronization. Unified AST produces deterministic syntax nodes. |
-| **DND Engine** | `@dnd-kit/react` | `@dnd-kit/core` / `react-beautiful-dnd` | `react-beautiful-dnd` is abandoned. `@dnd-kit/core` throws peer-dependency blocks on React 19. The new `@dnd-kit/react` is the direct React 19 rewrite. |
+- **W3C CSS Masking Module Level 1:** Official W3C specification for `clip-path`, `polygon()`, and geometry clipping rules.
+- **W3C CSS Borders and Box Decor Module Level 4:** Browser support validation for `corner-shape` (Chromium 139+ limited availability; confirmed rationale for fallback to CSS `clip-path`).
+- **Web Audio API W3C Recommendation:** Specifications for `AudioContext`, `BiquadFilterNode`, and low-latency synthesized audio scheduling (`currentTime`).
+- **React Flow Documentation (`@xyflow/react`):** Official optimization guides on viewport transform performance, custom node memoization, and GPU layer compositing.
+- **`gsd-viz` Codebase Inspection:**
+  - `packages/web/src/index.css`: Verification of existing CSS custom property theme architecture.
+  - `packages/web/src/components/theme/theme-types.ts`: Verification of `AppTheme` definitions and `geometry` token extensions.
+  - `packages/web/src/components/wipeout/telemetry-sound.ts`: Verification of procedural Web Audio synthesizer architecture.
+  - `packages/web/src/components/wipeout/WipeoutCutBox.tsx`: Verification of active `clipPath` calculation patterns.
 
 ---
-
-## Verified Ecosystem Sources & References
-
-1. **React Flow / xyflow:** React 19 and Tailwind v4 support validated via official [React Flow documentation](https://reactflow.dev) and npm `@xyflow/react` v12.
-2. **React Three Fiber:** React 19 migration details and factory `extend` changes verified in [R3F v9 Migration Guide](https://r3f.docs.pmnd.rs/tutorials/v9-migration-guide).
-3. **Chokidar v4:** Glob removal and dropping of `fsevents` verified via [Chokidar v4 Release Notes & Migration Documentation](https://github.com/paulmillr/chokidar).
-4. **Fastify v5 & WebSockets:** Type-safe plugin registration verified via [Fastify v5 Ecosystem Docs](https://fastify.dev).
-5. **Node.js Native SQLite:** `node:sqlite` API behavior and Drizzle ORM driver support validated via [Node.js Documentation](https://nodejs.org) and [Drizzle ORM node-sqlite docs](https://orm.drizzle.team).
-6. **dnd-kit React 19 Rewrite:** Migration path from `@dnd-kit/core` to `@dnd-kit/react` verified via [dndkit.com guides](https://dndkit.com/react/guides/migration).
+*Stack research for: Morphological Theme Engine & Structural Component Geometry (Milestone v1.4)*  
+*Researched: 2026-11-24*

@@ -1,408 +1,263 @@
-<Feature Landscape>
-**Domain:** Real-time visual project management dashboard for GSD (`gsd-core`) projects
-**Researched:** 2026-11-10
+# Feature Research: Morphological Theme Engine & Structural Component Geometry
+
+**Domain:** Physical & Morphological Theme Architecture for Developer Cockpits & Telemetry Stations  
+**Milestone:** v1.4 (Morphological Theme Engine & Structural Component Geometry)  
+**Researched:** 2026-11-24  
+**Confidence:** HIGH (Verified via CSS clip-path / border vector mechanics, codebase audit of all 11 themes, and real-world industrial CAD, anti-gravity racing, and fantasy HUD design systems)
+
+---
 
 ## Executive Summary
 
-`gsd-viz` occupies a distinct niche in developer tooling: it bridges the gap between spec-driven AI development workflows (`gsd-core` `.planning/` directory) and modern, high-performance developer dashboards (exemplified by Linear, Obsidian Canvas, and Cytoscape). 
+In milestones v1.0 through v1.3, `gsd-viz` evolved from a flat markdown visualizer into a multi-theme command station featuring 10 dynamic view modes, 11 color palettes (Cyberpunk, Blueprint CAD, Obsidian, Wipeout Light/Dark, Tokyo Trilogy, etc.), telemetry audio feedback, GSD Health Station, Command Palette, Flight Recorder, and Phase Workbench.
 
-Traditional project management tools (Jira, Asana, Monday) are decoupled from developer source repositories, requiring manual status updates and imposing high-friction form fills. Conversely, raw markdown files and CLI interfaces, while providing an uncompromised source of truth, lack immediate situational awareness for complex, multi-wave execution plans involving parallel agent workstreams, dependency graphs, and quality gates.
+However, existing styling across all 11 themes remains predominantly **flat and surface-level**: themes alter CSS color variables (`--bg-surface`, `--accent-primary`), but structurally rely on standard rectangular Tailwind cards with rounded corners (`rounded-lg`, `rounded-xl`). Where geometric styling exists (e.g., `WipeoutCutBox` and `HudBrackets`), it is scattered across ad-hoc, hardcoded conditional checks (`if (activeTheme === 'wipeout' || activeTheme === 'wipeout_dark')`). Themes like Tokyo Trilogy (`tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`) and Blueprint CAD (`blueprint_cad`) are trapped in standard rounded-box layouts, and existing CSS `clip-path` implementations suffer from a critical flaw: **CSS borders are clipped off on diagonal cuts**, leaving chamfered cards with broken, borderless edges.
 
-The feature landscape for `gsd-viz` is organized around three design pillars:
-1. **Zero-Destruction Read-Only Integrity:** The dashboard serves as an authoritative inspection and navigation layer over `.planning/` and git histories. It never mutates markdown files destructively in Phase 1, guaranteeing zero risk of corrupting the underlying `gsd-core` state machine.
-2. **Multi-Scale Mental Models (Operate vs. Read UX):** Developers require multiple representations of the same project graph depending on cognitive mode—dense Kanban triage for active tasks, hierarchical trees for structural verification, 2D DAGs for dependency resolution, Gantt/Timeline for critical path scheduling, and 3D force universes for macroscopic complexity inspection.
-3. **Non-Invasive Sidecar Collaboration & Graph Analytics:** Collaboration (comments, annotations, team tags) and structural health metrics (circular dependencies, orphan tasks, milestone drift, betweenness bottlenecks) are computed in-memory and persisted in a lightweight SQLite sidecar, completely avoiding git pollution.
+**Milestone v1.4 breaks through this flat paradigm** by establishing a **Morphological Theme Engine**. Instead of restricting themes to color palettes, `gsd-viz` abstracts physical component geometry into three formal **Geometry Profiles** (`Standard Rounded`, `Chamfered 45° Cut`, and `Technical / Industrial CAD`), supported by polymorphic structural primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `DiagnosticCallout`).
+
+This research document defines the feature landscape, table stakes, competitive differentiators, anti-features, dependency DAG, MVP scope, and competitor comparison for Milestone v1.4.
 
 ---
 
-## Table Stakes (Must-Have MVP Features)
+## Feature Landscape
 
-Table stakes are the baseline capabilities expected of any professional developer project dashboard. Omission of any item in this tier results in an incomplete developer experience.
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                   MORPHOLOGICAL THEME ENGINE ARCHITECTURE                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  [THEME PROFILE]    Standard (01)        Chamfered (02)     Technical (03)  │
+│  [TARGET THEMES]   Obsidian, Paper       Wipeout, Tokyo    Blueprint, Term  │
+│  [GEOMETRY TOKENS] --geo-radius: 8px     --geo-cut: 10px   --geo-cut: 0px   │
+│                    --geo-bracket: none   --geo-border: 2px --geo-bracket: 8 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                         POLYMORPHIC UI PRIMITIVES                           │
+│  ┌───────────────┐ ┌────────────────┐ ┌───────────────┐ ┌────────────────┐  │
+│  │  PolygonTab   │ │  ChamferCard   │ │MechanicalToggl│ │    HudFrame    │  │
+│  │ (Angled Tabs) │ │ (Bordered Cut) │ │ (Tactile 3D)  │ │ (Brackets/CAD) │  │
+│  └───────────────┘ └────────────────┘ └───────────────┘ └────────────────┘  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                         PERVASIVE SHELL ADOPTION                            │
+│  [Header Tabs]   [Plan Drawer]   [Telemetry Bar]   [Command Palette]        │
+│  [Health Modal]  [Workbench]     [Kanban Cards]    [2D DAG Nodes]           │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### Table Stakes (Users Expect These)
+
+Features users assume exist in a physical/geometric theme engine. Missing any item makes the interface feel broken, amateurish, or frustrating to use during active engineering sessions.
 
 | Feature | Why Expected | Complexity | Implementation Notes |
 |---------|--------------|------------|----------------------|
-| **Real-Time Filesystem Ingestion (`chokidar` + SSE)** | Developers execute GSD workflows in terminal; dashboard must reflect state shifts without manual browser refresh. | Medium | Fastify backend watching `.planning/` via `chokidar`. Debounced file-change events (75ms) streamed over Server-Sent Events (SSE) to React query cache. |
-| **Strict AST Markdown & Frontmatter Parser** | `.planning` files (`STATE.md`, `ROADMAP.md`, `PLAN.md`, `REQUIREMENTS.md`, `PROJECT.md`) use structured markdown and YAML frontmatter. Must parse reliably into typed models. | Medium | AST parsing via `unified` / `remark` with `js-yaml` extraction. Validated against Zod schemas. Graceful error recovery for malformed markdown chunks. |
-| **Interactive Kanban Board** | Core workflow triage format for tracking task and phase execution across lifecycle stages. | Medium | Columns partitioned by lifecycle state (`Backlog`, `Planned`, `In-Progress`, `Verification/UAT`, `Completed`). Supports filtering by phase, milestone, or assigned agent. |
-| **Interactive 2D DAG Dependency Graph** | Visualizing phase waves and plan execution prerequisites is essential for preventing out-of-order execution. | High | Powered by `@xyflow/react` (React Flow) for interactive plan cards and AntV G6 for large-scale multi-wave phase networks. Includes minimap and zoom/pan controls. |
-| **Slide-Over Markdown Preview Drawer** | Selecting any phase, plan, or task must reveal its raw markdown content, UAT gates, and frontmatter metadata in context. | Low | Slide-over drawer component (`shadcn/ui` Sheet) rendering formatted markdown via `react-markdown` with syntax-highlighted code blocks (`shiki`). |
-| **Global Command Palette (`Cmd+K` / `Ctrl+K`)** | Developers expect keyboard-first navigation to switch views, search entities, and jump to specific phases in sub-50ms. | Low | `cmdk` component with fuzzy matching across phases, plans, requirements, and documentation anchors. |
-| **Searchable Hierarchical Tree & List Views** | Rapid structural scanning of deep projects (`Milestone -> Phase -> Plan -> Task`) when 2D canvas navigation is cumbersome. | Low | Virtualized tree list (`react-virtualized` or `@tanstack/react-virtual`) handling deep nesting with expand/collapse and instant text filtering. |
-| **Non-Destructive Read-Only Guarantee** | The dashboard must never overwrite or corrupt `.planning/` markdown files during rendering or inspection. | Low | Enforced at the Fastify file adapter tier: zero write routes exposed for repository planning directories; read-only file streams only. |
+| **Zero-Layout-Shift Geometry Morphing** | When developers toggle between Standard, Chamfered, and CAD themes, layouts must not shift or reflow text abruptly. | MEDIUM | Standardized CSS box-sizing and uniform height envelopes (e.g. 36px tabs, 14px header baselines). Chamfer cuts must be calculated inside safe padding zones (`calc(100% - var(--geo-cut))` with inner padding $\ge$ cut depth). |
+| **Continuous Crisp Border Rendering on Clipped Shapes** | Plain CSS `border` fails on `clip-path` because borders are drawn on the bounding box and clipped away at angles. Users expect razor-sharp 1px/2px borders along the diagonal cuts. | HIGH | Implement a **Twin-Layer Clip-Path Wrapper** or **Vector SVG Mask** primitive: an outer container clipped to the polygon with `background: var(--border-color)`, padding equal to border thickness (1px/2px), wrapping an inner container clipped to the matching polygon with `background: var(--bg-surface)`. Zero blur, 100% hardware-accelerated. |
+| **Accessible Focus Rings on Non-Rectangular Elements** | Browsers draw rectangular `outline` rings that clash horribly with cut corners and trigger accessibility warnings. | MEDIUM | Support custom `:focus-visible` styling: when clipped, apply an outer glow (`box-shadow: 0 0 0 2px var(--accent-primary)`) filtered through the outer clip wrapper, or an SVG border highlight with `aria-focus` cues. |
+| **Semantic Morphological Token Contract** | Developers expect themes to declare their geometry predictably in CSS and TypeScript, not through hardcoded component branches. | LOW | Establish root CSS tokens (`--geo-corner-radius`, `--geo-corner-cut`, `--geo-border-width`, `--geo-bracket-display`, `--geo-bracket-size`) and standard data attributes: `[data-geometry="standard" \| "chamfered" \| "technical"]`. |
+| **Polymorphic UI Primitives** | Standard buttons, tabs, and panels must automatically adapt their physical geometry to the active theme without rewriting view code. | MEDIUM | Core structural primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `DiagnosticCallout`) consume active geometry tokens automatically or accept explicit variant overrides. |
+| **Responsive Safe Insets & Content Clamping** | Dense tables, Kanban cards, and drawers must not clip text or buttons when rendered with 10px–16px corner cuts. | LOW | Math clamping on cut depths (`clamp(4px, var(--geo-corner-cut), 16px)`) combined with minimum safe padding classes (`px-4 py-2`). |
+| **Synchronized Mechanical Audio Linkage** | Physical UI controls (rocker switches, polygon tabs) feel hollow without tactile feedback. | LOW | Wire structural component interactions directly into `@gsd-viz/web`'s existing Web Audio API sound synthesis engine (`playTelemetrySound('click' \| 'nav' \| 'switch' \| 'phase')`). |
 
 ---
 
-## Differentiating Features (What Makes gsd-viz Exceptional)
+### Differentiators (Competitive Advantage)
 
-Differentiators elevate `gsd-viz` beyond standard issue trackers into an advanced developer cockpit specifically tailored for autonomous and agentic software engineering.
+Features that set `gsd-viz` apart from ordinary flat web dashboards. These elevate the developer experience into a high-craft tactile station inspired by anti-gravity racing telemetry (Wipeout), industrial CAD drafting (AutoCAD / Diazo), and tactical starship bridge consoles.
 
 | Feature | Value Proposition | Complexity | Implementation Notes |
 |---------|-------------------|------------|----------------------|
-| **3D Interactive Force Graph & Spatial Universe** | Macroscopic visual comprehension of entire repository evolution, phase clusters, and agent workstreams in 3D space. | High | Built on Three.js and `@react-three/fiber` with `d3-force-3d`. Features cluster gravitational attraction, distance-based Level of Detail (LOD), and camera fly-to transitions. |
-| **Dual UX Operational Modes (Operate vs. Read)** | Optimizes interface density and visual noise for the developer's current task: fast, dense keyboard execution vs. quiet, high-contrast review. | Medium | **Operate Mode:** Compact row density, high contrast badges, keyboard chords (`G+K`, `G+G`, `G+T`), 150ms micro-transitions. **Read Mode:** Expanded typography, reading rhythm, sidecar note layout, minimal peripheral controls. |
-| **Swappable Theming Engine (5 Distinct Aesthetic Palettes)** | High-craft visual immersion matching developer taste (Cyberpunk, Blueprint, Obsidian Dark, Crisp Paper, Terminal HUD). | Low | Defined via CSS custom properties and Tailwind CSS color tokens. Theme toggle updates CSS variables instantly without re-rendering graph canvases. |
-| **Contextual DAG Analytics & Multi-Model Alerts** | Automatically spots systemic risks before execution breaks: cyclic blockers, isolated/orphaned plans, and high-betweenness bottlenecks. | High | Graph analytics suite running Kahn’s topological sort, DFS cycle detection, and Brandes’ betweenness centrality. Emits deduplicated alert cards with drill-down actions. |
-| **Non-Invasive SQLite Sidecar Collaboration & Drift Resilience** | Enables team annotations, comments, and tagging without polluting git-tracked markdown or causing merge conflicts. | High | SQLite sidecar (`better-sqlite3`) utilizing a multi-tier AST anchor cascade (Content Hash $\rightarrow$ AST Path $\rightarrow$ Context Window $\rightarrow$ Offset Fallback) to anchor comments across text edits. |
-| **Agent & Workstream Workload Matrix** | Complete visibility into parallel agent workstreams, git worktrees, active AI models, and token budget smart zones. | Medium | Heatmap matrix tracking concurrent worktrees, wave dispatches, model token quotas (`workflow.smart_zone_tokens`), and execution durations. |
-| **Interactive Gantt Chart with Critical Path Analysis** | Pinpoints exact execution sequences that govern total project delivery time, highlighting zero-slack blockers. | High | Forward and backward pass PERT/CPM scheduling algorithm computing Earliest/Latest Start/Finish and highlighting critical path edges in glowing amber/red. |
-| **Git Milestone Time-Travel Replay** | Replay project state changes commit-by-commit to inspect how roadmaps, plans, and requirements evolved. | Medium | Git adapter reading commit trees matching `.planning/` path revisions, allowing users to scrub a timeline slider and observe graph mutations. |
+| **Tri-Modal Morphological Profiles across All 11 Themes** | Unifies all existing themes under 3 distinct physical geometry archetypes: **Standard** (Obsidian, Paper, Cyberpunk), **Chamfered 45°** (Wipeout Light/Dark, Tokyo Shinjuku/Akihabara/Ginza), and **Technical / CAD** (Blueprint CAD, Blueprint, Terminal HUD). | MEDIUM | Replaces fragmented per-theme checks with a unified `geometry: ThemeGeometry` property in `ThemeDefinition` and `[data-geometry]` attributes in `index.css`. Tokyo themes and Blueprint CAD immediately receive their native structural identities. |
+| **Asymmetric Polygon Tabs (`PolygonTab`)** | Delivers iconic Wipeout / racing telemetry navigation tabs featuring 45° diagonal cut angles, trailing status notch tags (`[AG]`, `[DWG]`, `[01]`), active neon pip indicators, and reversible notch directions. | MEDIUM | Polymorphic tab primitive supporting top-right cut, bottom-right cut, dual cut, and notch-tail variants. Employs CSS polygon clipping with active hover slide transitions (`transform: translateY(-1px)`) and distinct active fill styles. |
+| **Multi-Style Chamfered Cards (`ChamferCard`)** | Replaces generic rounded cards with precision-cut industrial chassis cards featuring single bottom-right chamfers, dual diagonal chamfers, inverted notches, header accent strips, and hazard warning diagonal stripe bars (`stripe-hazard`). | MEDIUM | Reusable card container using the twin-layer clipped border architecture. Supports selectable corner cuts (`cutCorner="bottom-right" \| "top-right" \| "both" \| "all"`), configurable cut depth (4px–20px), and optional warning stripes. |
+| **3D Skeuomorphic Mechanical Rocker Switch (`MechanicalToggle`)** | Delivers real-world industrial hardware tactile switches: 3D perspective rocker paddle (`perspective: 600px`, `rotateX(18deg)`), machined grip ridges, recessed bevel trough (`chassis-bevel`), corner hex screws (`.hex-screw`), illuminated LED jewel lamps (green/amber/red), and mechanical clack audio. | HIGH | CSS 3D transforms (`rotateX` tilt on click) bound to an accessible `<input type="checkbox" role="switch">`. Includes corner hex bolt graphics, status LED indicator with glowing radial gradients, and keyboard navigation support (`[Space]` / `[Enter]`). |
+| **Dynamic HUD Corner Brackets & Calipers (`HudFrame` & `CadCrosshairs`)** | Transforms blueprints and terminal views into precision drafting consoles with 4-corner targeting brackets (`┌`, `┐`, `└`, `┘`), millimeter dimension leader lines (`\|--- 128px ---\|`), and crosshair calipers with reticle circles. | MEDIUM | `HudFrame` wraps any container with corner brackets that automatically scale and align to the container's bounds. `CadCrosshairs` renders precision SVG calipers with coordinate readouts and technical axis labels (`X-AXIS`, `DATUM`). |
+| **Sci-Fi Diagnostic Callouts (`DiagnosticCallout`)** | Floating status callout boxes connected by 45° angled vector leader lines to target DOM elements (e.g. graph nodes, critical phase warnings, or agent provenance badges), displaying memory hex addresses (`0x7F2A`) and micro-barcodes. | HIGH | SVG-assisted dynamic callout component that calculates offset anchors between a target element and its floating telemetry tag. Renders a glowing leader line, endpoint circle dot, tabular hex readouts, and monospace metadata flags. |
+| **Theme Customizer & Geometry Preview Station** | Interactive sandbox station where developers can inspect all 11 themes, test component morphing, override geometry profiles in real time (e.g. force CAD brackets onto Obsidian or Chamfers onto Terminal), adjust cut angles/depths, toggle audio feedback, and copy generated CSS token variables. | MEDIUM | Dedicated modal and drawer view (`GeometryPreviewStation.tsx`) featuring live interactive component testbenches (Tab matrix, Card gallery, Rocker switchboard, Caliper workbench) with instant visual updates. |
+| **Pervasive Shell & View-Mode Component Adoption** | Structural component geometry is not confined to isolated demos—it is systematically adopted across the entire application shell: Header view tabs, Plan Inspector Drawer, Bottom Telemetry Bar, Command Palette, Health Station Modal, Workbench Modals, Kanban task cards, and 2D DAG nodes. | HIGH | Systematic refactoring of shell components to adopt `PolygonTab`, `ChamferCard`, `MechanicalToggle`, and `HudFrame`, replacing legacy ad-hoc styling and hardcoded conditional classes. |
 
 ---
 
-## Anti-Features (What Explicitly NOT to Build)
+### Anti-Features (Commonly Requested, Often Problematic)
 
-Deliberately out-of-scope capabilities to keep the architecture lean, performant, and reliable.
+Techniques and features that sound attractive on paper but introduce crippling technical debt, performance degradation, or accessibility failures.
 
-| Anti-Feature | Why Avoid | What to Do Instead |
-|--------------|-----------|-------------------|
-| **Direct In-Place Destructive Markdown Editing (MVP)** | High risk of creating invalid frontmatter syntax, breaking `gsd-core` state machines, or causing git merge conflicts mid-execution. | Keep MVP strictly read-only for repository files. Use the local SQLite sidecar for comments, flags, and annotations. Destructive writes deferred to Phase 2. |
-| **In-Browser WebAssembly (WASM) Graph Engine** | Excessive toolchain complexity, complex memory marshalling across JavaScript/WASM boundary, and bloated bundle sizes for marginal gain under 5,000 nodes. | Use optimized JavaScript/TypeScript libraries: `@xyflow/react` for custom UI cards, AntV G6 Canvas/WebGL for large DAGs, and Three.js InstancedMesh for 3D rendering (achieving 60fps at 10k nodes). |
-| **Cloud-Hosted Multi-Tenant SaaS & Remote Auth** | Introduces cloud infrastructure overhead (OAuth, JWT, database clustering, multi-tenancy isolation) contrary to local-first developer ethos. | Package as a lightweight, containerized self-hosted web app (`docker-compose.yml`) or a local CLI dashboard running adjacent to the repository. |
-| **Jira-Style Heavyweight Issue Tracking Bloat** | Arbitrary custom field builders, enterprise time-sheeting, approval hierarchies, and complex permission schemes dilute focus. | Strictly adhere to GSD spec-driven artifacts (`PROJECT`, `ROADMAP`, `STATE`, `PLAN`, `REQUIREMENTS`, `SUMMARY`). Every UI entity directly maps to a GSD markdown AST construct. |
-| **Polling-Based Filesystem Watcher** | Synchronous disk polling causes high CPU usage, battery drain on laptops, and latency in update propagation. | Utilize native OS filesystem events via `chokidar` (FSEvents on macOS, ReadDirectoryChangesW on Windows, inotify on Linux) piped through SSE. |
+| Anti-Feature | Why Requested | Why Problematic | What to Do Instead |
+|--------------|---------------|-----------------|-------------------|
+| **Hardcoded Per-Component Theme `if/else` Checks** | Quick to patch in a single component when adding a new theme. | Creates catastrophic technical debt. Every new theme requires modifying dozens of files. Leads to inconsistent styling, code duplication, and bugs (as seen in v1.3 where Tokyo themes were neglected). | Use the **Morphological Geometry Token Contract** and **Polymorphic Primitives**. Components check `profile === 'chamfered'` or consume CSS variables, completely decoupled from theme IDs. |
+| **Unconstrained Arbitrary SVG Path Clipping** | Designers want complex organic, multi-curved, or irregular sci-fi geometric contours. | Extreme responsive fragility. SVG paths do not scale predictably with dynamic text content; text overflows, buttons get cut in half on narrow screens, and rendering performance plummets. | Standardize on **parameterized 45° chamfers, right-angle CAD brackets, and stepped notches**. Constrain cut sizes to a validated numeric range (4px–20px) with calc clamping. |
+| **Canvas / WebGL DOM Replacement for Standard Controls** | Attempting to draw buttons, tabs, and cards entirely inside Canvas or Three.js for 100% custom shaders. | Completely destroys DOM accessibility, keyboard navigation, screen-reader compatibility, browser copy/paste, and mobile touch zooming. | Keep all UI controls in standard semantic HTML (`<button>`, `<nav>`, `<input role="switch">`) enhanced with CSS `clip-path`, pseudo-elements, and lightweight vector overlays. Canvas/WebGL is reserved strictly for 2D/3D graph view canvases. |
+| **Continuous Screen-Shake, Heavy Scanlines, & Violent Glitch Shaders** | Cyberpunk and sci-fi trope that looks dramatic in 5-second video teasers. | Causes severe cognitive fatigue, eye strain, and motion sickness during real 8-hour engineering sessions. Severely degrades text legibility and graph scanability. | Strictly enforce **subtle, high-contrast, functional aesthetics**. Use crisp hairline borders, static dot matrices, and snappy (150ms) micro-transitions. Keep CRT scanlines and chromatic aberration strictly disabled or tucked under an opt-in accessibility toggle. |
+| **Heavy 3D Skeuomorphic Textures & Giant Bitmap Assets** | Creating realistic metal brushing, rust, or photo-real plastic textures using heavy PNG/WebP textures. | Bloats bundle sizes, breaks color theming (cannot dynamically recolor bitmap textures), and slows initial render time on slower networks. | Implement skeuomorphic depth entirely via **pure CSS gradients** (`linear-gradient`, `radial-gradient`), procedural box-shadows (`inset 0 1px 0 rgba(255,255,255,0.1)`), and inline vector SVGs. Zero external image assets required. |
+| **Inaccessible Non-Standard Switch Controls** | Building custom toggle switches using non-semantic `<div>` elements without ARIA roles. | Screen readers cannot detect switch state; keyboard navigation ([Tab], [Space], [Enter]) breaks completely. | Always back `MechanicalToggle` with a hidden native `<input type="checkbox">` or standard `<button role="switch" aria-checked="...">` with full keyboard handlers. |
 
 ---
 
-## Detailed View-by-View Specifications
+## Detailed Structural Component Specifications
 
-### 1. Kanban Board View (`src/views/kanban/`)
-- **Mental Model:** Immediate operational awareness of work-in-progress, bottlenecks, and verification queues.
-- **Grouping Modes:**
-  1. *By Phase Lifecycle Status:* `Backlog` $\rightarrow$ `Discussing` $\rightarrow$ `Planning` $\rightarrow$ `Executing` $\rightarrow$ `Verifying (UAT)` $\rightarrow$ `Complete`.
-  2. *By Plan Wave:* Grouped into horizontal execution waves (Wave 1, Wave 2, Wave 3) showing parallelization candidates.
-  3. *By Task State:* Individual plan tasks categorized into `To Do`, `In Progress`, `Done`.
-- **Card Content & Anatomy:**
-  - Header: Phase/Plan ID (e.g., `03-database-sync`), title, and active workstream badge.
-  - Body: Summary line, completion progress bar (e.g., `4/6 tasks`), and requirement tags (`REQ-AUTH-01`).
-  - Footer: Assigned agent/model badge (e.g., `gsd-executor / sonnet-3.7`), gate verdict (`PASSED`, `PENDING`), and comment count icon.
-- **Interaction & Controls:**
-  - Click card to open slide-over Markdown Preview Drawer.
-  - Multi-filter bar: Filter by milestone, tag, status, or search query.
-  - Visual swimlanes toggleable by phase or agent.
+### 1. `PolygonTab` (Asymmetric Cut Navigation Tabs)
+- **Geometry:** 45° diagonal cut on bottom-right or top-right corner.
+- **Formulas:**
+  - `cutCorner="bottom-right"`: `clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%)`
+  - `cutCorner="top-right"`: `clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%)`
+- **Telemetry Notch:** Optional trailing tag box displaying index numbers (`[01]`), mode tags (`[AG]`), or status dots.
+- **States:**
+  - *Default:* Muted surface fill, subtle border.
+  - *Hover:* Slides up 1px (`transform: translateY(-1px)`), border illuminates with theme accent.
+  - *Active:* Solid high-contrast fill (e.g. Wipeout Red `#ff001e` or CAD Cyan `#64ffda`), text inverts to pure contrast white/black, accompanied by a subtle drop-glow.
+- **Sound:** Emits `'nav'` audio pulse on activation.
 
-### 2. Interactive Gantt Chart View (`src/views/gantt/`)
-- **Mental Model:** Temporal and dependency-constrained execution planning.
-- **Timeline Scales:** Toggleable between `Hours`, `Days`, `Weeks`, and `Sprint/Phase Waves`.
-- **Core Capabilities:**
-  - **Dependency Edges:** Visual bezier curves linking prerequisite tasks to downstream tasks (Finish-to-Start relationships).
-  - **Critical Path Highlighting:** Automated detection of the zero-slack path through the graph; critical nodes and connecting edges render with distinct accent colors (e.g., pulsing amber or neon red).
-  - **Planned vs. Actual Delta Bars:** Displaying original estimated window versus actual git commit execution window.
-  - **Milestone Dividers:** Vertical timeline ribbons marking target delivery gates and UAT checkpoints.
-- **Interaction:**
-  - Hovering over a dependency edge highlights all connected ancestors and descendants.
-  - Click any bar to jump to the corresponding line in `ROADMAP.md` or `PLAN.md`.
-
-### 3. Project Timeline View (`src/views/timeline/`)
-- **Mental Model:** Linear-style high-level roadmap execution stream.
-- **Visual Presentation:**
-  - Continuous horizontal or vertical chronological rail depicting milestone progressions and phase completions.
-  - Phase node checkpoints with status indicator rings (green check for verified, blue pulse for running, grey for backlog).
-  - Real-time Git Commit markers overlaid directly onto the timeline, showing code changes linked to phase plans.
-- **Key Features:**
-  - Time-Travel Scrubbing: Drag a historical playhead to view past snapshot states of the project.
-  - Velocity indicator: Historical execution pace (plans completed per week) extrapolated forward to show estimated completion dates.
-
-### 4. Workload & Agent Allocation Matrix (`src/views/workload/`)
-- **Mental Model:** Concurrency and resource utilization across AI agents, models, and local git worktrees.
-- **Grid Layout:**
-  - **Rows:** Active agent roles (`gsd-planner`, `gsd-executor`, `gsd-code-reviewer`, `gsd-doc-writer`) or git worktree paths.
-  - **Columns:** Execution waves or calendar timeline slots.
-- **Metrics Displayed:**
-  - Number of concurrent active plans per agent.
-  - Smart-Zone Token Budget: Gauge showing context window utilization and token consumption thresholds against `workflow.smart_zone_tokens`.
-  - Parallel worktree conflicts: Visual alerts if two agents are assigned to intersecting directories.
-- **Filtering:** Toggle between active workstreams, completed runs, and queued dispatches.
-
-### 5. Hierarchical Tree & Searchable List View (`src/views/tree/`)
-- **Mental Model:** High-density, keyboard-driven navigation for systematic audits and deep folder exploration.
-- **Structural Hierarchy:**
-  ```text
-  Project: gsd-viz
-  └── Milestone: v1.0.0
-      ├── Phase 01: Core Architecture & Ingestion
-      │   ├── Plan 01: Fastify Backend & Chokidar Watcher [COMPLETE]
-      │   │   ├── Task 1: Initialize server configuration (STATE.md)
-      │   │   └── Task 2: Implement SSE event bus
-      │   └── Plan 02: AST Markdown & Frontmatter Parsers [IN-PROGRESS]
-      └── Phase 02: 2D/3D Visualization Suite
+### 2. `ChamferCard` (Bordered Precision Cut Containers)
+- **Geometry:** Supports 4 corner cut configurations: `bottom-right`, `top-right`, `both` (dual-diagonal), and `all` (octagonal).
+- **Border Architecture:**
+  ```html
+  <div class="chamfer-card-outer" style="clip-path: var(--polygon); background: var(--border-color); padding: 1px;">
+    <div class="chamfer-card-inner" style="clip-path: var(--polygon); background: var(--bg-surface); padding: 16px;">
+      <!-- Content Zone -->
+    </div>
+  </div>
   ```
-- **Interactions:**
-  - Vim-style keyboard navigation (`J` down, `K` up, `H` collapse, `L` expand, `Enter` inspect).
-  - Type-ahead fuzzy search that filters tree branches while retaining parent contextual paths.
-  - Export tree structure to JSON or clipboard markdown summary.
+- **Hazard Stripes Bar (`stripe-hazard`):** Optional top or bottom accent bar with repeating 45° warning stripes (`repeating-linear-gradient(45deg, var(--accent) 0 8px, transparent 8px 16px)`).
+- **Applications:** Kanban cards, Plan Inspector Drawer sections, Health diagnostic report cards, Modal containers.
 
-### 6. 2D Interactive Graph Visualizer (`src/views/graph2d/`)
-- **Mental Model:** Visualizing topological dependencies, execution waves, and requirement traceability.
-- **Dual Engine Architecture:**
-  - **React Flow (`@xyflow/react`):** Used for deep inspection of individual phases and plans. Nodes render as rich HTML cards containing checklists, badges, and action menus.
-  - **AntV G6:** Used for macro-level repository graphs with hundreds of nodes. Employs Sugiyama hierarchical DAG layouts, edge bundling, and WebGL rendering for butter-smooth 60fps panning.
-- **Edge Semantics:**
-  - Solid arrows: Hard dependencies (Node B cannot start until Node A completes UAT).
-  - Dashed lines: Soft requirement traces (Requirement $\rightarrow$ Plan implementation).
-  - Red flashing edges: Circular dependency violations detected by graph analytics.
-- **Navigation Aids:** Minimap in lower corner, auto-layout repositioning button (Dagre / Elk layout engine), fit-to-view (`Space` or `F`).
+### 3. `MechanicalToggle` (Tactile 3D Rocker Switch)
+- **Visual Structure:**
+  - *Chassis Faceplate:* Linear gradient metallic frame with inset drop shadow and 4 corner countersunk hex screws (`.hex-screw`).
+  - *Recessed Trench:* Dark sunken bevel (`box-shadow: inset 0 4px 8px rgba(0,0,0,0.8)`).
+  - *Rocker Paddle:* Two-tone angled paddle with 3 horizontal grip ridges.
+  - *LED Jewel Lamp:* Circular indicator with radial gradient glow (red when unpowered, glowing emerald/cyan when active).
+- **Physical Dynamics:**
+  - Checked State: `transform: perspective(600px) rotateX(18deg)`
+  - Unchecked State: `transform: perspective(600px) rotateX(-18deg)`
+  - Active Press: `transform: perspective(600px) scale(0.96)`
+- **Audio Linkage:** Plays mechanical relay snap (`'click'`) on toggle.
 
-### 7. 3D Spatial Universe (`src/views/universe3d/`)
-- **Mental Model:** Immersive spatial representation of project complexity, clustering, and health.
-- **Scene Architecture (Three.js / React Three Fiber):**
-  - **Spatial Topology:** Force-directed 3D layout (`d3-force-3d`) where milestones act as gravitational planetary centers, phases orbit as primary spheres, and plans form satellite constellations.
-  - **Visual Coding:**
-    - Node scale corresponds to plan complexity (task count / LOC changes).
-    - Node color/glow corresponds to health: vibrant cyan/emerald for healthy/completed, glowing amber for in-progress, pulsing crimson for blocked or circular tasks.
-    - Particle links: Dynamic glowing particles flowing along directed edges indicating active execution waves.
-  - **Performance Optimizations:**
-    - `THREE.InstancedMesh` for rendering thousands of nodes in a single GPU draw call.
-    - Distance-based Level of Detail (LOD): Far-field camera displays simplified glowing particles; near-field displays textured geometric nodes with spatial HTML floating labels.
-  - **Camera Controls:** Smooth Fly-To interpolation (`THREE.Vector3.lerp`) upon selecting any node, smoothly orbiting the target node at a fixed inspection distance.
+### 4. `HudFrame` & `CadCrosshairs` (Corner Brackets & Calipers)
+- **Brackets (`HudFrame`):** Renders L-shaped technical brackets on all 4 corners or opposite diagonal corners (top-left + bottom-right). Supports configurable bracket size (6px–16px), line width (1px–3px), and dynamic color binding.
+- **Crosshair Calipers (`CadCrosshairs`):** Renders precision SVG crosshair reticles with center circles, coordinate leader lines, and technical datum labels (`X-DATUM`, `CAL-01`).
+- **Applications:** Blueprint CAD view panels, Drawer headers, Terminal HUD framing, 2D DAG background overlays.
+
+### 5. `DiagnosticCallout` (Sci-Fi Leader Line & Status Flag)
+- **Structure:** Anchor dot on target element $\rightarrow$ 45° angled leader line $\rightarrow$ horizontal extension $\rightarrow$ floating telemetry flag box.
+- **Telemetry Readouts:** Displays target entity ID, register address (`0x7F2A`), status badge (`VERIFIED` / `FAIL`), and monospace metadata.
+- **Applications:** Graph node anomaly inspection, Git provenance author flags, Health Station drift indicators.
 
 ---
 
-## Contextual Analytics & Alerting Models
+## Theme Geometry Profile Mapping
 
-`gsd-viz` incorporates an in-memory graph analysis engine that evaluates the parsed project AST on every filesystem change, identifying structural anomalies and execution blockers before they cascade.
+All 11 existing themes in `gsd-viz` are mapped to one of the 3 morphological geometry profiles:
 
-```text
- ┌──────────────────────────────────────────────────────────────────────────┐
- │                         Graph Analytics Engine                           │
- ├───────────────────┬───────────────────┬───────────────────┬──────────────┤
- │   Cycle Detector  │  Orphan Detector  │   Betweenness     │ Drift Engine │
- │  (Kahn's / DFS)   │ (Degree Filter)   │ (Brandes' Metric) │ (PERT / CPM) │
- └─────────┬─────────┴─────────┬─────────┴─────────┬─────────┴──────┬───────┘
-           │                   │                   │                │
-           ▼                   ▼                   ▼                ▼
- ┌──────────────────────────────────────────────────────────────────────────┐
- │                    Alert Consolidation & Deduplication                   │
- │   - Group by root entity    - Debounce (250ms)    - Rank by Severity     │
- └────────────────────────────────────┬─────────────────────────────────────┘
-                                      │
-                                      ▼
-                        UI Alert Banner & Card Badges
+| Geometry Profile | Themes Included | Corner Treatment | Borders | Controls Style | Framing Accents |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Standard (Rounded)** | `obsidian`, `paper`, `cyberpunk` (standard) | `rounded-lg` / `rounded-xl` (6px–12px radius) | Subtle 1px solid hairline (`--border-subtle`) | Smooth rounded pill toggles, standard buttons | Soft ambient drop shadows, flat clean elevation |
+| **Chamfered (45° Cut)** | `wipeout_light`, `wipeout_dark`, `tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza` | 45° polygon chamfers (8px–12px cut) on tabs & cards | High-contrast 1px/2px solid borders following cut geometry | Angular cut buttons, mechanical rocker switches | Dot matrix patterns, hazard warning bars, speed lines |
+| **Technical / CAD (Right-Angle)** | `blueprint_cad`, `blueprint`, `terminal` | Precision 0px / 90° right angles (zero radius) | 1px precision drafting lines, dashed divider rules | Square CAD checkboxes with 'X' checks, industrial toggles | Corner brackets (`┌ ┘`), crosshair reticles, dimension leader lines |
+
+---
+
+## Feature Dependencies
+
+The following dependency graph dictates the implementation sequence for Milestone v1.4:
+
+```
+[Morphological CSS & Token Schema] (Phase 24)
+    │
+    ├──requires──> [Polymorphic Structural Primitives] (Phase 25)
+    │                  ├── PolygonTab
+    │                  ├── ChamferCard
+    │                  ├── MechanicalToggle
+    │                  ├── HudFrame & CadCrosshairs
+    │                  └── DiagnosticCallout
+    │                        │
+    │                        ├──enhances──> [Pervasive Shell Adoption] (Phase 26)
+    │                        │                  ├── Header & ViewModeTabs
+    │                        │                  ├── PlanInspectorDrawer
+    │                        │                  ├── BottomTelemetryBar
+    │                        │                  └── Modals (Health, Command Palette, Workbench)
+    │                        │                        │
+    │                        └───────────────requires─┴──> [Theme Customizer & Preview Station] (Phase 27)
+    │                                                          ├── Live Geometry Sandbox
+    │                                                          ├── Real-Time Cut & Angle Sliders
+    │                                                          └── CSS Token Export Engine
 ```
 
-### 1. Circular Dependency Detection
-- **Algorithm:** Depth-First Search (DFS) with active recursion stack tracking, verified via Kahn’s Topological Sort algorithm.
-- **Trigger:** When node $A$ directly or transitively requires node $B$, and node $B$ requires node $A$.
-- **Alert Severity:** `CRITICAL`.
-- **UI Treatment:** Affected nodes pulse in warning red; circular edges are highlighted; alert drawer displays exact cycle loop (e.g., `Phase 02 -> Phase 04 -> Phase 02`) with recommended edge removal.
+### Dependency Notes
 
-### 2. Orphan and Dead-End Task Detection
-- **Algorithm:** In-degree and out-degree boundary analysis.
-- **Conditions:**
-  - *Orphan (Rootless Task):* In-degree $= 0$, but task is not designated as an entry-point seed or initial phase.
-  - *Dead-End (Sinkless Task):* Out-degree $= 0$, but task delivers artifacts that are never consumed by subsequent plans or verification gates.
-- **Alert Severity:** `MEDIUM`.
-- **UI Treatment:** Warning icon on node; suggestion to link task to an overarching roadmap phase or mark as standalone utility.
-
-### 3. Structural Bottleneck & Betweenness Centrality
-- **Algorithm:** Brandes’ Algorithm for shortest-path betweenness centrality:
-  $$C_B(v) = \sum_{s \neq v \neq t} \frac{\sigma_{st}(v)}{\sigma_{st}}$$
-- **Significance:** Nodes with abnormally high betweenness centrality represent single points of failure. If an agent stalls on this node, a large subtree of subsequent execution waves deadlocks.
-- **Alert Severity:** `HIGH` (informational warning during planning phase).
-- **UI Treatment:** High-coupling badge displayed on node card; visual suggestion to decompose the plan into independent sub-plans.
-
-### 4. Milestone & Execution Drift Modeling
-- **Algorithm:** PERT/CPM variance analysis comparing target milestone deadlines in `ROADMAP.md` against completed task velocity.
-- **Metrics Tracked:**
-  - Verification lag: Number of completed plans awaiting UAT gate evaluation (`STATE.md`).
-  - Velocity deficit: Rate of task completion versus remaining roadmap scope.
-- **Alert Severity:** `HIGH` when estimated completion date surpasses target milestone boundary.
-
-### 5. Alert Deduplication & Fingerprinting Engine
-- **Problem:** Filesystem changes emit bursts of file write events, which could generate duplicate alert spam.
-- **Mitigation:**
-  - Each alert generates an immutable fingerprint: `hash(rule_id, affected_node_ids, root_cause_hash)`.
-  - Alerts are debounced over a 250ms window.
-  - Related alerts are consolidated under parent entities (e.g., 5 orphan tasks in Phase 03 roll up into one expandable alert: *"Phase 03 contains 5 unlinked tasks"*).
+- **Primitives require CSS & Token Schema:** Structural components (`PolygonTab`, `ChamferCard`, etc.) rely on CSS variables (`--geo-corner-cut`, `--geo-border-width`, etc.) and root `[data-geometry]` attributes to render correct styles without hardcoded theme branching.
+- **Shell Adoption requires Primitives:** Header tabs, drawers, and modals cannot be refactored until the underlying polymorphic primitives are fully tested and support zero-layout-shift behavior.
+- **Theme Customizer requires Shell & Primitives:** The interactive Geometry Preview Station tests and visualizes all components across all 11 themes, serving as the capstone verification station for the entire milestone.
 
 ---
 
-## Non-Invasive Collaboration & Sidecar Annotation Layer
+## MVP Definition (Milestone v1.4 Scope)
 
-Collaboration in `gsd-viz` (comments, review notes, team assignments) must never contaminate `.planning/` files tracked by git. Doing so would risk merge conflicts when multiple developers or AI agents execute commands simultaneously.
+### Launch With (v1.4 Core MVP)
 
-### Architecture & SQLite Schema
-All collaborative metadata is stored in a local SQLite database (`.planning/.gsd-viz.db` or user app data directory) running via `better-sqlite3`.
+The minimum set of deliverables required to complete Milestone v1.4:
 
-```text
- ┌───────────────────────┐                        ┌───────────────────────┐
- │   .planning/*.md      │ ──[AST Parser]───────> │ Memory AST Graph      │
- │ (Read-Only Git Truth) │                        │ (Nodes & Slugs)       │
- └───────────────────────┘                        └──────────┬────────────┘
-                                                             │ Anchors
-                                                             ▼
- ┌────────────────────────────────────────────────────────────────────────┐
- │                      Local SQLite Sidecar Store                        │
- │  • documents (id, file_path, content_hash)                             │
- │  • annotations (id, doc_id, ast_path, exact_text, body, author)        │
- │  • threads (id, annotation_id, status, resolved_by)                    │
- └────────────────────────────────────────────────────────────────────────┘
-```
+- [ ] **Morphological Token Architecture:** Define root CSS geometry variables and `ThemeGeometry` types (`'standard' | 'chamfered' | 'technical'`) across all 11 theme definitions.
+- [ ] **`PolygonTab` Primitive:** Asymmetric cut navigation tab component with safe text insets, active status fills, and telemetry audio trigger.
+- [ ] **`ChamferCard` Primitive:** Twin-layer clipped border container supporting single-cut, dual-cut, and hazard stripe variants with 100% crisp border rendering.
+- [ ] **`MechanicalToggle` Primitive:** 3D tactile rocker switch with grip ridges, hex screws, LED jewel indicator, full keyboard accessibility, and sound effect linkage.
+- [ ] **`HudFrame` & `CadCrosshairs`:** Precision corner brackets and crosshair calipers for CAD and terminal themes.
+- [ ] **`DiagnosticCallout`:** Angled vector leader line and floating telemetry flag component for graph/drawer anomalies.
+- [ ] **Pervasive Shell Adoption:** Refactor `ViewModeTabs`, `Header`, `PlanInspectorDrawer`, `BottomTelemetryBar`, and modals (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`) to use the new structural primitives.
+- [ ] **Theme Customizer / Geometry Preview Station:** Interactive playground modal/tab to test all components, toggle geometry overrides, tweak chamfer cut sizes, and verify audio feedback across all 11 themes.
 
-#### Database Schema
-```sql
-CREATE TABLE IF NOT EXISTS documents (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    file_path TEXT UNIQUE NOT NULL,
-    content_hash TEXT NOT NULL,
-    last_indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+### Add After Validation (v1.4.x Polish)
 
-CREATE TABLE IF NOT EXISTS annotations (
-    id TEXT PRIMARY KEY,
-    document_id INTEGER NOT NULL,
-    author TEXT NOT NULL,
-    body TEXT NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+Features to add once core primitives and shell adoption are stable:
 
-    -- Multi-tier AST anchoring fields
-    ast_path TEXT NOT NULL,          -- e.g. "root/heading[1]/paragraph[0]"
-    node_type TEXT NOT NULL,          -- "heading", "task", "table_row", "badge"
-    exact_text TEXT NOT NULL,         -- Exact markdown text snippet
-    prefix_context TEXT,              -- 40 characters preceding anchor
-    suffix_context TEXT,              -- 40 characters following anchor
-    content_hash TEXT NOT NULL,       -- SHA-256 of exact_text
-    start_line INTEGER,
-    end_line INTEGER,
+- [ ] **2D Graph Node Chamfering:** Apply chamfered cards and HUD brackets to custom React Flow / G6 node cards in the 2D DAG.
+- [ ] **Kanban Card Geometric Morphing:** Morph individual Kanban task cards according to the active theme geometry.
+- [ ] **User Preset Geometry Storage:** Persist user-customized cut depths (e.g. 14px chamfers) in `localStorage`.
 
-    FOREIGN KEY(document_id) REFERENCES documents(id) ON DELETE CASCADE
-);
+### Future Consideration (v1.5+ / v2)
 
-CREATE TABLE IF NOT EXISTS annotation_threads (
-    id TEXT PRIMARY KEY,
-    annotation_id TEXT NOT NULL,
-    author TEXT NOT NULL,
-    reply_body TEXT NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(annotation_id) REFERENCES annotations(id) ON DELETE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_annotations_doc ON annotations(document_id);
-CREATE INDEX IF NOT EXISTS idx_annotations_hash ON annotations(content_hash);
-```
-
-### Multi-Tier AST Anchor Cascade (Preventing Position Drift)
-When a developer edits `ROADMAP.md` in an external editor, line numbers change immediately. To prevent annotations from shifting or breaking, the system evaluates anchors in a cascading sequence:
-
-1. **Tier 1 — Content Hash Match:** The engine searches for an AST node matching the exact `content_hash`. If found (even if moved to another section or line), the annotation re-anchors seamlessly.
-2. **Tier 2 — Structural AST Path:** If text was slightly revised, the engine checks whether the node at `ast_path` (e.g., `heading[2] -> list[0] -> item[3]`) matches the general structure.
-3. **Tier 3 — Contextual Fuzzy Window:** Uses `prefix_context` and `suffix_context` with Levenshtein distance matching across the surrounding 10 lines to re-locate modified sentences.
-4. **Tier 4 — Line/Offset Fallback:** If the document has not changed (`content_hash` of document unchanged), raw line/offset indices are used directly.
-5. **Orphan Quarantine Drawer:** If the annotated section was deleted entirely, the annotation is flagged as `detached` and presented in an "Orphaned Review Notes" drawer, preventing data loss without displaying broken markers on the canvas.
+- [ ] **3D Spatial HUD Brackets in Cosmos View:** Three.js-rendered 3D billboarded brackets framing nodes in the 3D Cosmos view.
+- [ ] **Holographic Mouse-Tracking Illumination (`Illuminator`):** Interactive cursor-following glow effect for sci-fi and cyberpunk cards.
 
 ---
 
-## UI Themes & Dual Operational Modes
+## Feature Prioritization Matrix
 
-### Dual Operational Standards
-
-#### 1. Operate Mode (The Developer Cockpit)
-- **Target Persona:** Engineer triaging active phase dispatches, diagnosing failures, checking agent workstreams.
-- **Design Rules:**
-  - High data density: 24–32px table rows, compact pill tags, 12px monospaced metadata fonts.
-  - Zero decorative fluff: Shadows and animations minimized.
-  - Keyboard chord navigation: Full navigation achievable without mouse (`G+K` for Kanban, `G+G` for 2D Graph, `G+T` for Timeline, `J/K` for row traversal).
-  - Sub-150ms feedback: Filter changes, search results, and node clicks resolve instantaneously.
-
-#### 2. Read Mode (The Strategic Reviewer)
-- **Target Persona:** Project lead or developer performing deep documentation audits, reviewing UAT results, or presenting milestone progress.
-- **Design Rules:**
-  - High legibility: Generous vertical padding, 16px body font, optimal 65-character line lengths.
-  - Formatted markdown typography: Beautiful callouts, formatted code blocks with syntax highlighting, cleanly aligned tables.
-  - Distraction-free: Peripheral toolbars and minimaps collapse into unobtrusive floating controls.
-
-### Swappable Theme Palettes
-
-| Theme Name | Visual Character | Key Colors | Ideal For |
-|------------|------------------|------------|-----------|
-| **Obsidian Dark** | Deep charcoal/pitch canvas with muted slate borders and crisp violet/cyan accents. | Canvas: `#0d1117`, Surface: `#161b22`, Border: `#30363d`, Primary: `#58a6ff` | Default long-session developer workflow; reduces eye strain. |
-| **Crisp Paper** | High-contrast editorial white canvas with crisp ink-black typography and subtle slate boundaries. | Canvas: `#ffffff`, Surface: `#f6f8fa`, Border: `#d0d7de`, Primary: `#0969da` | Read mode, documentation inspection, executive presentations. |
-| **Terminal HUD** | Retro monospaced aesthetic with phosphor green on deep black, bordered by angular technical brackets. | Canvas: `#0a0e0a`, Surface: `#121a12`, Text: `#33ff33`, Accent: `#00ff66` | Live execution monitoring, CLI vibe, telemetry stream tracking. |
-| **Cyberpunk** | High-contrast neon noir featuring dark slate background with electric cyan, neon magenta, and radioactive yellow highlights. | Canvas: `#0f051d`, Surface: `#1b0d3a`, Accent: `#00f0ff`, Hot: `#ff007f` | 3D Spatial Universe exploration, high-energy planning sessions. |
-| **Blueprint** | Precision drafting aesthetic with navy background, subtle white grid lines, and crisp architectural chalk text. | Canvas: `#0c2340`, Surface: `#133560`, Grid: `rgba(255,255,255,0.08)`, Chalk: `#e2e8f0` | Gantt critical path analysis and architectural dependency reviews. |
+| Feature | User Value | Implementation Cost | Priority | Rationale |
+|---------|------------|---------------------|----------|-----------|
+| **Morphological CSS Tokens & Types** | HIGH | LOW | **P1** | Essential foundation; eliminates technical debt and enables all primitives. |
+| **`PolygonTab` (Asymmetric Cut Tabs)** | HIGH | MEDIUM | **P1** | High visual impact; primary navigation entry point across all view modes. |
+| **`ChamferCard` (Twin-Layer Clipped Borders)** | HIGH | MEDIUM | **P1** | Solves the broken border problem on clipped containers; used throughout drawer and modals. |
+| **`MechanicalToggle` (3D Tactile Rocker)** | HIGH | HIGH | **P1** | Core tactile differentiator for Operate mode, sound toggle, and settings switches. |
+| **`HudFrame` & `CadCrosshairs`** | MEDIUM | LOW | **P1** | Immediately transforms Blueprint CAD and Terminal themes into precision drafting tools. |
+| **Pervasive Shell Adoption (Header, Drawer, Bar)** | HIGH | HIGH | **P1** | Delivers complete consistency across the app, replacing legacy ad-hoc code. |
+| **Theme Customizer / Preview Station** | HIGH | MEDIUM | **P1** | Primary verification and demonstration station for Milestone v1.4. |
+| **`DiagnosticCallout` (Leader Lines)** | MEDIUM | MEDIUM | **P2** | Excellent for health anomalies and graph callouts; non-blocking for shell launch. |
+| **2D Graph & Kanban Node Chamfering** | MEDIUM | HIGH | **P2** | Deepens visual immersion inside canvas views; scheduled for wave 2 of adoption. |
+| **3D Spatial Billboard Brackets (Cosmos)** | LOW | HIGH | **P3** | Future polish candidate; 3D view is already visually rich. |
 
 ---
 
-## Feature Dependencies & Architectural Sequencing
+## Competitor Feature Analysis
 
-```text
-┌────────────────────────────────────────────────────────┐
-│ Phase 01: Core Ingestion & AST Parsing                 │
-│ • Chokidar Watcher Engine                              │
-│ • Markdown & Frontmatter AST Parsers                   │
-│ • Fastify SSE Real-Time Event Bus                      │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│ Phase 02: Core Navigation & Multi-View Suite           │
-│ • Kanban Board (Phase / Plan / Task)                   │
-│ • Hierarchical Tree & Searchable List                  │
-│ • Markdown Slide-Over Preview Drawer                   │
-│ • Global Command Palette (Cmd+K)                       │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-             ┌─────────────┴─────────────┐
-             ▼                           ▼
-┌────────────────────────────┐ ┌────────────────────────────┐
-│ Phase 03: 2D Graph Engine  │ │ Phase 04: Temporal Views   │
-│ • React Flow Plan Cards    │ │ • Interactive Gantt Chart  │
-│ • AntV G6 Macro DAG Layout │ │ • Project Roadmap Timeline │
-│ • Cycle & Dependency Edges │ │ • Critical Path (PERT/CPM) │
-└────────────┬───────────────┘ └─────────────┬──────────────┘
-             │                               │
-             └───────────────┬───────────────┘
-                             ▼
-┌────────────────────────────────────────────────────────┐
-│ Phase 05: Contextual Analytics & Multi-Model Alerting  │
-│ • Cycle Detection & Orphan Identification              │
-│ • Betweenness Centrality Structural Bottlenecks        │
-│ • Milestone Drift Velocity Modeling                    │
-│ • Alert Deduplication & Fingerprint Bus                │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-             ┌─────────────┴─────────────┐
-             ▼                           ▼
-┌────────────────────────────┐ ┌────────────────────────────┐
-│ Phase 06: Local Sidecar    │ │ Phase 07: 3D Spatial       │
-│ Collaboration Layer        │ │ Universe & Workload Matrix │
-│ • SQLite Database Store    │ │ • Three.js / R3F Canvas    │
-│ • Multi-Tier AST Anchors   │ │ • d3-force-3d Physics Sim  │
-│ • Comments, Tags, Threads  │ │ • Agent & Worktree Matrix  │
-└────────────────────────────┘ └────────────────────────────┘
-```
+| Dimension | Standard Dashboards (Linear, GitHub, Vercel) | Sci-Fi UI Frameworks (Arwes) | Video Game / Telemetry HUDs (Wipeout, CP2077) | `gsd-viz` (Milestone v1.4 Approach) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Geometry Archetypes** | 100% Rounded Rectangle (`rounded-md`, `rounded-lg`). Zero physical variety. | Octagonal / Sci-Fi frames only. No standard or CAD modes. | High-speed chamfers, angled HUD brackets, military telemetry. | **Tri-Modal Morphological Engine:** Seamlessly transitions between Standard, Chamfered, and CAD profiles across 11 themes. |
+| **Border Handling on Cut Corners** | N/A (Standard CSS borders only). | SVG-based frames with fixed viewBox, prone to scaling quirks. | Game engine mesh/shader rendering (not web DOM). | **Twin-Layer Clip-Path Wrapper & SVG Masking:** Crisp, hardware-accelerated 1px/2px borders with zero blur. |
+| **Tactile Controls** | Flat CSS toggle pills (iOS style). | Glowing holographic buttons with SVG borders. | Mechanical switches, illuminated pushblocks, tactile latches. | **3D Skeuomorphic Rocker Switch:** CSS 3D perspective tilt, grip ridges, hex bolts, LED jewel lamp, and mechanical click SFX. |
+| **Accessibility & Keyboard Nav** | High (standard browser controls). | Poor (custom divs, incomplete ARIA roles, inconsistent focus rings). | N/A (Controller / Gamepad oriented). | **Fully Accessible Semantic DOM:** Native `<button>` and `<input role="switch">` wrappers, conforming focus rings, and full keyboard navigation. |
+| **Audio-Visual Telemetry** | Silent (zero audio feedback). | High-tech bleeps and clicks via custom sound manager. | Synchronized racing audio cues, relay clacks, radar sweeps. | **Built-in Web Audio Telemetry Engine:** Polymorphic components automatically trigger synthesized clicks, nav pulses, and relay clacks. |
+| **Developer Customization** | Light / Dark mode toggle only. | Static theme provider. | Hardcoded game HUD assets. | **Theme Customizer & Preview Station:** Interactive sandbox to override geometry profiles, tweak cut angles, and audit CSS variables. |
 
 ---
 
-## MVP Recommendation & Delivery Roadmap
+## Sources & Verification
 
-### Recommended MVP Scope (Phases 1–3)
-To deliver immediate developer utility while ensuring architectural integrity, the initial MVP must prioritize:
-1. **Robust Ingestion:** Fastify + `chokidar` + SSE pipeline streaming `.planning/` changes in under 100ms.
-2. **Core Operational Views:**
-   - Kanban Board for tracking phase and task progress.
-   - 2D React Flow Graph for understanding plan dependencies.
-   - Slide-over Markdown Preview Drawer for reading specs and gate conditions.
-   - Command Palette (`Cmd+K`) for rapid keyboard navigation.
-3. **Dual Mode Design Foundations:** Obsidian Dark and Crisp Paper themes with Operate vs. Read toggle.
-
-### Phase 2 Expansion (Differentiators & Temporal Views)
-- Interactive Gantt chart with automated critical path calculations.
-- Contextual Graph Analytics Engine (circular blocker warnings, orphan detection, betweenness bottlenecks).
-- SQLite Sidecar Collaboration (resilient AST annotations, team comments).
-
-### Phase 3 Polish (Spatial Universe & Agent Telemetry)
-- 3D Force-Directed Spatial Universe (`@react-three/fiber` + `3d-force-graph`).
-- Agent Workload & Concurrency Matrix tracking worktrees and token budget smart zones.
-- Git Commit Time-Travel Replay scrubber.
+- **W3C CSS Shapes & Masking Module Level 1:** `clip-path` polygon syntax, border-box clipping limitations, and CSS mask gradient techniques (HIGH confidence, verified against W3C specification).
+- **CSS-Tricks / MDN Web Docs:** *Clipping and Masking in CSS*, *Creating Non-Rectangular Shapes with Borders* (HIGH confidence).
+- **Arwes Sci-Fi UI Framework (`@arwes/react`, `@arwes/frames`):** Analysis of procedural sci-fi SVG frames, animator state lifecycles, and audio synchronization patterns (MEDIUM confidence).
+- **The Designers Republic & Darren Wall (*WipEout: The Official History*):** Anti-gravity racing UI design language, 45° asymmetric chamfered box geometry, high-contrast racing telemetry typography, and status notch badges (HIGH confidence).
+- **Industrial CAD & SCADA Standards (ISO 128 / ANSI Y14.5):** Architectural drafting conventions, hairline precision borders, crosshair calipers, dimension leader lines, and Diazo blueprint grids (HIGH confidence).
+- **`gsd-viz` Codebase Audit:** Analysis of `index.css`, `theme-types.ts`, `ViewModeTabs.tsx`, `Header.tsx`, `PlanInspectorDrawer.tsx`, `sample_themes/wipeout_enterprise_dashboard.html`, `sample_themes/architectural_blueprint_cad_spec_sheet.html`, and `sample_themes/tactile-hardware-rackmount.html` (HIGH confidence, first-party codebase inspection).
 
 ---
-
-## Sources & Industry References
-
-- **Linear App Architecture & UX:** Keyboard-first interaction chords, optimistic UI updates, and roadmap data synchronization ([linear.app](https://linear.app)).
-- **Obsidian Canvas & Markdown ASTs:** Unist/MDAST hierarchical syntax representation and non-destructive external metadata handling ([obsidian.md](https://obsidian.md)).
-- **Cytoscape & Gephi Network Analytics:** Graph topology metrics, Brandes' Betweenness Centrality algorithm, and Kahn's topological sorting for DAGs.
-- **Three.js & React Three Fiber Ecosystem:** InstancedMesh rendering strategies, distance-based LOD management, and `d3-force-3d` physics simulation.
-- **W3C Web Annotation Data Model & Range Anchoring:** Multi-tier fallback cascades for robust text anchoring across evolving documents ([w3.org/TR/annotation-model](https://www.w3.org/TR/annotation-model/)).
-- **`@xyflow/react` & AntV G6:** Modern web graph canvas engineering, custom React node wrappers, and WebGL-accelerated large network layouts.
+*Feature research for: gsd-viz Milestone v1.4 (Morphological Theme Engine & Structural Component Geometry)*  
+*Document written: 2026-11-24*

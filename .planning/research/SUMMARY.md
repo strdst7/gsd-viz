@@ -1,19 +1,19 @@
-# Project Research Summary
+# Project Research Summary: Morphological Theme Engine & Structural Component Geometry
 
-**Project:** `gsd-viz` (Real-Time Visual Management Dashboard for GSD Projects)  
-**Domain:** Real-Time Visual Project Management, AST Markdown Analysis & 2D/3D Interactive Visualization  
-**Researched:** 2026-11-10  
+**Project:** `gsd-viz` (Milestone v1.4)  
+**Domain:** Physical & Morphological Web Theme Engine, Structural Component Geometry, Developer Cockpit & Telemetry HUD  
+**Researched:** 2026-11-24  
 **Confidence:** HIGH  
 
 ---
 
 ## Executive Summary
 
-`gsd-viz` is a high-performance visual management dashboard and inspection cockpit specifically designed for autonomous, spec-driven development workflows orchestrated by `@opengsd/gsd-core`. Unlike conventional issue trackers (Jira, Linear) that remain decoupled from developer codebases and demand manual data entry, `gsd-viz` dynamically monitors, parses, and visually projects the living `.planning/` directory directly from workstation filesystems or containerized environments. It renders project roadmaps, active milestone states, multi-wave execution plans, task checklists, and cross-phase dependencies across multiple cognitive scales—from dense keyboard-first Kanban and Gantt triage views to interactive 2D Directed Acyclic Graph (DAG) flows and macroscopic 3D spatial phase universes—without ever modifying the underlying markdown source of truth.
+Through milestones v1.0 to v1.3, `gsd-viz` matured into a multi-theme developer telemetry station featuring 10 dynamic view modes, 11 color palettes, telemetry audio feedback, a GSD Health Station, Command Palette, Flight Recorder, and Phase Workbench. However, styling across all 11 themes remained strictly surface-level: themes altered CSS color variables (`--bg-surface`, `--accent-primary`), but structurally relied on generic rectangular Tailwind cards with rounded corners (`rounded-lg`, `rounded-xl`). Where physical geometries existed (Wipeout chamfers and HudBrackets), they were isolated in fragile, hardcoded component branches (`if (activeTheme.startsWith('wipeout'))`), leaving Tokyo Trilogy and Blueprint CAD themes trapped in generic rounded layouts. Crucially, standard CSS borders were clipped away on diagonal cuts, exposing raw, broken edges.
 
-The recommended engineering approach is a **Decoupled Hexagonal Reactive Observer** architecture. A lightweight Fastify 5 + TypeScript backend watches `.planning/` files using `chokidar` v4, buffers rapid bursts of file modifications from AI agents with a 75ms sliding-window debouncer, parses markdown syntax into strongly typed Abstract Syntax Trees (MDAST via `unified` / `remark-parse`), and computes differential state patches (prose, status, or topology mutations). State changes are streamed to connected clients via Server-Sent Events (SSE) or WebSockets. The frontend is built on React 19, Vite 6, Tailwind CSS v4, Zustand v5, and TanStack Query v5, coordinating a multi-engine canvas tier: React Flow (`@xyflow/react`) for interactive plan cards, AntV G6 for dense macro DAGs, and Three.js / React Three Fiber (`@react-three/fiber` v9 & `3d-force-graph`) for 3D phase topologies. User annotations, threaded comments, and alert logs are persisted strictly out-of-band in a local SQLite database (`node:sqlite` / Drizzle ORM) utilizing a resilient multi-tier AST anchor cascade.
+Milestone v1.4 transforms `gsd-viz` into a true **physical and morphological design system** under a strict **zero-external-dependency architectural mandate**. By leveraging native browser primitives (CSS `clip-path: polygon()`, dual-layer pseudo-element insets, non-scaling SVG overlays, and procedural Web Audio synthesis), the system decouples structural geometry from color tokens. Themes are classified into four distinct morphological families (`standard`, `chamfered`, `technical`, and `cad`) synchronized via root-level `data-geometry` attributes and CSS custom properties (`--geo-radius`, `--geo-chamfer`, `--geo-clip-card`, `--geo-border-width`). To render continuous, razor-sharp 1px/2px borders along cut edges without GPU rasterization drops, the engine introduces the **Twin-Layer Nested Clip-Path Engine**. Structural interactions are encapsulated in a centralized polymorphic primitive suite in `packages/web/src/components/ui/morph/` (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `CadCrosshairs`, `DiagnosticCallout`).
 
-The primary system risks stem from runtime collisions with active agent workflows, filesystem virtualization limits, and WebGL resource constraints. During execution storms, concurrent agent writes trigger partial file reads, truncated YAML frontmatter, and Windows `EBUSY` file locks. Running inside Docker desktop containers risks silent inotify event dropouts over VirtioFS/9P bind mounts. In 3D spatial views, repeated view toggling risks GPU VRAM leaks and browser WebGL context crashes. Furthermore, cross-hierarchy markdown references can trigger spurious circular dependency alerts, while unvalidated preview links introduce path traversal and XSS vulnerabilities. These risks are mitigated through retry backoff loops with stale-while-revalidate caching, adaptive polling within containers, strict WebGL scene traversal disposal, typed edge cycle detection (evaluating `BLOCKS` edges exclusively), and canonical `realpathSync` sandboxing with DOMPurify sanitization.
+Transitioning web applications into physical, non-rectangular forms introduces severe browser traps: Cumulative Layout Shift (CLS) during geometry morphing, destroyed `:focus-visible` outlines violating WCAG 2.4.7/2.4.13, diagonal text truncation, WebKit/Blink compositing crashes when combining `backdrop-filter` with `clip-path`, and Web Audio API thread saturation. These risks are systematically neutralized through: (1) invariant bounding envelopes with internal safe-area padding reservations, (2) polygon-conforming `:focus-visible::before` pseudo-rings, (3) strict layer isolation decoupling background blurs from clipped frames, (4) native Web Audio scheduling with a 60ms hover debounce and 4-voice polyphony cap in `telemetry-sound.ts`, and (5) fully accessible semantic DOM elements (`<button role="switch">`).
 
 ---
 
@@ -21,295 +21,116 @@ The primary system risks stem from runtime collisions with active agent workflow
 
 ### Recommended Stack
 
-Detailed in [.planning/research/STACK.md](file:///c:/Users/C-Fu/Documents/gsd-viz/.planning/research/STACK.md).
-
-The technology stack is unified around modern TypeScript, prioritizing native Node.js capabilities, React 19 concurrent features, and zero-native-compilation multi-stage Docker builds.
+The milestone requires **zero new runtime npm dependencies**. All capabilities are built on modern web standards and utilities already installed in `@gsd-viz/web` (React 19, Tailwind CSS v4, TypeScript 5.8, `clsx`, `tailwind-merge`, and `lucide-react`). Heavy external UI frameworks (Arwes) and audio middleware (Tone.js, Howler.js) were evaluated and rejected due to bundle bloat, React 19 incompatibilities, and frame rate contention.
 
 **Core technologies:**
-- **Node.js (`>=22.12.0` / `24.x`):** Backend runtime matching `gsd-core` baseline; provides native `node:sqlite`, high-efficiency WebStreams, and eliminates `node-gyp` C++ toolchains in Docker.
-- **Fastify (`^5.2.0`):** High-throughput HTTP, WebSocket (`@fastify/websocket`), and SSE backend; up to 2x faster than Express with native TypeScript and async plugin lifecycle.
-- **React (`^19.0.0`):** Concurrent rendering, optimized transitions, and modern React 19 hooks supported across modern canvas libraries.
-- **Vite (`^6.2.0`) & Tailwind CSS v4 (`@tailwindcss/vite`):** Sub-50ms HMR, CSS-first architecture with native CSS variables for instantaneous 5-theme switching without configuration overhead.
-- **`@xyflow/react` (`^12.4.0`):** 2D node-based flow canvas for interactive phase and plan cards with custom DOM handles, minimap, and auto-layout via `@dagrejs/dagre`.
-- **AntV G6 (`^5.0.0`):** High-density Canvas/WebGL graph visualization engine for macro repository dependency networks (500+ nodes) where DOM-based rendering throttles.
-- **Three.js (`^0.174.0`), `@react-three/fiber` (`^9.0.0`), & `3d-force-graph` (`^1.77.0`):** 3D WebGL spatial universe rendering with instanced meshes and worker-offloaded force physics.
-- **`@dnd-kit/react` (`^0.1.0`):** Native React 19 drag-and-drop toolkit for interactive Kanban columns (replaces legacy `@dnd-kit/core`).
-- **`chokidar` (`^4.0.3`):** Cross-platform filesystem watcher; v4 drops native `fsevents` and glob patterns, watching directories with explicit ignore predicates and write-finish debouncing.
-- **`unified` + `remark-parse` + `remark-gfm` + `gray-matter`:** Deterministic markdown AST parser and YAML metadata extractor converting planning markdown into strongly typed models validated by `zod`.
-- **`node:sqlite` + `drizzle-orm` (`^0.39.0`):** Zero-friction embedded sidecar database for non-destructive user comments, annotations, and UI layouts.
-
----
+- **CSS `clip-path: polygon()`**: Fluid structural shape cutout engine for cards and tabs; native GPU compositor execution with `calc(100% - 10px)` preserving mathematically exact 45° cuts without SVG coordinate distortion.
+- **Twin-Layer Nested Clip-Path Inset Stack**: Solves the classic CSS diagonal border clipping defect by pairing an outer border carrier with an inner surface layer inset by 1px/2px; zero JS ResizeObservers, 60fps scrolling.
+- **Polymorphic UI Primitives Suite (`packages/web/src/components/ui/morph/`)**: React 19 primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`) that dynamically react to root `data-geometry` tokens or accept variant overrides.
+- **Tailwind CSS v4 & CSS Custom Properties Engine**: Exposes morphological tokens directly to the DOM (`--geo-radius`, `--geo-chamfer`, `--geo-clip-card`, `--geo-border-width`, `--geo-bracket-display`) with zero runtime overhead.
+- **Native Web Audio API Synth Singleton (`telemetry-sound.ts`)**: Sub-16ms tactile mechanical switch audio synchronization on `pointerdown`/`pointerup`, zero network latency, and zero audio asset downloads.
 
 ### Expected Features
 
-Detailed in [.planning/research/FEATURES.md](file:///c:/Users/C-Fu/Documents/gsd-viz/.planning/research/FEATURES.md).
-
-The feature landscape balances immediate operational triage with strategic structural auditing and macroscopic visualization.
-
 **Must have (table stakes):**
-- **Real-Time Filesystem Ingestion (`chokidar` + SSE/WebSocket):** Sub-150ms state updates pushed directly to the UI when files are touched on disk.
-- **Strict AST Markdown & Frontmatter Parser:** Fault-tolerant extraction of `STATE.md`, `ROADMAP.md`, `PLAN.md`, `REQUIREMENTS.md`, and `PROJECT.md` into validated schemas.
-- **Interactive Kanban Board:** Multi-lane lifecycle triage (`Backlog`, `Planned`, `In-Progress`, `Verification/UAT`, `Completed`) with phase and agent filters.
-- **Interactive 2D DAG Dependency Graph:** Phase wave and plan dependency visualizer using React Flow for rich DOM cards and AntV G6 for large-scale networks.
-- **Slide-Over Markdown Preview Drawer:** Contextual slide-out panel (`shadcn/ui` Sheet) rendering formatted markdown specs and verification checklists with syntax highlighting.
-- **Global Command Palette (`Cmd+K` / `Ctrl+K`):** Keyboard-driven fuzzy search to jump to any phase, plan, requirement, or documentation anchor in sub-50ms.
-- **Searchable Hierarchical Tree & List Views:** Dense, expandable tree navigation (`Milestone -> Phase -> Plan -> Task`) with Vim-style keyboard shortcuts (`J`/`K`/`H`/`L`).
-- **Non-Destructive Read-Only Guarantee:** Strict enforcement that inspecting or interacting with the UI never overwrites, mutates, or corrupts `.planning/` markdown files.
+- **Zero-Layout-Shift Geometry Morphing:** Standardized CSS box-sizing and uniform height envelopes prevent layout shifts during theme switching.
+- **Continuous Crisp Border Rendering on Clipped Shapes:** Twin-layer nested clip-path wrapper renders crisp 1px/2px borders along 45° cuts without blur.
+- **Accessible Focus Rings on Non-Rectangular Elements:** Polygon-matching `:focus-visible` pseudo-rings adhering to WCAG 2.4.7/2.4.13.
+- **Semantic Morphological Token Contract:** Root `[data-geometry="standard|chamfered|technical|cad"]` attributes and CSS variables decoupling geometry from colors.
+- **Polymorphic UI Primitives:** Standard tabs, cards, and toggles automatically project appropriate physical geometry based on the active theme.
+- **Responsive Safe Insets & Content Clamping:** Safe padding zones prevent text and status badges from being sliced by diagonal cuts.
+- **Synchronized Mechanical Audio Linkage:** Web Audio API integration for tactile feedback on pointer events.
 
 **Should have (competitive differentiators):**
-- **3D Interactive Force Graph & Spatial Universe:** Three.js / R3F cosmic view modeling milestones as gravitational hubs, phases as orbital planets, and tasks as satellite constellations.
-- **Dual UX Operational Modes (Operate vs. Read):** Toggle between dense, keyboard-chorded developer triage (`G+K`, `G+G`, `G+T`, compact rows) and calm, editorial documentation review.
-- **5 Distinct Aesthetic Theme Palettes:** Cyberpunk, Blueprint, Obsidian Dark, Crisp Paper, and Terminal HUD driven by native Tailwind CSS variables.
-- **Contextual DAG Analytics & Multi-Model Alerts:** Automated in-memory analysis computing Kahn's topological sort for cycles, orphan detection, and Brandes' betweenness centrality bottlenecks.
-- **Non-Invasive SQLite Sidecar Collaboration:** Threaded comments and teammate annotations anchored to markdown AST positions with a 4-tier fallback cascade preventing drift across edits.
-- **Interactive Gantt Chart with Critical Path Analysis:** Forward/backward pass PERT/CPM scheduling computing slack time and highlighting critical path dependencies in glowing amber/red.
-- **Agent & Workstream Workload Matrix:** Concurrency heatmap tracking parallel agent worktrees, model token quotas (`workflow.smart_zone_tokens`), and execution durations.
-- **Git Milestone Time-Travel Replay:** Scrubbable timeline slider replaying historical project evolution commit-by-commit.
+- **Tri-Modal / 4-Family Morphological Profiles across All 11 Themes:** Unifies all themes into Standard, Chamfered, Technical, and CAD profiles (Tokyo Trilogy gets chamfers; Blueprint CAD gets calipers).
+- **Asymmetric Polygon Tabs (`PolygonTab`):** 45° cut racing navigation tabs with trailing status notches (`[AG]`, `[01]`), active neon pips, and slide micro-interactions.
+- **Multi-Style Chamfered Cards (`ChamferCard`):** Single, dual-diagonal, or octagonal cut containers with optional hazard stripe accent bars (`stripe-hazard`).
+- **3D Skeuomorphic Mechanical Rocker Switch (`MechanicalToggle`):** 3D perspective rocker (`rotateX(18deg)`), grip ridges, recessed bevel trough, hex screws, LED jewel indicator, and clack sound.
+- **Dynamic HUD Corner Brackets & Calipers (`HudFrame` & `CadCrosshairs`):** 4-corner targeting brackets (`┌ ┘`), dimension leader lines, and precision crosshairs.
+- **Sci-Fi Diagnostic Callouts (`DiagnosticCallout`):** 45° angled vector leader lines connecting target elements to floating telemetry flags with hex register addresses (`0x7F2A`).
+- **Theme Customizer & Geometry Preview Station (`GeometryPreviewStation.tsx`):** Interactive sandbox station with live component testbenches, real-time cut/angle sliders, and CSS export.
+- **Pervasive Shell Adoption:** Refactoring Header, Drawer, Telemetry Bar, Command Palette, Health Modal, and Workbench.
 
-**Defer (v2+ / Anti-Features):**
-- **Direct In-Place Destructive Markdown Editing:** Deferred to v2+ to prevent accidental frontmatter corruption, merge conflicts, or state machine desynchronization during active runs.
-- **In-Browser WebAssembly (WASM) Graph Engine:** Avoided; standard optimized JS/WebGL (AntV G6, Three.js InstancedMesh) handles 10,000+ nodes at 60fps without WASM complexity.
-- **Cloud-Hosted Multi-Tenant SaaS & Auth:** Avoided; local workstation and self-hosted Docker container ethos.
-- **Jira-Style Heavyweight Issue Tracking Bloat:** Custom fields, time-sheeting, and approval hierarchies are excluded in favor of strict GSD spec conformance.
-
----
+**Defer (v2+):**
+- **2D Canvas Graph Node Chamfering & Kanban Card Geometric Morphing:** Scheduled for Wave 2 after core primitives and shell adoption stabilize.
+- **3D Spatial HUD Brackets in Cosmos View:** Three.js billboarded brackets in 3D galaxy view.
+- **Holographic Mouse-Tracking Illumination (`Illuminator`):** Interactive cursor-following glow shader.
 
 ### Architecture Approach
 
-Detailed in [.planning/research/ARCHITECTURE.md](file:///c:/Users/C-Fu/Documents/gsd-viz/.planning/research/ARCHITECTURE.md).
-
-`gsd-viz` operates as a Decoupled Hexagonal Reactive Observer. The authoritative on-disk GSD source truth (`.planning/`) is strictly isolated from ephemeral presentation projections, real-time push channels, and out-of-band collaboration data.
-
-```
-[Disk: .planning/*.md] (Read-Only)
-       │
-       ▼ (chokidar v4)
-[Atomic Write Filter & 75ms Debounce Buffer]
-       │
-       ▼
-[AST Parser (unified / remark / yaml)] ──(Safe Fallback)
-       │
-       ▼
-[Differential State Engine] ──(State Ratchet: Prose / Status / Topology)
-       │
-       ├──────────────────────────────────────────┐
-       ▼                                          ▼
-[Canonical Graph In-Memory Update]         [Alert Engine Evaluation]
-       │                                          │
-       └──────────────────┬───────────────────────┘
-                          ▼
-                [Fastify SSE Hub] ──(text/event-stream)
-                          │
-                          ▼
-            [React 19 SPA Client Store]
-       (TanStack Query Cache + Zustand 60fps Slices)
-                          │
-       ┌──────────────────┼──────────────────┐
-       ▼                  ▼                  ▼
-[2D React Flow]     [AntV G6 DAG]      [3D R3F Universe]
-```
+The architecture decouples component geometry from theme colors. The project store synchronizes `data-theme` and `data-geometry` attributes onto the `<html>` root element. `packages/web/src/index.css` defines the CSS custom property contract scoped by `[data-geometry]`. Primitives in `packages/web/src/components/ui/morph/` consume these tokens automatically. For modals and drawers, the **Decoupled Visual Shell Pattern** separates background clipping masks from internal scrolling content, ensuring popovers and tooltips are never truncated.
 
 **Major components:**
-1. **Debounced Watcher & Ingestion Service (`chokidar` v4):** Watches `.planning/` recursively, ignores noise (`.git`, temp locks), coalesces write bursts into a 75ms sliding window (250ms max cap), and normalizes POSIX path delimiters.
-2. **AST Parser & Differential State Engine (`unified` / `remark`):** Converts markdown text and YAML frontmatter into typed domain entities. Computes granular deltas using SHA-256 hashes (Tier 1 Prose, Tier 2 Status, Tier 3 Topology) to avoid global UI re-renders.
-3. **Canonical Project Graph (In-Memory DAG):** Centralized graph service managing relationships between Milestones, Phases, Plans, Tasks, and Requirements. Validates execution wave constraints and supplies initial snapshots via REST.
-4. **Real-Time Streaming Hub (Fastify SSE / WebSocket):** Pushes serialized state delta patches with monotonic event IDs and an in-memory ring buffer (last 100 events) enabling seamless client reconnection without full refresh.
-5. **Dual-Tier Client State Store:** TanStack Query v5 manages server snapshot caching, refetching, and SSE patch application; Zustand v5 manages 60fps viewport coordinates, selection sets, theme preferences, and drawer states.
-6. **Multi-Engine Visualization Tier:** Specializes rendering across `@xyflow/react` (interactive phase cards), AntV G6 (Canvas/WebGL macro graphs), and Three.js / R3F (3D spatial force graph with Web Worker physics and clean GPU context disposal).
-7. **Sidecar Collaboration Layer (`node:sqlite` + Drizzle ORM):** Persistent local store in WAL mode handling comments, annotations, visual pinned coordinates, and alert dismissals without git pollution.
-
----
+1. **Morphological Token Engine & `useThemeSync`:** Reactive synchronization of root `data-theme` and `data-geometry` attributes with CSS custom property contracts in `index.css`.
+2. **Polymorphic Morph Primitives Suite (`packages/web/src/components/ui/morph/`):** `PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `CadCrosshairs`, `DiagnosticCallout`.
+3. **Hardened Telemetry Audio Engine (`telemetry-sound.ts`):** Singleton Web Audio synthesizer with 60ms debouncing, 4-voice polyphony cap, and native `osc.onended` lifecycle teardown.
+4. **Pervasive Shell Architecture:** MasterLayout, Header, ViewModeTabs, PlanInspectorDrawer, and Modals wrapped in theme-reactive visual shells.
+5. **Geometry Preview Station & Theme Customizer:** Interactive verification sandbox and live geometry testbench.
 
 ### Critical Pitfalls
 
-Detailed in [.planning/research/PITFALLS.md](file:///c:/Users/C-Fu/Documents/gsd-viz/.planning/research/PITFALLS.md).
-
-1. **Non-Atomic Writes & Parser Lock Contention During Agent Storms:**
-   * *Problem:* Rapid writes from agents running `/gsd-execute-phase` yield empty buffers, truncated YAML, or Windows `EBUSY`/`EPERM` lock failures.
-   * *Mitigation:* Implement read retry loops with exponential backoff (15ms, 45ms, 120ms); validate frontmatter delimiter integrity (`---`) before updating cache; apply stale-while-revalidate fallback caching.
-2. **Docker Volume Host-to-Container Inotify Dropouts & WSL2 Polling Thrash:**
-   * *Problem:* Inotify events fail to traverse Docker bind mounts on Windows (WSL2) and macOS (VirtioFS), while naive polling across large codebases consumes 100% CPU.
-   * *Mitigation:* Scope watch targets exclusively to `/app/.planning`; enable an adaptive hybrid watcher (`IS_DOCKER=true` switches to scoped polling with `interval: 350ms`); expose `POST /api/events/refresh` for immediate host CLI triggers.
-3. **WebGL Context Exhaustion and Uncollected GPU VRAM Leaks:**
-   * *Problem:* Switching between 2D and 3D views allocates new WebGL contexts, crashing browsers with `CONTEXT_LOST_WEBGL` when exceeding the 8–16 context browser limit.
-   * *Mitigation:* Maintain a single persistent `<Canvas>` instance; implement recursive `.dispose()` traversal on geometries, materials, and textures upon unmount; handle `webglcontextlost` and `webglcontextrestored` events.
-4. **DOM Saturation & Force Simulation Convergence Stalls at Scale:**
-   * *Problem:* Rendering >300 React Flow DOM nodes drops framerates below 10 FPS; unconstrained 3D force simulations vibrate indefinitely and freeze the UI thread.
-   * *Mitigation:* Implement dynamic engine switching (React Flow for phase-level drill-downs, AntV G6 Canvas/WebGL for macro DAGs >250 nodes); offload force simulation physics to a dedicated Web Worker; tune Barnes-Hut approximation (`theta: 0.8`).
-5. **Spurious Circular Dependency Detection via Cross-Hierarchy Graph Traversal:**
-   * *Problem:* Informational cross-references between plans and roadmap documentation trigger false-positive critical cycle alarms.
-   * *Mitigation:* Enforce strictly typed edge classifications (`BLOCKS`, `CONTAINS`, `REFERENCES`); execute Tarjan's SCC cycle detection exclusively across `BLOCKS` edges within the same hierarchical level.
-6. **Unsanitized Markdown Preview Execution & Host Path Traversal:**
-   * *Problem:* Previewing maliciously crafted planning markdown files allows path traversal (`../../etc/passwd`) or arbitrary script execution (XSS) in developer browsers.
-   * *Mitigation:* Assert canonical root boundaries via `fs.realpathSync`; sanitize all rendered HTML using `DOMPurify` with an allowlist; enforce strict Content Security Policy (CSP) headers.
+1. **CSS `clip-path` Border Severance:** Borders are drawn on the bounding box and severed by `clip-path`.  
+   *Mitigation:* Use the **Twin-Layer Nested Clip-Path Engine** (`morph-card-carrier` + `morph-card-inner`) where the outer container provides the border stroke and the inner container holds the content inset by 1px/2px.
+2. **`backdrop-filter` and SVG Filter Compositing Collapse:** Combining `backdrop-filter: blur(...)` with `clip-path` or SVG filters crashes WebKit and causes black boxes in Blink.  
+   *Mitigation:* Strict layer isolation: never place `backdrop-filter` on the same DOM element carrying a `clip-path` or SVG filter; decouple into separate sibling/pseudo-element layers with semi-opaque fallbacks.
+3. **Pointer-Event Deadzones & Oversized Cuts:** Naive chamfers leave transparent deadzones that intercept clicks or violate minimum hit target sizes.  
+   *Mitigation:* Apply `clip-path` directly to interactive elements, clamp cut depth (`clamp(4px, cut, 16px)`), and portal floating menus to `document.body`.
+4. **Cumulative Layout Shift (CLS) on Theme Transitions:** Switching themes shifts headers and cards due to differing border thicknesses and font metrics.  
+   *Mitigation:* Enforce strict bounding envelopes (`h-14`, `h-10`), internal padding reservations for border widths, and `scrollbar-gutter: stable both-edges`.
+5. **Focus Ring Invisibility (WCAG 2.4.7 / 2.4.13):** Native `outline` draws rectangular boxes outside cut corners, leading developers to set `outline: none`.  
+   *Mitigation:* Provide an accessible `:focus-visible::before` pseudo-element matching the exact polygon geometry with ≥ 3:1 contrast ratio.
+6. **Audio Thread Saturation and GC Stutter:** Rapid mouse hover events spawn dozens of AudioNodes, triggering latency lag, crackling, and GC pauses.  
+   *Mitigation:* Throttle hover sounds to 1 per 60ms, cap polyphony at 4 concurrent voices with oldest-voice steal, and teardown nodes via native `osc.onended` rather than `setTimeout`.
 
 ---
 
 ## Implications for Roadmap
 
-Based on the combined technology stack, feature dependencies, architectural data flow, and pitfall mitigations, the recommended development roadmap is structured into 9 logical phases.
+Based on the research findings and dependency DAG, the recommended implementation for Milestone v1.4 consists of **5 sequential phases**:
 
-```
-Phase 1: Ingestion & Sandboxed Parser Core
-   │
-   ▼
-Phase 2: Debounced Watcher & Real-Time Streaming Bus
-   │
-   ▼
-Phase 3: Dual-Mode UI Shell & Navigation Suite
-   │
-   ├───────────────────────────┐
-   ▼                           ▼
-Phase 4: 2D Graph Engine    Phase 5: Temporal & Workload Suite
-(@xyflow/react & AntV G6)   (Kanban, Gantt, Timeline)
-   │                           │
-   └─────────────┬─────────────┘
-                 ▼
-Phase 6: Contextual Graph Analytics & Alerting Engine
-   │
-   ├───────────────────────────┐
-   ▼                           ▼
-Phase 7: SQLite Sidecar     Phase 8: 3D Spatial Universe
-Collaboration Layer         (Three.js / R3F / Worker)
-   │                           │
-   └─────────────┬─────────────┘
-                 ▼
-Phase 9: Hardening, Security & Containerization
-```
+### Phase 1: Morphological Token Engine & CSS Geometry Foundation
+**Rationale:** The token foundation must be established first. Centralizing `data-geometry` attributes and CSS custom properties in `index.css` enables all downstream components to consume geometry tokens without hardcoded branches.  
+**Delivers:** `ThemeGeometryType` in `theme-types.ts`, `useThemeSync` hook in `App.tsx`, root `data-geometry` bindings (`standard`, `chamfered`, `technical`, `cad`) across all 11 themes, base CSS variables in `index.css`, spatial layout envelopes (`scrollbar-gutter: stable`, height locks), contrast-audited tokens.  
+**Addresses:** Semantic Morphological Token Contract, Tri-Modal Geometry Mapping across all 11 themes, Zero-Layout-Shift base rules.  
+**Avoids:** Pitfall 4 (CLS storms), Pitfall 9 (contrast failures), Anti-Pattern 2 (hardcoded theme branches).
 
----
+### Phase 2: Polymorphic Structural Primitives Suite (`packages/web/src/components/ui/morph/`)
+**Rationale:** Core UI building blocks must be constructed and verified in isolation before retrofitting existing shell views and modals.  
+**Delivers:** `PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `CadCrosshairs`, `DiagnosticCallout` in `packages/web/src/components/ui/morph/`. Twin-layer nested clip-path implementation, accessible `:focus-visible` polygon pseudo-rings, WCAG 2.2 compliant `<button role="switch">` semantics, safe-area corner padding slots.  
+**Addresses:** Asymmetric Polygon Tabs, Multi-Style Chamfered Cards, 3D Mechanical Rocker, HUD Corner Brackets, Diagnostic Callouts.  
+**Avoids:** Pitfall 1 (clip-path border severance), Pitfall 3 (pointer deadzones), Pitfall 5 (corner text truncation), Pitfall 6 (invisible focus outlines), Pitfall 8 (toggle inaccessibility).
 
-### Suggested Phase Structure
+### Phase 3: Telemetry Audio Engine Hardening & Tactile Synchronization
+**Rationale:** Audio feedback must be hardened against high-frequency event spamming and memory leaks before wiring it to interactive tabs, toggles, and shell controls.  
+**Delivers:** Refactored `telemetry-sound.ts` with 60ms event debounce on hover, 4-voice polyphony concurrency limiter with oldest-voice steal, native `osc.onended` lifecycle cleanup (zero `setTimeout`), visibility-aware muting, sub-16ms `pointerdown` tactile click scheduling, mechanical relay clack voice.  
+**Addresses:** Synchronized Mechanical Audio Linkage, Tactile State Transitions.  
+**Avoids:** Pitfall 7 (audio thread saturation, GC stutter, latency lag), browser Autoplay Policy warnings.
 
-#### Phase 1: Ingestion, AST Parser Core & Canonical Data Model
-- **Rationale:** All downstream visualizers and analytics depend on a reliable, strongly typed in-memory representation of GSD projects. Building this first guarantees data contract stability.
-- **Delivers:**
-  - `apps/server` Fastify foundation with TypeScript schemas (`zod`).
-  - AST parser engine utilizing `unified`, `remark-parse`, `remark-gfm`, and `gray-matter`.
-  - Canonical Project Graph schema (`MilestoneNode`, `PhaseNode`, `PlanNode`, `TaskNode`, `RequirementNode`, `ProjectEdge`).
-  - Read retry backoff loop (catching Windows `EBUSY`/`EPERM`) and frontmatter validation with regex fallback.
-  - Path sandboxing utility (`assertSafeWorkspacePath`) preventing directory traversal.
-- **Addresses:** Strict AST Markdown & Frontmatter Parser, Non-Destructive Read-Only Guarantee.
-- **Avoids:** Pitfall 1 (Partial writes & lock contention), Pitfall 6 (Path traversal), Pitfall 11 (Malformed YAML crashes), Pitfall 14 (Path slash desync).
+### Phase 4: Pervasive Shell & View-Mode Component Adoption
+**Rationale:** With primitives and audio verified, refactor the application shell to systematically adopt the new morphology, eliminating legacy ad-hoc theme checks.  
+**Delivers:** Refactored `MasterLayout.tsx`, `Header.tsx`, `ViewModeTabs.tsx`, `Sidebar.tsx`, `BottomTelemetryBar.tsx`, `PlanInspectorDrawer.tsx`, `MarkdownDrawer.tsx`, `HealthStationModal.tsx`, `CommandPalette.tsx`, `CreatePhaseModal.tsx`. Adoption of the Decoupled Visual Shell Pattern for modals and drawers (tooltips/popovers portaled to `document.body`).  
+**Addresses:** Pervasive Shell Adoption, Decoupled Modal Shells, Drawer Inner Corner Chamfers.  
+**Avoids:** Pitfall 2 (backdrop-filter / clip-path collapse), Pitfall 4 (CLS during navigation), Pitfall 5 (badge slicing in drawers/modals).
 
-#### Phase 2: Debounced Watcher Engine & Real-Time Streaming Bus
-- **Rationale:** Connects filesystem events to real-time client push, establishing the reactive backbone before UI components are introduced.
-- **Delivers:**
-  - `chokidar` v4 watcher service strictly scoped to `.planning/` with non-glob regex filters.
-  - Coalesced sliding-window event queue (75ms debounce, 250ms maximum cap, 300ms atomic rename `unlink` buffer).
-  - Differential state engine (SHA-256 hash checking and State Ratchet delta classification).
-  - Fastify SSE streaming hub (`GET /api/stream`) and WebSocket channel with monotonic event IDs, 15s heartbeats, and reconnect ring buffer.
-  - Client SSE EventSource listener with exponential reconnect backoff.
-- **Addresses:** Real-Time Filesystem Ingestion.
-- **Avoids:** Pitfall 2 (Docker inotify dropouts), Pitfall 8 (Flapping alert storms), Pitfall 9 (Atomic rename flicker), Pitfall 10 (Linux `ENOSPC`).
-
-#### Phase 3: Dual-Mode UI Shell, Navigation Suite & Markdown Drawer
-- **Rationale:** Establishes the visual shell, theming foundations, state architecture, and detailed entity inspection drawer needed by all specialized views.
-- **Delivers:**
-  - `apps/web` Vite 6 + React 19 SPA shell with Tailwind CSS v4.
-  - 5 theme palettes (Obsidian Dark, Crisp Paper, Terminal HUD, Cyberpunk, Blueprint) toggled via native CSS variables.
-  - Dual UX operational modes: **Operate** (compact density, keyboard chords `G+K`, `G+G`, `G+T`) vs. **Read** (editorial typography, reading rhythm).
-  - Global Command Palette (`Cmd+K` via `cmdk`) with fuzzy search across phases, plans, and tasks.
-  - Searchable hierarchical tree and virtualized list views with Vim navigation (`J`/`K`/`H`/`L`).
-  - Slide-over Markdown Preview Drawer (`shadcn/ui` Sheet) rendering syntax-highlighted code blocks (`shiki`) and DOMPurify sanitization.
-  - Zustand v5 UI store + TanStack Query v5 server data cache with URL deep-linking query parameters (`?view=&phase=&focus=`).
-- **Addresses:** Slide-Over Markdown Preview Drawer, Command Palette (`Cmd+K`), Hierarchical Tree/List, 5 Swappable Themes, Dual UX Modes.
-- **Avoids:** Pitfall 6 (XSS in markdown preview), Pitfall 12 (Secret token leaks via regex scrubber), Pitfall 16 (CSS theme desync).
-
-#### Phase 4: 2D Interactive Graph Visualizer (`@xyflow/react` & AntV G6)
-- **Rationale:** The primary visual mental model for GSD plan execution is the Directed Acyclic Graph (DAG). Requires both high-touch card interactivity and high-density macro scaling.
-- **Delivers:**
-  - `@xyflow/react` canvas implementation for phase and plan execution waves (<150 nodes), featuring custom Tailwind HTML cards, interactive checkboxes, and minimap.
-  - Automatic hierarchical graph layout engine integration via `@dagrejs/dagre` and Elk.
-  - AntV G6 v5 Canvas/WebGL engine integration for macro multi-milestone project networks (>250 nodes) with viewport culling.
-  - Smooth semantic zoom transitions between macro G6 clusters and micro React Flow plan cards.
-- **Addresses:** Interactive 2D DAG Dependency Graph.
-- **Avoids:** Pitfall 4 (DOM saturation & 2D layout thrashing).
-
-#### Phase 5: Temporal Views & Resource Management (Kanban, Gantt & Workload)
-- **Rationale:** Enables schedule tracking, wave parallelization, and agent capacity management once graph structures are established.
-- **Delivers:**
-  - Interactive Kanban Board built on `@dnd-kit/react` (React 19 native) supporting grouping by phase status, plan wave, or task state.
-  - Interactive Gantt Chart with toggleable timeline scales (Hours, Days, Weeks, Waves).
-  - Forward/backward pass PERT/CPM scheduling algorithm calculating slack time and highlighting critical path edges in glowing amber/red.
-  - Project Roadmap Timeline with chronological milestone markers and Git Commit historical badges.
-  - Workload & Agent Allocation Matrix displaying parallel workstreams, git worktrees, active AI models, and token budget smart zones.
-- **Addresses:** Interactive Kanban Board, Interactive Gantt Chart, Project Timeline, Agent & Workload Matrix.
-- **Avoids:** Pitfall 7 (Frontmatter vs body divergence in `STATE.md`).
-
-#### Phase 6: Contextual Graph Analytics, Cycle Detection & Multi-Model Alerting
-- **Rationale:** Audits project structure automatically, identifying execution deadlocks, orphan tasks, and bottleneck risks before agents execute plans.
-- **Delivers:**
-  - In-memory graph analytics engine running Tarjan's Strongly Connected Components (SCC) for circular dependency detection.
-  - Boundary analysis identifying orphan (rootless) and dead-end (sinkless) plans.
-  - Brandes' Betweenness Centrality algorithm highlighting structural bottleneck plans that risk execution deadlocks.
-  - PERT/CPM milestone drift variance engine tracking velocity deficits and UAT verification lag.
-  - Alert deduplication and fingerprinting engine with 3.5s hysteresis dampening window to prevent notification storms.
-- **Addresses:** Contextual DAG Analytics & Multi-Model Alerts.
-- **Avoids:** Pitfall 5 (Spurious circular dependency loops), Pitfall 8 (Notification storms during agent generation).
-
-#### Phase 7: Non-Invasive Collaboration Sidecar & AST Anchor Cascade (SQLite)
-- **Rationale:** Enables team reviews, notes, and layout customizations without ever touching or risking git merge conflicts on `.planning/` files.
-- **Delivers:**
-  - Embedded SQLite database running via `node:sqlite` (Node 22/24) with Drizzle ORM in WAL mode (`.planning/.gsd-viz/collab.db`).
-  - Sidecar tables: `comments`, `mentions`, `annotations`, `alert_logs`, and `visual_layouts`.
-  - Multi-tier AST anchor cascade engine:
-    1. Content Hash Match (SHA-256)
-    2. Structural AST Path (`heading[2]/list[0]`)
-    3. Contextual Fuzzy Window (Levenshtein distance over surrounding lines)
-    4. Line/Offset Fallback
-    5. Orphan Quarantine Drawer for deleted sections.
-  - Visual node pinning and custom layout coordinate persistence.
-- **Addresses:** Non-Invasive SQLite Sidecar Collaboration, Team comments and annotations.
-- **Avoids:** Pitfall 1 (Source-of-truth mutation / git pollution).
-
-#### Phase 8: 3D Spatial Universe & WebGL Multi-Engine Integration
-- **Rationale:** Provides the macroscopic spatial visualization differentiator, demanding dedicated WebGL context lifecycle management and worker-offloaded physics.
-- **Delivers:**
-  - Three.js (`three@^0.174.0`), `@react-three/fiber` v9, `@react-three/drei` v10, and `3d-force-graph` canvas.
-  - Force-directed 3D cosmos layout where milestones act as gravitational planetary centers, phases orbit as spheres, and tasks form satellite constellations.
-  - Offscreen Web Worker running `d3-force-3d` physics simulation, streaming coordinate buffers to the render thread via zero-copy `ArrayBuffer` transfers.
-  - GPU instancing via `THREE.InstancedMesh` with distance-based Level of Detail (LOD).
-  - Smooth camera Fly-To interpolation (`THREE.Vector3.lerp`) focusing on selected entities.
-  - Strict WebGL context disposal manager (`disposeThreeScene`) cleaning geometries, materials, and textures upon view unmounting.
-- **Addresses:** 3D Interactive Force Graph & Spatial Universe.
-- **Avoids:** Pitfall 3 (WebGL context exhaustion and GPU VRAM leaks), Pitfall 4 (Infinite kinetic bounce), Pitfall 15 (Disconnected subgraph drift).
-
-#### Phase 9: Hardening, Security Sandbox & Production Containerization
-- **Rationale:** Packages the complete application into a secure, production-ready, zero-friction container and standalone distribution.
-- **Delivers:**
-  - Multi-stage `Dockerfile` (`node:22-bookworm-slim`) compiling frontend and backend into a single lean container.
-  - Production `docker-compose.yml` mounting target `.planning/` strictly read-only (`:ro`) and SQLite data in a named volume (`gsd_viz_data`).
-  - Adaptive container watcher configuration (`IS_DOCKER=true`, polling fallback interval 350ms, manual HTTP refresh route `POST /api/events/refresh`).
-  - Security hardening: Content Security Policy (CSP) headers, complete path sandboxing, automated regex secret scrubber masking API keys and PATs.
-  - Automated integration test suite validating Windows locks, Docker volume sync, WebGL switching, and circular detection accuracy.
-- **Addresses:** Zero-friction containerization, Security sandboxing, Multi-platform support.
-- **Avoids:** Pitfall 1 (Windows locks), Pitfall 2 (Docker volume sync), Pitfall 6 (Security path traversal & XSS), Pitfall 12 (Secret exposure).
+### Phase 5: Geometry Preview Station, Theme Customizer & Cross-Browser Verification
+**Rationale:** Capstone phase providing user-facing controls, real-time testing sandbox, and final verification across evergreen browsers, high-DPI scaling, and accessibility standards.  
+**Delivers:** `GeometryPreviewStation.tsx` (interactive sandbox modal/tab with tab matrix, card gallery, switchboard, caliper workbench, real-time cut/angle sliders, CSS token export), cross-browser validation (Chromium, Safari WebKit, Firefox), automated WCAG 2.1 AA / 2.2 contrast and focus audits, 125%/150% display scaling tests.  
+**Addresses:** Theme Customizer & Geometry Preview Station, Looks-Done-But-Isn't verification checklist.  
+**Avoids:** Pitfall 2 (WebKit Safari rendering bugs), Pitfall 6 (focus visibility), Pitfall 9 (contrast regressions).
 
 ---
 
 ### Phase Ordering Rationale
 
-- **Data Integrity Before Presentation (Phases 1–2 before 3–5):** Visualizers are only as reliable as their underlying data models. Establishing fault-tolerant AST parsing and the debounced real-time event pipeline first prevents rendering partial or corrupt state.
-- **Core Operational UI Before Complex Canvases (Phase 3 before 4, 7, 8):** The UI shell, theming engine, command palette, and markdown preview drawer establish the foundational state management (Zustand + TanStack Query) and design tokens utilized by all downstream canvas engines.
-- **2D Workflows Before 3D Universe (Phases 4–5 before Phase 8):** Daily developer triage occurs in 2D (Kanban, DAG, Gantt). 2D flows establish the canonical graph metrics, layouts, and filters before expanding into 3D spatial WebGL coordinates.
-- **Analytics & Collaboration Before 3D Polish (Phases 6–7 before Phase 8):** Graph cycle detection, bottleneck analysis, and SQLite sidecar comments enrich node metadata (e.g. node glow colors, badges, pin states) displayed in both 2D and 3D scenes.
-- **Hardening & Containerization at Completion (Phase 9):** Final container packaging and security sanitization wrap the fully assembled multi-engine system, ensuring all native and containerized edge cases are verified under realistic conditions.
-
----
+- **Dependency Order:** Tokens (Phase 1) $\rightarrow$ Primitives (Phase 2) $\rightarrow$ Audio Hardening (Phase 3) $\rightarrow$ Shell Integration (Phase 4) $\rightarrow$ Customizer & Verification (Phase 5).
+- **Zero Regression:** Primitives are developed and validated in isolation before modifying critical application shell components (`Header`, `ViewModeTabs`, `PlanInspectorDrawer`).
+- **Safety Gates:** Audio latency and GC leaks are addressed before wiring audio to dense shell events.
 
 ### Research Flags
 
-#### Phases Needing Deeper Research During Planning
-- **Phase 4 (2D Graph Engine):** Dynamic engine thresholding between React Flow and AntV G6 needs empirical benchmarking under React 19 to establish the exact node count cutoff (suggested 200–250 nodes) where SVG/DOM card overhead degrades 60fps pan/zoom.
-- **Phase 7 (SQLite Sidecar & AST Anchors):** Multi-tier AST anchor cascade (content hash $\rightarrow$ AST path $\rightarrow$ Levenshtein fuzzy window $\rightarrow$ orphan drawer) requires edge-case testing against aggressive LLM markdown rewrites.
-- **Phase 8 (3D Spatial Universe):** `@react-three/fiber` v9 and `3d-force-graph` Web Worker physics buffer transfers across React 19 concurrent boundaries require precise profiling to prevent canvas stutter and context recreation.
-
-#### Phases with Standard Patterns (Skip Research-Phase)
-- **Phase 1 (AST Parser Core):** Unified, remark-parse, remark-gfm, and gray-matter represent industry-standard markdown processing pipelines with mature patterns.
-- **Phase 2 (Fastify SSE / WebSocket):** Fastify plugin architecture, `@fastify/websocket`, and Server-Sent Events follow standard HTTP event streaming practices.
-- **Phase 3 (Tailwind v4 & shadcn/ui Shell):** Standard modern frontend application scaffolding using `@tailwindcss/vite` and Radix UI primitives.
-- **Phase 5 (Kanban & Gantt):** Kanban patterns using `@dnd-kit/react` and standard PERT/CPM critical path algorithms are mathematically well-defined.
+- **Phases needing deeper research during planning:** None. The research across STACK.md, FEATURES.md, ARCHITECTURE.md, and PITFALLS.md is exhaustive, backed by W3C specs, browser bug trackers, and codebase audits.
+- **Phases with standard patterns (skip research-phase):**
+  - **Phases 1–5:** All phases use established browser primitives, standard CSS custom properties, and React 19 component patterns documented in detail.
 
 ---
 
@@ -317,44 +138,35 @@ Phase 9: Hardening, Security & Containerization
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| **Stack** | **HIGH** | Node 22/24 LTS, Fastify 5, React 19, Vite 6, Tailwind CSS v4, and `@xyflow/react` v12 are verified with official documentation and active compatibility guides. R3F v9 and `@dnd-kit/react` compatibility details are context-verified. |
-| **Features** | **HIGH** | Specifications thoroughly reconcile developer operational needs (Kanban, Gantt, DAGs) with macroscopic spatial exploration (3D universe, betweenness centrality, sidecar collaboration) based on established tools (Linear, Obsidian, Cytoscape). |
-| **Architecture** | **HIGH** | Decoupled Hexagonal Reactive Observer architecture strictly honors `gsd-core` non-destructive boundaries, state machine contracts (ADR-1372, ADR-1817, ADR-3408), and high-frequency streaming performance standards. |
-| **Pitfalls** | **HIGH** | All 18 failure modes and edge cases are verified against real-world Node.js filesystem semantics (Windows locks), Docker virtualization limits (WSL2/VirtioFS inotify), Three.js WebGL context lifecycle specs, and OWASP path traversal standards. |
+| Stack | HIGH | Verified zero-dependency architecture; CSS Masking Module Level 1, React 19, Tailwind v4, Web Audio API standard. |
+| Features | HIGH | Complete specification of tri-modal mapping across all 11 themes, structural primitives, and shell adoption targets. |
+| Architecture | HIGH | Concrete implementation specs for dual-layer border engine, token cascade, decoupled modal shells, and component contracts. |
+| Pitfalls | HIGH | Deep technical analysis of clip-path border severance, backdrop-filter bugs, CLS layout shifts, focus rings, and audio thread bottlenecks with verified mitigations. |
 
-**Overall Confidence:** **HIGH**
+**Overall confidence:** HIGH
 
----
+### Gaps to Address
 
-### Gaps to Address During Implementation
-
-- **Dagre vs. Elk Layout Engine for React Flow:** Dagre is lightweight and sufficient for standard phase DAGs (<100 nodes), but complex multi-wave graphs with compound nodes may require Eclipse Layout Kernel (`elkjs`). Evaluate layout aesthetics and bundle weight during Phase 4.
-- **Browser-Specific WebGL Context Limits:** While Chromium and Firefox support 16 simultaneous WebGL contexts, Safari on iOS and older integrated GPUs may restrict origins to 8. The single-canvas pool pattern implemented in Phase 8 must be strictly enforced.
-- **Docker Host Notification Triggering:** While hybrid polling (`usePolling: true, interval: 350`) solves inotify dropouts inside containers, adding a lightweight CLI hook to `@opengsd/gsd-core` that calls `POST /api/events/refresh` will deliver true 0ms latency for containerized users.
+- **Safari WebKit Sub-Pixel Border Alignment:** Under certain non-integer DPRs (e.g. 1.25x or 1.5x on Windows, or pinch-zoom on macOS), sub-pixel rendering on `clip-path` can occasionally show a 0.5px hairline gap between the outer carrier and inner surface. Validate with sub-pixel padding tuning (`calc(var(--cut) - 0.5px)`) during Phase 2.
+- **Portal Tooltip Positioning:** Ensuring third-party or custom tooltips in modals always portal to `document.body` so that parent `clip-path` containers do not slice them off. Validate in Phase 4.
 
 ---
 
 ## Sources
 
-### Primary (HIGH Confidence)
-- **`@opengsd/gsd-core` Architecture Decisions:**
-  - `ADR-1372`: Canonical markdown-structure parsing — `markdown-sectionizer`
-  - `ADR-1577`: Untrusted-input boundary and injection blocking
-  - `ADR-1817`: `STATE.md` rebuild derivability contract
-  - `ADR-3408` / `ADR-3473`: Dual-source state precedence in `STATE.md`
-- **React Flow / xyflow Ecosystem:** React 19 and Tailwind v4 support validated via [React Flow Official Documentation](https://reactflow.dev) and `@xyflow/react` v12 release specifications.
-- **Three.js & WebGL Resource Contracts:** Object deallocation and WebGL context loss protocols validated via [Three.js Object Disposal Manual](https://threejs.org/docs/#manual/en/introduction/How-to-dispose-of-objects) and Khronos WebGL specification (`WEBGL_lose_context`).
-- **React Three Fiber v9:** React 19 concurrent migration guidelines verified via [R3F v9 Migration Guide](https://r3f.docs.pmnd.rs/tutorials/v9-migration-guide).
-- **Chokidar v4 & Node Filesystem:** Glob removal, fsevents deprecation, and atomic write mechanics verified via [Chokidar v4 Migration Notes](https://github.com/paulmillr/chokidar) and Node.js `fs` documentation.
-- **Fastify Ecosystem:** Fastify v5 plugin lifecycle and WebSocket protocols validated via [Fastify Documentation](https://fastify.dev).
+### Primary (HIGH confidence)
+- **W3C CSS Masking Module Level 1:** Specification for `clip-path`, `polygon()`, and coordinate resolution.
+- **W3C Web Audio API Recommendation:** AudioContext lifecycle, node scheduling, and voice release envelopes.
+- **W3C Web Content Accessibility Guidelines (WCAG) 2.2:** SC 1.4.3 (Contrast Minimum), SC 1.4.11 (Non-text Contrast), SC 2.4.7 (Focus Visible), SC 2.4.13 (Focus Appearance), SC 2.5.8 (Target Size Minimum).
+- **Chromium Issue Tracker (Blink / Skia):** Issues 1171852, 1092008, 1125219 (backdrop-filter and clip-path compositing).
+- **WebKit Bugzilla:** Bug 216782 (hardware acceleration dropouts with complex masks).
+- **`gsd-viz` Codebase Inspection:** `packages/web/src/index.css`, `theme-types.ts`, `telemetry-sound.ts`, `WipeoutCutBox.tsx`, `ViewModeTabs.tsx`, `Header.tsx`.
 
-### Secondary (MEDIUM Confidence)
-- **dnd-kit React 19 Rewrite:** Package migration from `@dnd-kit/core` to `@dnd-kit/react` verified via [dndkit.com guides](https://dndkit.com/react/guides/migration).
-- **Drizzle ORM Native SQLite Driver:** `drizzle-orm/node-sqlite` behavior with Node.js built-in `node:sqlite` verified via [Drizzle ORM Documentation](https://orm.drizzle.team).
-- **Network Analytics Algorithms:** Brandes' Betweenness Centrality ($O(V \cdot E)$), Kahn's algorithm, and Tarjan's SCC cycle detection verified via standard algorithmic literature and Cytoscape.js implementations.
-- **W3C Web Annotation Data Model:** Multi-tier AST anchoring and range selector fallback cascades verified via [W3C Annotation Architecture](https://www.w3.org/TR/annotation-model/).
-- **Docker Desktop Inotify Limitations:** VirtioFS and WSL2 9P cross-boundary event drops verified via Docker Desktop issue trackers (#6088, #4045).
+### Secondary (MEDIUM confidence)
+- **Arwes Sci-Fi UI Framework:** Procedural sci-fi SVG frames and animator lifecycles.
+- **The Designers Republic & Darren Wall (*WipEout: The Official History*):** Anti-gravity racing UI design language, 45° asymmetric chamfered box geometry, racing telemetry typography.
+- **Industrial CAD & SCADA Standards (ISO 128 / ANSI Y14.5):** Drafting conventions, hairline precision borders, crosshair calipers, dimension leader lines.
 
 ---
-*Research completed: 2026-11-10*  
-*Ready for roadmap: YES*
+*Research completed: 2026-11-24*  
+*Ready for roadmap: yes*  
