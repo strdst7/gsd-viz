@@ -1,22 +1,20 @@
 ---
-milestone: v1.1
-milestone_name: "Multi-Repo Hub & Wipeout Geometry Theme Engine"
+milestone: v1.2
+milestone_name: "Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine"
 status: passed
 audited: 2026-11-24
 phases_audited:
-  - 10-brand-asset-polish-geometric-theme-architecture
-  - 11-wipeout-ag-racing-component-primitives
-  - 12-multi-project-scanner-dynamic-switching-backend
-  - 13-wipeout-telemetry-layout-shell-views
-  - 14-fleet-overview-dashboard-multi-repo-hub-ui
-  - 15-wipeout-dual-mode-light-dark-theming
+  - 16-master-shell-unification-functional-parity
+  - 17-architectural-blueprint-cad-geometric-theme
+  - 18-neon-tokyo-geometric-theme
+  - 19-synthwave-telemetry-web-audio-synthesizer
 ---
 
-# Milestone v1.1 Audit: Multi-Repo Hub & Wipeout Geometry Theme Engine
+# Milestone v1.2 Audit: Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine
 
 ## 1. Executive Summary
 
-Milestone **v1.1 Multi-Repo Hub & Wipeout Geometry Theme Engine** has been audited against its original objectives, phase requirements, and integration criteria. All 6 planned phases (Phases 10 through 15) and 11 plans have been executed and verified. The comprehensive regression test suite (162 tests across `@gsd-viz/server`, `@gsd-viz/web`, and docker-compose configurations) passes with 100% success rate.
+Milestone **v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine** has been audited against its stated requirements and success criteria. All 4 planned phases (Phases 16 through 19) and 5 plans have been executed and verified. The full regression test suite (183 tests across `@gsd-viz/server`, `@gsd-viz/web`, and Docker Compose) passes with 100% success rate, and the production builds compile with zero TypeScript or Vite errors.
 
 ---
 
@@ -24,43 +22,30 @@ Milestone **v1.1 Multi-Repo Hub & Wipeout Geometry Theme Engine** has been audit
 
 | Requirement | Description | Target Phase | Status | Verification Evidence |
 | :--- | :--- | :---: | :---: | :--- |
-| **BRD-01** | Normalize master Affinity Designer SVG icon without transform matrix bloat | Phase 10 | **PASSED** | `brand/gsd-viz_icon_mark.svg` & `favicon.svg` normalized; verified in `brand-asset.test.ts`. |
-| **BRD-02** | Reusable `BrandIcon` component across TopBar & Header | Phase 10 | **PASSED** | Component mounted in `Header.tsx` and `WipeoutTopBar.tsx`; verified in test suite. |
-| **THM-01** | Structural geometric theme token engine (`--theme-clip-cut`, brackets) | Phase 10 | **PASSED** | CSS custom properties defined in `index.css` for geometric themes with fallback. |
-| **THM-02** | Register Wipeout AG-Racing theme with token cascade | Phase 10 | **PASSED** | Wipeout registered in `theme-types.ts` and `THEMES` array; verified in `theme-engine.test.ts`. |
-| **THM-03** | Non-regression verification for legacy standard themes | Phase 10 | **PASSED** | Standard themes (Obsidian, Paper, Cyberpunk, Blueprint, Terminal) unaffected. |
-| **WIP-01** | Load AG-racing fonts (Rajdhani, Barlow Condensed, Share Tech Mono) | Phase 11 | **PASSED** | Google Fonts imported in `index.html` and configured in `index.css` font families. |
-| **WIP-02** | Build Wipeout UI primitives (`WipeoutCutBox`, `HudBrackets`, `DottedMeter`, `DashedProgressBar`) | Phase 11 | **PASSED** | Primitives implemented in `packages/web/src/components/wipeout/`; verified in `wipeout-primitives.test.ts`. |
-| **WIP-03** | Web Audio telemetry sound synthesizer with mute toggle | Phase 11 | **PASSED** | Synthesizer in `telemetry-sound.ts`, muted by default; verified in test suite. |
-| **HUB-01** | Backend multi-project scanner service discovering `.planning/` directories | Phase 12 | **PASSED** | `ProjectScanner` in `packages/server/src/services/project-scanner.ts`; verified in `scanner.test.ts`. |
-| **HUB-02** | Extract metadata (milestone, phases, status, metrics) from discovered repos | Phase 12 | **PASSED** | Fast regex extraction from `PROJECT.md` and `STATE.md`; verified in `scanner.test.ts`. |
-| **HUB-03** | `WorkspaceManager` hot project switching without server restarts | Phase 12 | **PASSED** | `WorkspaceManager` re-binds chokidar and dispatches SSE; verified in `workspace-manager.test.ts`. |
-| **LAY-01** | Top Bar with brand mark, view title, release badge, and telemetry | Phase 13 | **PASSED** | `WipeoutTopBar.tsx` renders all telemetry readouts; verified in `wipeout-layout.test.ts`. |
-| **LAY-02** | Menu bar with chamfered tabs, sub-bar, and filter pills | Phase 13 | **PASSED** | `WipeoutNavBars.tsx` supports view switching and pill filters; verified in `wipeout-layout.test.ts`. |
-| **LAY-03** | Left Sidebar: Enterprise Modules, Speed Class, and Runtime Health | Phase 13 | **PASSED** | `WipeoutLeftSidebar.tsx` renders dynamic phase cards; verified in `wipeout-layout.test.ts`. |
-| **LAY-04** | Telemetry cluster with 3 KPI cards and specialized viewport framing | Phase 13 | **PASSED** | `WipeoutTelemetryCluster.tsx` hosts HUD brackets and viewports; verified in `wipeout-layout.test.ts`. |
-| **LAY-05** | Right Vessel HUD pop-out drawer with vector craft wireframe | Phase 13 | **PASSED** | `WipeoutVesselHud.tsx` toggleable via `[Tab]` hotkey; verified in `wipeout-layout.test.ts`. |
-| **LAY-06** | Bottom Status Bar with hotkeys and SSE connection pulse | Phase 13 | **PASSED** | `WipeoutBottomBar.tsx` displays event latency and hotkeys; verified in `wipeout-layout.test.ts`. |
-| **HUB-04** | Multi-Project Fleet Overview dashboard with status cards and search | Phase 14 | **PASSED** | `FleetOverview.tsx` & `FleetProjectCard.tsx` render responsive sector cards; verified in `fleet-overview.test.ts`. |
-| **HUB-05** | Workspace scanner modal with custom path input & recent roots | Phase 14 | **PASSED** | `WorkspaceScanModal.tsx` handles directory addition and hot-switching. |
-| **THM-04** | Rename light theme to `wipeout_light` with legacy `wipeout` alias | Phase 15 | **PASSED** | `theme-types.ts` registered with full backwards compatibility; verified in `theme-engine.test.ts`. |
-| **THM-05** | Inverted high-contrast `wipeout_dark` with pitch-black canvas and white borders | Phase 15 | **PASSED** | `[data-theme="wipeout_dark"]` tokens, drawer styles, and compliance with `THEME_GUIDELINE.md`. |
+| **SHL-01** | Unified Shell Container (`MasterLayout.tsx`) | Phase 16 | **PASSED** | Single shell in `App.tsx`; verified in `master-shell.test.ts`. |
+| **SHL-02** | Global Navigation & View Parity | Phase 16 | **PASSED** | All 10 views (`fleet`, `graph`, `3d`, `macro`, `grid`, `kanban`, `gantt`, `workload`, `tree`, `list`) functional across all themes. |
+| **SHL-03** | Universal Plan/Vessel HUD Inspector Drawer | Phase 16 | **PASSED** | Sliding drawer toggleable via `[Tab]` hotkey and header button across all themes. |
+| **SHL-04** | Global Telemetry Status Strip | Phase 16 | **PASSED** | `BottomTelemetryBar.tsx` displays real SSE state, latency, theme badge, and audio toggle. |
+| **SHL-05** | Universal Workspace Scanner Trigger | Phase 16 | **PASSED** | Workspace scan trigger prominently featured in `Header.tsx` across all themes. |
+| **THM-01** | Blueprint CAD Theme Tokens | Phase 17 | **PASSED** | Registered in `theme-types.ts` & `index.css`; verified in `blueprint-cad.test.ts`. |
+| **THM-02** | CAD Drafting Grid & Crosshairs | Phase 17 | **PASSED** | 24px grid pattern in `index.css` & `CadCrosshairs.tsx` primitive created. |
+| **THM-03** | Tokyo Trilogy Theme Tokens | Phase 18 | **PASSED** | Registered `tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`; verified in `tokyo-themes.test.ts`. |
+| **THM-04** | Japanese Telemetry Badges & Neon Styling | Phase 18 | **PASSED** | `TokyoTelemetryBadge.tsx` built with 6 status glyph pairings and neon borders. |
+| **THM-05** | ThemeSelector Catalog Integration | Phase 17 & 18 | **PASSED** | All 4 new themes registered in `THEMES` and selectable in UI. |
+| **SNT-01** | Dual-Oscillator Synthwave Audio Engine | Phase 19 | **PASSED** | Detuned saw+triangle and low-pass filter; verified in `synthwave-sound.test.ts`. |
+| **SNT-02** | Contextual Audio Cues | Phase 19 | **PASSED** | Cues for click, nav, phase arpeggio, victory chord swell, and alert sweep. |
+| **SNT-03** | Volume & Audio Control Persistence | Phase 19 | **PASSED** | Persisted in `localStorage` (`gsd_viz_sound_volume` and `gsd_viz_sound_enabled`). |
+| **SNT-04** | Global Audio Controls & Hotkey | Phase 19 | **PASSED** | Interactive volume/mute toggle in `BottomTelemetryBar.tsx` and hotkey `[M]`. |
+| **VER-01** | Unit & Component Test Coverage | Phase 16–19 | **PASSED** | 135/135 tests passing in `@gsd-viz/web`. |
+| **VER-02** | Theme Contrast & WCAG Compliance | Phase 17 & 18 | **PASSED** | WCAG AA compliance (> 4.5:1 text-on-surface) verified mathematically in test suites. |
+| **VER-03** | Zero Planning Directory Mutation | Phase 16–19 | **PASSED** | Zero writes performed to `.planning` markdown or frontmatter files during operation. |
 
 ---
 
-## 3. Cross-Phase Integration & E2E Verification
+## 3. Integration & E2E Verification
+- MasterLayout hot-swaps all themes dynamically while keeping active viewports mounted.
+- Fleet Overview, 2D Graph DAG, and 3D Universe remain fully interactive across all themes.
+- Web Audio synthesizer operates non-blockingly and respects mute state on start.
 
-1. **Multi-Repo Switching → Layout Reactivity**:
-   - Switching a project in `FleetOverview` calls `POST /api/projects/active`, re-anchors the Fastify file watcher and SQLite collab sidecar, broadcasts SSE `project:switched`, and rehydrates the Wipeout telemetry modules in real-time.
-2. **Dual-Mode Theme Switching**:
-   - `WipeoutTopBar` mounts `ThemeSelector variant="wipeout"`, allowing instantaneous toggling between `WIPEOUT_LIGHT`, `WIPEOUT_DARK`, and legacy themes with accompanying sound telemetry and full contrast compliance.
-3. **Automated Test Results**:
-   - `@gsd-viz/server`: **36 tests passed** (betweenness, anomaly detection, drift engine, collab DB, project scanner, workspace manager).
-   - `@gsd-viz/web`: **120 tests passed** (brand assets, 2D/3D layouts, fleet overview, telemetry clusters, theme engine).
-   - `compose`: **6 tests passed** (read-only mounts, security opts, volume persistence).
-
----
-
-## 4. Audit Verdict: PASSED (Ready for Archiving)
-
-Milestone v1.1 satisfies all definition-of-done criteria with 0 blocking gaps or deferred requirements. It is ready for final archiving via `/gsd-complete-milestone`.
+## 4. Audit Verdict
+**Status: PASSED** — Ready for milestone closeout and archival.
