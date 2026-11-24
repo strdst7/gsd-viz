@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
-import { Layers, CheckCircle2, CircleDashed, Clock, ChevronRight, FileText } from 'lucide-react';
+import { Layers, CheckCircle2, CircleDashed, Clock, ChevronRight, FileText, Plus } from 'lucide-react';
 import type { Status } from '@gsd-viz/shared';
 import { getPhaseContextDocumentPath } from '../../utils/plan-path.ts';
+import { CreatePhaseModal } from '../workbench/CreatePhaseModal.tsx';
+import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 
 function StatusBadge({ status }: { status: Status }) {
   switch (status) {
@@ -37,6 +39,7 @@ function StatusBadge({ status }: { status: Status }) {
 }
 
 export const Sidebar: React.FC = () => {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
   const selectMilestone = useProjectStore((s) => s.selectMilestone);
@@ -102,8 +105,20 @@ export const Sidebar: React.FC = () => {
         )}
 
         <div className="space-y-1">
-          <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] px-2 py-1">
-            Phases
+          <div className="flex items-center justify-between text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] px-2 py-1">
+            <span>Phases</span>
+            <button
+              type="button"
+              onClick={() => {
+                playTelemetrySound('click');
+                setIsCreateModalOpen(true);
+              }}
+              className="flex items-center space-x-1 p-1 rounded hover:bg-[var(--bg-muted)] text-[var(--accent-primary)] hover:opacity-90 transition-all cursor-pointer"
+              title="Add Roadmap Phase"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="text-[10px] capitalize">Add</span>
+            </button>
           </div>
 
           {phases.length === 0 ? (
@@ -167,6 +182,12 @@ export const Sidebar: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Create Phase Modal */}
+      <CreatePhaseModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+      />
     </aside>
   );
 };
