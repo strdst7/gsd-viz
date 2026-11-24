@@ -11,7 +11,7 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 ## Current State
 
 - **Latest Shipped Version:** v1.1 Multi-Repo Hub & Wipeout Geometry Theme Engine (Shipped 2026-11-24)
-- **Active Milestones:** v1.0 and v1.1 complete. Next cycle pending (`/gsd-new-milestone`).
+- **Active Milestone:** v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine
 
 <details>
 <summary>Shipped Milestone Details</summary>
@@ -36,14 +36,22 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 </details>
 
-## Next Milestone Goals (v1.2 Candidate Ideas)
+## Current Milestone: v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine
+
+**Goal:** Unify layout architecture across all themes with full functional parity (Fleet Overview, Vessel/Plan HUD, Telemetry status strip), implement bespoke Architectural Blueprint CAD & Neon Tokyo geometric themes, and deliver a synthwave-styled Web Audio telemetry synthesizer.
+
+**Target features:**
+- **Unified Master Shell Architecture**: Eliminate layout fragmentation between Wipeout and standard themes. Ensure all primary navigation tabs (Fleet Overview, 2D Graph, 3D Universe, Macro DAG, Kanban, Gantt, Workload, Tree, List), Plan/Vessel HUD inspector drawer, telemetry status strip, and workspace scanner triggers are accessible across all themes.
+- **Architectural Blueprint CAD Theme**: Technical drafting CAD aesthetic with drafting cyan grid, monospace/architectural font styling, drafting crosshairs, CAD dimension lines, and precision corner brackets.
+- **Neon Tokyo Theme**: Shinjuku midnight cyber aesthetic with vibrant neon magenta/cyan/amber glow, geometric chamfers, Japanese telemetry accents, and high-contrast dark surfaces.
+- **Synthwave Telemetry & Audio Synthesizer**: Web Audio synthesizer engine delivering rich, analog-inspired synthwave telemetry tones (navigation arps, chord swell phase transitions, alert sweeps, mute/volume persistence) replacing repetitive clicks.
+
+## Next Milestone Goals (v1.3 Candidate Ideas)
 
 1. **Bi-directional Phase & Task Actions**:
    - Trigger GSD workflows, simulate tasks, or add quick notes directly from the visual dashboard.
-2. **Additional Theme Implementations**:
-   - Architectural Blueprint CAD & Neon Tokyo themes with bespoke geometric layouts.
-3. **Enhanced Telemetry & Audio Synthesizer**:
-   - Expanded sound pack with contextual audio telemetry for phase completion and alerts.
+2. **Real-time Team Collaboration Broadcast**:
+   - Multi-user presence, cursor indicators, and live broadcast of phase comments via WebSocket/SSE.
 
 ## Context
 
@@ -56,3 +64,20 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 - **Tech Stack**: Frontend: React 19 + Vite + Tailwind CSS + React Flow / AntV G6 / Three.js. Backend: Fastify + TypeScript + SQLite.
 - **Portability**: Must build and run effortlessly via native Node/npm or Docker Compose.
 - **Data Integrity**: Under no circumstances should visualization or alerting corrupt `.planning` markdown or frontmatter files.
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
