@@ -90,7 +90,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 
 - [x] **Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades** - Support expanded ThemeGeometryTypes (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), custom clip-paths, borders, scanlines, and zero-CLS primitive upgrades. (completed 2026-11-25)
 - [x] **Phase 30: Authentic Thematic Refactoring of Existing Themes** - Overhaul `cyberpunk`, `terminal`, `paper`, `blueprint_cad`, `wipeout_light`, `wipeout_dark`, and `tokyo_*` to match their exact sample origins. (completed 2026-11-25)
-- [ ] **Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes** - Implement and register `imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, and `plc_factory`.
+- [x] **Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes** - Implement and register `imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, and `plc_factory`. (completed 2026-11-25)
 - [ ] **Phase 32: Bespoke Themed UI Controls & Tactile Elements** - Build specialized interactive themed controls (`VuMeter`, `AuditStampBadge`, `ChevronTicker`, `SpeakerGrille`, `RockerSwitch`).
 - [ ] **Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification** - Upgrade preview station for all 17 themes, run WCAG 2.2 AA contrast tests, CLS stability audits, and end-to-end theme switching test suites.
 
@@ -130,7 +130,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
   1. All 6 new themes are fully registered in `theme-types.ts`, `THEMES`, `VALID_THEMES`, and the theme selector UI.
   2. Each new theme features complete CSS custom token definitions in `index.css` matching the color palette, fonts, and geometry of its sample file.
   3. Users can switch between all 17 themes seamlessly without runtime errors or missing CSS properties.
-**Plans**: 2 plans
+**Plans**: 2/2 plans complete
 **UI hint**: yes
 
 ### Phase 32: Bespoke Themed UI Controls & Tactile Elements
@@ -169,6 +169,6 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete    | 2026-11-25 |
 | 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 2/2 | Complete    | 2026-11-25 |
-| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 0/2 | Not Started | — |
+| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 2/2 | Complete    | 2026-11-25 |
 | 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 0/2 | Not Started | — |
 | 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | v1.5 | 0/2 | Not Started | — |
