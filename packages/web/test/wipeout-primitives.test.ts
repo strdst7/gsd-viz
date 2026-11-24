@@ -16,6 +16,7 @@ import {
   setSoundEnabled,
   isSoundEnabled,
   toggleSound,
+  resetAudioContextForTesting,
 } from '../src/components/wipeout/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -224,6 +225,18 @@ describe('Wipeout AG-Racing Primitives & Telemetry Systems (WIP-01, WIP-02, WIP-
       const mockGainNode = {
         gain: {
           setValueAtTime: () => {},
+          linearRampToValueAtTime: () => {},
+          exponentialRampToValueAtTime: () => {},
+        },
+        connect: () => {},
+        disconnect: () => {},
+      };
+
+      const mockFilterNode = {
+        type: 'lowpass',
+        Q: { setValueAtTime: () => {} },
+        frequency: {
+          setValueAtTime: () => {},
           exponentialRampToValueAtTime: () => {},
         },
         connect: () => {},
@@ -233,6 +246,9 @@ describe('Wipeout AG-Racing Primitives & Telemetry Systems (WIP-01, WIP-02, WIP-
       const mockOscillator = {
         type: 'sine',
         frequency: {
+          setValueAtTime: () => {},
+        },
+        detune: {
           setValueAtTime: () => {},
         },
         connect: () => {},
@@ -253,9 +269,10 @@ describe('Wipeout AG-Racing Primitives & Telemetry Systems (WIP-01, WIP-02, WIP-
           destination: {},
           createGain: () => {
             createdGain = true;
-            return mockGainNode;
+            return { ...mockGainNode };
           },
-          createOscillator: () => mockOscillator,
+          createOscillator: () => ({ ...mockOscillator }),
+          createBiquadFilter: () => ({ ...mockFilterNode }),
           resume: async () => {},
         };
       };
@@ -267,6 +284,7 @@ describe('Wipeout AG-Racing Primitives & Telemetry Systems (WIP-01, WIP-02, WIP-
       };
 
       try {
+        resetAudioContextForTesting();
         setSoundEnabled(true);
         playTelemetrySound('alert');
         assert.ok(createdGain, 'Must create gain node');

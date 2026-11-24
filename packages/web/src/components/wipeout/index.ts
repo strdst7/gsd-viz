@@ -24,6 +24,7 @@ export {
   setSoundEnabled,
   isSoundEnabled,
   toggleSound,
+  resetAudioContextForTesting,
 } from './telemetry-sound.ts';
 export type { TelemetrySoundType, SoundProfile } from './telemetry-sound.ts';
 
