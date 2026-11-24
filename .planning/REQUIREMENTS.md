@@ -1,36 +1,72 @@
-# Requirements — Milestone v1.3: Poly-Harness Command Center, Health Station & Workflow Bridge
+# Requirements — Milestone v1.4: Morphological Theme Engine & Structural Component Geometry
 
-## Overview
-Milestone v1.3 elevates `gsd-viz` from an observational telemetry dashboard into an active cockpit and bridge for poly-harness vibe-coding. It enables seamless orchestration between diverse AI coding harnesses (Antigravity, Claude Code, OpenCode, Pi, Ilmucode) via non-invasive clipboard payload bridging, deterministic GSD state operations, deep git/harness provenance tracking, and an automated GSD Health Doctor.
+## Milestone Goal
 
----
-
-## Functional Requirements
-
-### 1. GSD Health Station & Diagnostics
-- **REQ-HLTH-01**: Backend endpoint `/api/health/diagnostics` that invokes `gsd-tools check` subcommands (`verify-schema-drift`, `verify-codebase-drift`, `verify-context-drift`, `gap-analysis`, `audit-open`) and aggregates results into a structured JSON diagnostic report.
-- **REQ-HLTH-02**: Frontend Health Station view/modal displaying an overall "Project Health Score" (0–100), drift indicators, broken dependency warnings, and orphan phase/plan alerts.
-- **REQ-HLTH-03**: 1-click deterministic remediation actions for safe, non-destructive filesystem fixes (e.g. re-running `state-snapshot`, clearing orphaned plan caches, re-indexing).
-
-### 2. Contextual Action Palette & 1-Click Payload Bridge
-- **REQ-ACT-01**: Backend endpoint `/api/actions/recommendations` that runs `gsd-tools smart-entry` and analyzes current phase/plan completion to recommend the next 1–3 logical GSD workflow steps.
-- **REQ-ACT-02**: Universal Action Command Palette accessible via keyboard shortcut (`[Ctrl+K]` / `[Cmd+K]`) or HUD action button across all views and themes.
-- **REQ-ACT-03**: 1-click clipboard payload generator that prepares exact, fully-formed GSD slash commands (e.g. `/gsd-plan-phase 20`, `/gsd-execute-phase 20`, `/gsd-code-review`) and prompt arguments.
-- **REQ-ACT-04**: Interactive copy confirmation with visual HUD status toast and optional synthwave audio cue (`click`/`phase`) informing the user the prompt is ready to paste into any active agent harness.
-
-### 3. Multi-Harness Flight Recorder & Git Provenance
-- **REQ-PROV-01**: Backend git provenance scanner that parses commit messages, author signatures, and GSD phase logs to detect which AI harness executed each commit/phase (e.g. Antigravity, OpenCode, Claude Code, Pi, Ilmucode, Manual).
-- **REQ-PROV-02**: Harness Badges and timeline filter in the MasterLayout and Plan Inspector Drawer showing the exact agent provenance for each plan, phase, and git commit.
-- **REQ-PROV-03**: Flight Recorder view displaying a chronological event stream of all agent activities, phase transitions, and milestone achievements across the project lifecycle.
-
-### 4. Visual Phase & Milestone Workbench
-- **REQ-WKB-01**: Backend REST endpoints to execute deterministic GSD mutations via `gsd-tools` (e.g. `phase add <name>`, `phase insert <num> <name>`, `phase complete <num>`).
-- **REQ-WKB-02**: UI controls in Kanban, 2D Graph, and Macro DAG to add or insert a phase directly from the canvas with instant SSE-driven reactive UI updates.
-- **REQ-WKB-03**: Safety confirmation dialog before any roadmap or phase filesystem mutation to prevent unintended changes to `.planning/ROADMAP.md`.
+Transform `gsd-viz` from color-token switching into a true physical and morphological design system across all 11 themes with zero new runtime dependencies. Introduce responsive polygon cuts, razor-sharp twin-layer borders, skeuomorphic mechanical switches, and precision CAD calipers while strictly preventing layout shifts, visual clipping artifacts, and accessibility regressions.
 
 ---
 
-## Non-Functional Requirements
-- **NFR-SEC-01**: Zero unauthorized process injection — all workflow dispatches to LLM agents must be mediated via user clipboard/prompt bridge, strictly respecting external desktop sandbox boundaries.
-- **NFR-PERF-01**: Diagnostic checks and git provenance scanning must be debounced and cached so large git histories do not degrade real-time SSE telemetry latency (<50ms response for cached reads).
-- **NFR-THEME-01**: All new components (Health Station, Action Palette, Flight Recorder, Workbench Modals) must fully adhere to the Unified `MasterLayout` and render flawlessly across all 11 visual themes (Wipeout, Tokyo Trilogy, Blueprint CAD, Cyberpunk, etc.).
+## Requirements
+
+### 1. Geometry Architecture & Token Foundation (GEO)
+- [ ] **REQ-GEO-01**: Root `data-geometry` attribute (`standard`, `chamfered`, `technical`, `cad`) on `<html>` dynamically driven by active theme selection.
+- [ ] **REQ-GEO-02**: CSS custom properties for geometric cuts (`--theme-clip-cut`), border widths, safe padding slots, and corner brackets declared in `index.css`.
+- [ ] **REQ-GEO-03**: Spatial layout bounding envelopes (`h-14`, `h-10`) to guarantee zero Cumulative Layout Shift (CLS) when switching between disparate theme geometries.
+
+### 2. Polymorphic Component Primitives Suite (PRIM)
+- [ ] **REQ-PRIM-01**: Implement `PolygonTab` with asymmetric 45° cut angles, status notches, indicator pips, and responsive wrapping in `packages/web/src/components/ui/morph/`.
+- [ ] **REQ-PRIM-02**: Implement `ChamferCard` using twin-layer nested `clip-path` inset rendering for razor-sharp continuous 1px/2px borders across arbitrary aspect ratios.
+- [ ] **REQ-PRIM-03**: Implement `MechanicalToggle` (Operate/Read mode switch & audio toggle) with 3D skeuomorphic bevels, knurled grip, LED jewel lamp, and tactile press displacement.
+- [ ] **REQ-PRIM-04**: Implement `HudFrame` & `CadCrosshairs` with precision corner brackets (`┌ ┘`), crosshair calipers, and dimension ticks for Technical and CAD themes.
+- [ ] **REQ-PRIM-05**: Implement `DiagnosticCallout` with 45° angled leader lines and micro-telemetry status badges.
+
+### 3. Telemetry Audio Engine Hardening (AUD)
+- [ ] **REQ-AUD-01**: 60ms hover debounce and 4-voice concurrency limiter in `telemetry-sound.ts` to prevent audio crackle and GC pauses during rapid interaction.
+- [ ] **REQ-AUD-02**: Dedicated mechanical switch sound profile with sub-16ms dual-tone actuation on `onPointerDown` and latch release on `onPointerUp`.
+
+### 4. Pervasive Shell Adoption (SHL)
+- [ ] **REQ-SHL-01**: Refactor `ViewModeTabs.tsx` to adopt `PolygonTab`, eliminating legacy hardcoded theme checks.
+- [ ] **REQ-SHL-02**: Refactor `PlanInspectorDrawer.tsx` and `BottomTelemetryBar.tsx` with `ChamferCard` and `HudFrame` borders.
+- [ ] **REQ-SHL-03**: Upgrade modal shells (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`) with decoupled visual backgrounds to prevent popover and tooltip clipping.
+
+### 5. Geometry Preview Station & Verification (STN)
+- [ ] **REQ-STN-01**: Interactive Geometry Preview Station within `ThemeSelector.tsx` to inspect live primitives, test switch actuation, and toggle geometry profiles.
+- [ ] **REQ-STN-02**: Automated test coverage verifying `:focus-visible` polygon focus rings, WCAG 2.2 target sizes, and theme geometry switching.
+
+---
+
+## Future Requirements (Deferred to v1.5+)
+
+- **REQ-FUT-01**: Real-time team presence and remote cursors broadcast via WebSocket/SSE.
+- **REQ-FUT-02**: Hardware-accelerated minimap viewport navigation for 2D Plan and Macro graphs.
+- **REQ-FUT-03**: User-customizable polygon cut depths and custom angle sliders in UI settings.
+
+---
+
+## Out of Scope
+
+- 3D WebGL cosmos node morphology changes (Three.js instanced meshes remain unchanged).
+- CSS Canvas 2D card rendering (rejected due to text accessibility and memory overhead).
+- Third-party heavy animation libraries (Framer Motion / Arwes rejected to preserve zero bundle weight and avoid React 19 incompatibilities).
+
+---
+
+## Traceability
+
+| Requirement | Phase | Status |
+|:---|:---|:---:|
+| REQ-GEO-01 | Phase 24 | Pending |
+| REQ-GEO-02 | Phase 24 | Pending |
+| REQ-GEO-03 | Phase 24 | Pending |
+| REQ-PRIM-01 | Phase 25 | Pending |
+| REQ-PRIM-02 | Phase 25 | Pending |
+| REQ-PRIM-03 | Phase 25 | Pending |
+| REQ-PRIM-04 | Phase 25 | Pending |
+| REQ-PRIM-05 | Phase 25 | Pending |
+| REQ-AUD-01 | Phase 26 | Pending |
+| REQ-AUD-02 | Phase 26 | Pending |
+| REQ-SHL-01 | Phase 27 | Pending |
+| REQ-SHL-02 | Phase 27 | Pending |
+| REQ-SHL-03 | Phase 27 | Pending |
+| REQ-STN-01 | Phase 28 | Pending |
+| REQ-STN-02 | Phase 28 | Pending |
