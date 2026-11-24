@@ -5,7 +5,7 @@ import {
   isSoundEnabled,
   playTelemetrySound,
 } from '../wipeout/telemetry-sound.ts';
-import { Volume2, VolumeX, Radio, Terminal, Keyboard } from 'lucide-react';
+import { Volume2, VolumeX, Radio } from 'lucide-react';
 
 export interface BottomTelemetryBarProps {
   onToggleHud?: () => void;
@@ -24,13 +24,6 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
     activeTheme === 'wipeout' ||
     activeTheme === 'wipeout_light' ||
     activeTheme === 'wipeout_dark';
-
-  const isDark =
-    activeTheme === 'wipeout_dark' ||
-    activeTheme === 'obsidian' ||
-    activeTheme === 'cyberpunk' ||
-    activeTheme === 'blueprint' ||
-    activeTheme === 'terminal';
 
   const isConnected = connectionState === 'connected';
 

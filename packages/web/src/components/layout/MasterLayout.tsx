@@ -29,7 +29,6 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
   onOpenPalette,
   className = '',
 }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
   const [activeView, setActiveView] = useState<ViewMode>('graph');
   const [isHudOpen, setIsHudOpen] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);

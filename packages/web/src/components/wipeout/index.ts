@@ -26,7 +26,7 @@ export {
   toggleSound,
   resetAudioContextForTesting,
 } from './telemetry-sound.ts';
-export type { TelemetrySoundType, SoundProfile } from './telemetry-sound.ts';
+export type { TelemetrySoundType } from './telemetry-sound.ts';
 
 // Wipeout Enterprise Telemetry Layout Frame Components (Phase 13, LAY-01 - LAY-06)
 export { WipeoutTopBar } from './layout/WipeoutTopBar.tsx';

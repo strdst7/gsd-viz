@@ -2,13 +2,9 @@ import React from 'react';
 import type { Plan } from '@gsd-viz/shared';
 import { useProjectStore } from '../../store/project-store.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
-import { WipeoutCutBox } from '../wipeout/WipeoutCutBox.tsx';
-import { HudBrackets } from '../wipeout/HudBrackets.tsx';
-import { TechBorderCorners } from '../wipeout/TechBorderCorners.tsx';
-import { DottedMeter } from '../wipeout/DottedMeter.tsx';
 import { DashedProgressBar } from '../wipeout/DashedProgressBar.tsx';
 import { getPlanDocumentPath } from '../../utils/plan-path.ts';
-import { X, FileText, CheckCircle2, Clock, AlertTriangle, ShieldCheck, Cpu } from 'lucide-react';
+import { X, FileText, CheckCircle2, Clock, Cpu } from 'lucide-react';
 
 export interface PlanInspectorDrawerProps {
   isOpen: boolean;
@@ -28,12 +24,6 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
     activeTheme === 'wipeout' ||
     activeTheme === 'wipeout_light' ||
     activeTheme === 'wipeout_dark';
-  const isDark =
-    activeTheme === 'wipeout_dark' ||
-    activeTheme === 'obsidian' ||
-    activeTheme === 'cyberpunk' ||
-    activeTheme === 'blueprint' ||
-    activeTheme === 'terminal';
 
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
@@ -182,7 +172,7 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
                   <span className="font-bold">{taskCompletionPct}%</span>
                 </div>
                 {isGeometric ? (
-                  <DashedProgressBar progress={taskCompletionPct} height={8} />
+                  <DashedProgressBar percentage={taskCompletionPct} height={8} />
                 ) : (
                   <div className="w-full bg-[var(--bg-muted)] rounded-full h-2 overflow-hidden">
                     <div
@@ -223,10 +213,10 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
                           <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{task.title || task.id}</p>
-                          {task.description && (
+                          <p className="font-medium truncate">{task.name || task.id}</p>
+                          {task.action && (
                             <p className="text-[11px] text-[var(--text-muted)] line-clamp-2">
-                              {task.description}
+                              {task.action}
                             </p>
                           )}
                         </div>

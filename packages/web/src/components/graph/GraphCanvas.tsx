@@ -128,7 +128,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         onNodeSelect?.(plan);
 
         // Mitigation T-02-06: Construct canonical relative path inside .planning/phases
-        const phaseSlug = phase.slug || `0${phase.number}`.slice(-2);
+        const phaseSlug = phase?.slug || (phase?.number ? `0${phase.number}`.slice(-2) : 'phase');
         const planDocPath = getPlanDocumentPath(phaseSlug, plan.id);
         openDocument(planDocPath);
       }

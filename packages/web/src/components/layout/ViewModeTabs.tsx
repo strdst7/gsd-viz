@@ -63,13 +63,6 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
     activeTheme === 'wipeout_light' ||
     activeTheme === 'wipeout_dark';
 
-  const isDark =
-    activeTheme === 'wipeout_dark' ||
-    activeTheme === 'obsidian' ||
-    activeTheme === 'cyberpunk' ||
-    activeTheme === 'blueprint' ||
-    activeTheme === 'terminal';
-
   const handleTabClick = (id: ViewMode) => {
     playTelemetrySound('nav');
     onViewChange(id);
@@ -95,17 +88,15 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
                 key={tab.id}
                 as="button"
                 cutSize={6}
-                inverted={isActive}
-                borderWidth={isActive ? 2 : 1}
                 onClick={() => handleTabClick(tab.id)}
                 className={`px-3 py-1 text-xs font-condensed font-bold tracking-wider uppercase transition-all cursor-pointer ${
                   isActive
                     ? isWipeoutDark
-                      ? 'bg-white text-black border-white shadow-md'
-                      : 'bg-black text-white border-black shadow-md'
+                      ? 'bg-white text-black border-2 border-white shadow-md'
+                      : 'bg-black text-white border-2 border-black shadow-md'
                     : isWipeoutDark
-                    ? 'hover:bg-white/10 text-gray-300 border-white/20'
-                    : 'hover:bg-black/10 text-gray-700 border-black/20'
+                    ? 'hover:bg-white/10 text-gray-300 border border-white/20'
+                    : 'hover:bg-black/10 text-gray-700 border border-black/20'
                 }`}
               >
                 <span className="flex items-center space-x-1.5">

@@ -211,7 +211,7 @@ describe('Wipeout AG-Racing Primitives & Telemetry Systems (WIP-01, WIP-02, WIP-
         playTelemetrySound('hover');
         playTelemetrySound('pass');
         playTelemetrySound('error');
-        playTelemetrySound(880, 'sine', 0.05);
+        playTelemetrySound('click');
       }, 'playTelemetrySound must never throw even when Web Audio is missing');
       setSoundEnabled(false);
     });
