@@ -38,12 +38,24 @@ function StatusBadge({ status }: { status: Status }) {
 
 export const Sidebar: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
+  const selectMilestone = useProjectStore((s) => s.selectMilestone);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const selectPhase = useProjectStore((s) => s.selectPhase);
   const openDocument = useProjectStore((s) => s.openDocument);
 
-  const phases = projectSnapshot?.phases || [];
+  const allPhases = projectSnapshot?.phases || [];
   const milestones = projectSnapshot?.milestones || [];
+
+  const activeMilestone =
+    milestones.find((m) => m.id === selectedMilestoneId) ||
+    milestones.find((m) => m.status === 'in-progress') ||
+    milestones[milestones.length - 1];
+
+  const phases =
+    activeMilestone && activeMilestone.phases.length > 0
+      ? activeMilestone.phases
+      : allPhases;
 
   return (
     <aside className="w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col h-full select-none transition-colors duration-150">
@@ -63,20 +75,29 @@ export const Sidebar: React.FC = () => {
             <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] px-2 py-1">
               Milestones
             </div>
-            {milestones.map((m) => (
-              <div
-                key={m.id}
-                className="px-2.5 py-1.5 rounded-md bg-[var(--bg-muted)] border border-[var(--border-subtle)] flex items-center justify-between text-xs"
-              >
-                <div className="flex flex-col truncate">
-                  <span className="font-medium text-[var(--text-primary)] truncate">{m.name}</span>
-                  {m.version && (
-                    <span className="text-[10px] text-[var(--text-muted)] font-mono">{m.version}</span>
-                  )}
-                </div>
-                <StatusBadge status={m.status} />
-              </div>
-            ))}
+            {milestones.map((m) => {
+              const isSelected = (activeMilestone?.id === m.id);
+              return (
+                <button
+                  type="button"
+                  key={m.id}
+                  onClick={() => selectMilestone(m.id)}
+                  className={`w-full text-left px-2.5 py-1.5 rounded-md border flex items-center justify-between text-xs cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'bg-[var(--accent-glow)] border-[var(--accent-primary)] text-[var(--text-primary)] font-semibold'
+                      : 'bg-[var(--bg-muted)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'
+                  }`}
+                >
+                  <div className="flex flex-col truncate pr-2">
+                    <span className="truncate">{m.name}</span>
+                    {m.version && (
+                      <span className="text-[10px] text-[var(--text-muted)] font-mono">{m.version}</span>
+                    )}
+                  </div>
+                  <StatusBadge status={m.status} />
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -97,9 +118,8 @@ export const Sidebar: React.FC = () => {
               const completedPlansCount = phase.plans?.filter((p) => p.status === 'completed').length || 0;
 
               return (
-                <button
+                <div
                   key={phaseKey}
-                  type="button"
                   onClick={() => selectPhase(phaseKey)}
                   className={`w-full text-left rounded-lg p-2.5 transition-all flex flex-col gap-1.5 border cursor-pointer ${
                     isSelected
@@ -141,7 +161,7 @@ export const Sidebar: React.FC = () => {
                       {completedPlansCount}/{plansCount} plans
                     </span>
                   </div>
-                </button>
+                </div>
               );
             })
           )}

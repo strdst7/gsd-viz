@@ -172,11 +172,23 @@ describe('Fleet Overview & Project Hub Tests (HUB-04, HUB-05)', () => {
       React.createElement(FleetOverview, {})
     );
 
-    assert.ok(overviewHtml.includes('FLEET VESSELS'), 'Renders Fleet Vessels KPI tile');
-    assert.ok(overviewHtml.includes('ACTIVE SECTOR'), 'Renders Active Sector KPI tile');
-    assert.ok(overviewHtml.includes('FLEET COMPLETION'), 'Renders Fleet Completion KPI tile');
+    assert.ok(
+      overviewHtml.includes('WORKSPACES') || overviewHtml.includes('FLEET VESSELS'),
+      'Renders Workspaces KPI tile'
+    );
+    assert.ok(
+      overviewHtml.includes('ACTIVE WORKSPACE') || overviewHtml.includes('ACTIVE SECTOR'),
+      'Renders Active Workspace KPI tile'
+    );
+    assert.ok(
+      overviewHtml.includes('OVERALL PROGRESS') || overviewHtml.includes('FLEET COMPLETION'),
+      'Renders Overall Progress KPI tile'
+    );
     assert.ok(overviewHtml.includes('REPOSITORIES'), 'Displays total repositories counter');
-    assert.ok(overviewHtml.includes('SCAN SECTORS'), 'Displays SCAN SECTORS button');
+    assert.ok(
+      overviewHtml.includes('SCAN SECTORS') || overviewHtml.includes('SCAN WORKSPACES'),
+      'Displays SCAN button'
+    );
 
     // Verify all 3 project cards are initially rendered in static markup
     assert.ok(overviewHtml.includes('gsd-viz'));
@@ -185,25 +197,45 @@ describe('Fleet Overview & Project Hub Tests (HUB-04, HUB-05)', () => {
   });
 
   it('Test 5: Hot switching dispatches POST /api/projects/active and sets isSwitching state', async () => {
-    let requestedUrl = '';
-    let requestedMethod = '';
-    let requestedBody: any = null;
+    const requestedCalls: Array<{ url: string; method: string; body: any }> = [];
 
     globalThis.fetch = (async (url: string, init?: RequestInit) => {
-      requestedUrl = url;
-      requestedMethod = init?.method || 'GET';
-      requestedBody = init?.body ? JSON.parse(init.body as string) : null;
+      requestedCalls.push({
+        url,
+        method: init?.method || 'GET',
+        body: init?.body ? JSON.parse(init.body as string) : null,
+      });
+
+      if (url === '/api/projects/active') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            project: {
+              ...sampleProjects[1],
+              path: 'C:/Users/Dev/araharah',
+            },
+          }),
+        } as any;
+      }
+
+      if (url === '/api/project') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            projectName: 'araharah',
+            phases: [{ slug: '01-prep', number: 1, name: 'Prep', plans: [] }],
+            milestones: [{ id: 'v1.0', name: 'v1.0', phases: [] }],
+          }),
+        } as any;
+      }
 
       return {
         ok: true,
         status: 200,
-        json: async () => ({
-          success: true,
-          project: {
-            ...sampleProjects[1],
-            path: 'C:/Users/Dev/araharah',
-          },
-        }),
+        json: async () => ({}),
       } as any;
     }) as any;
 
@@ -212,9 +244,10 @@ describe('Fleet Overview & Project Hub Tests (HUB-04, HUB-05)', () => {
 
     const result = await switchPromise;
     assert.equal(result, true, 'switchActiveProject resolves to true');
-    assert.equal(requestedUrl, '/api/projects/active');
-    assert.equal(requestedMethod, 'POST');
-    assert.equal(requestedBody?.path, 'C:/Users/Dev/araharah');
+    const activeCall = requestedCalls.find((c) => c.url === '/api/projects/active');
+    assert.ok(activeCall, 'POST /api/projects/active was dispatched');
+    assert.equal(activeCall.method, 'POST');
+    assert.equal(activeCall.body?.path, 'C:/Users/Dev/araharah');
     assert.equal(useProjectStore.getState().activeProjectRoot, 'C:/Users/Dev/araharah');
   });
 });

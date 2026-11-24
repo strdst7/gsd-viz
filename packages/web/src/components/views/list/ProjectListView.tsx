@@ -37,6 +37,8 @@ export const ProjectListView: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const openDocument = useProjectStore((s) => s.openDocument);
   const simulatedPlanStatuses = useProjectStore((s) => s.simulatedPlanStatuses);
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -153,31 +155,45 @@ export const ProjectListView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${isWipeout ? 'bg-[#f7f9fb] text-black' : ''}`}>
       {/* Search and Facet Bar */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3 shadow-sm">
+      <div
+        className={`p-4 space-y-3 shadow-sm ${
+          isWipeout
+            ? 'bg-white border-2 border-black rounded-none'
+            : 'rounded-xl border border-slate-800 bg-slate-900/60'
+        }`}
+      >
         <div className="flex flex-col md:flex-row gap-3">
           {/* Search query box */}
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <Search className={`absolute left-3 top-2.5 h-4 w-4 ${isWipeout ? 'text-neutral-500' : 'text-slate-500'}`} />
             <input
               type="text"
               placeholder="Search plans, tasks, or phase names..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/80 focus:ring-1 focus:ring-cyan-500/50"
+              className={`w-full text-xs pl-9 pr-3 py-1.5 focus:outline-none ${
+                isWipeout
+                  ? 'bg-neutral-100 border-2 border-black text-black placeholder-neutral-500 font-mono-tech uppercase focus:border-[#ff001e]'
+                  : 'bg-slate-950 border border-slate-800 rounded-lg text-white placeholder-slate-500 focus:border-cyan-500/80 focus:ring-1 focus:ring-cyan-500/50'
+              }`}
             />
           </div>
 
           {/* Phase Filter dropdown */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400 flex items-center gap-1">
-              <Filter className="h-3 w-3" /> Phase:
+            <span className={`text-xs flex items-center gap-1 ${isWipeout ? 'text-black font-bold font-mono-tech' : 'text-slate-400'}`}>
+              <Filter className={`h-3 w-3 ${isWipeout ? 'text-[#ff001e]' : ''}`} /> Phase:
             </span>
             <select
               value={selectedPhase}
               onChange={(e) => setSelectedPhase(e.target.value)}
-              className="bg-slate-950 border border-slate-800 text-xs text-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-cyan-500/80"
+              className={`text-xs px-2.5 py-1.5 focus:outline-none ${
+                isWipeout
+                  ? 'bg-neutral-100 border-2 border-black text-black font-bold font-mono-tech'
+                  : 'bg-slate-950 border border-slate-800 text-slate-300 rounded-lg focus:border-cyan-500/80'
+              }`}
             >
               <option value="all">All Phases</option>
               {phaseOptions.map((opt) => (
@@ -190,10 +206,16 @@ export const ProjectListView: React.FC = () => {
         </div>
 
         {/* Facet Chips: Status & Waves */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/60">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 pt-1 border-t ${
+            isWipeout ? 'border-neutral-200' : 'border-slate-800/60'
+          }`}
+        >
           {/* Status chips */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-slate-400 uppercase font-semibold mr-1">Status:</span>
+            <span className={`text-[11px] uppercase font-semibold mr-1 ${isWipeout ? 'text-neutral-600 font-mono-tech' : 'text-slate-400'}`}>
+              Status:
+            </span>
             {STATUS_OPTIONS.map((opt) => {
               const isActive = selectedStatus === opt.id;
               return (
@@ -201,10 +223,14 @@ export const ProjectListView: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => setSelectedStatus(opt.id)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
                     isActive
-                      ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                      : 'bg-slate-800/60 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                      ? isWipeout
+                        ? 'bg-black text-white font-bold'
+                        : 'rounded-full bg-cyan-500 text-slate-950 font-bold shadow-sm'
+                      : isWipeout
+                      ? 'bg-neutral-100 border border-neutral-300 text-black hover:border-black'
+                      : 'rounded-full bg-slate-800/60 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                   }`}
                 >
                   {opt.label}

@@ -83,6 +83,49 @@ export function parseRoadmap(content: string): ParsedRoadmap {
           });
         }
       }
+    } else if (node.type === 'table' && currentSection.includes('phases') && !currentPhaseDetail) {
+      // Table format: | # | Phase | Goal | Requirements | Success Criteria |
+      // Header check
+      const rows = node.children || [];
+      if (rows.length > 1) {
+        const headerRow = rows[0];
+        const headerCells = (headerRow.children || []).map((c: any) => extractText(c).trim().toLowerCase());
+        const numIdx = headerCells.findIndex((c: string) => c === '#' || c === 'phase #' || c === 'phase');
+        const nameIdx = headerCells.findIndex((c: string) => c === 'phase' || c === 'name' || c === 'phase name');
+        const goalIdx = headerCells.findIndex((c: string) => c === 'goal' || c === 'description');
+        const reqIdx = headerCells.findIndex((c: string) => c === 'requirements' || c === 'reqs');
+
+        // If num and name are identical index (e.g. column named 'Phase'), disambiguate
+        const actualNumIdx = numIdx !== -1 ? numIdx : 0;
+        const actualNameIdx = nameIdx !== -1 && nameIdx !== actualNumIdx ? nameIdx : 1;
+
+        for (let i = 1; i < rows.length; i++) {
+          const cells = (rows[i].children || []).map((c: any) => extractText(c).trim());
+          const rawNum = cells[actualNumIdx];
+          if (!rawNum) continue;
+
+          // Strip non-alphanumeric except hyphen/dot e.g. "10" or "Phase 10"
+          const cleanNumMatch = rawNum.match(/([0-9A-Za-z_.-]+)/);
+          const cleanNumStr = cleanNumMatch ? cleanNumMatch[1] : rawNum;
+          const phaseNum = isNaN(Number(cleanNumStr)) ? cleanNumStr : Number(cleanNumStr);
+
+          const phaseName = cells[actualNameIdx] || `Phase ${cleanNumStr}`;
+          const goal = goalIdx !== -1 ? cells[goalIdx] : undefined;
+          const reqs = reqIdx !== -1 && cells[reqIdx]
+            ? cells[reqIdx].split(',').map((r: string) => r.trim()).filter(Boolean)
+            : [];
+
+          phasesMap.set(phaseNum, {
+            number: phaseNum,
+            name: phaseName,
+            slug: `${cleanNumStr}-${phaseName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+            status: 'planned',
+            goal,
+            requirements: reqs,
+            plans: [],
+          });
+        }
+      }
     } else if (currentPhaseDetail) {
       // Collect lines/text in phase details to extract Goal, Scope, Requirements
       const text = extractText(node);

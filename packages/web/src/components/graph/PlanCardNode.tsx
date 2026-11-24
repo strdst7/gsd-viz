@@ -12,6 +12,9 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const commentsByEntity = useProjectStore((s) => s.commentsByEntity);
   const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
 
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
+
   // Read comment count for plan or doc
   const planPath = getPlanDocumentPath(plan.phase, plan.id);
   const planComments = (commentsByEntity[`plan:${plan.id}`] || []).length +
@@ -35,6 +38,18 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const activeAlert = matchingAlerts[0];
 
   const getStatusColor = (status: string) => {
+    if (isWipeout) {
+      switch (status) {
+        case 'completed':
+          return 'text-emerald-800 bg-emerald-100 border-emerald-300 font-bold';
+        case 'in-progress':
+          return 'text-[#ff001e] bg-red-100 border-red-300 font-bold';
+        case 'blocked':
+          return 'text-white bg-black border-black font-bold';
+        default:
+          return 'text-gray-700 bg-gray-200 border-gray-300 font-bold';
+      }
+    }
     switch (status) {
       case 'completed':
         return 'text-emerald-400 bg-emerald-950/60 border-emerald-800/60';
@@ -51,20 +66,30 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const isInProgress = plan.status === 'in-progress';
 
   // Compute border styling with alert indicators
-  const alertRingStyle = hasCriticalAlert
-    ? 'ring-2 ring-rose-500/70 border-rose-500/80 shadow-rose-950/50 animate-pulse'
+  const alertRingStyle = isWipeout
+    ? isSelected
+      ? 'border-[#ff001e] ring-2 ring-[#ff001e]/50 shadow-md bg-white text-black'
+      : isInProgress
+      ? 'border-[#ff001e] shadow-sm bg-white text-black animate-pulse'
+      : 'border-black hover:border-[#ff001e] bg-white text-black'
+    : hasCriticalAlert
+    ? 'ring-2 ring-rose-500/70 border-rose-500/80 shadow-rose-950/50 animate-pulse bg-slate-900/90 text-white'
     : hasWarningAlert
-    ? 'ring-2 ring-amber-500/70 border-amber-500/80 shadow-amber-950/50'
+    ? 'ring-2 ring-amber-500/70 border-amber-500/80 shadow-amber-950/50 bg-slate-900/90 text-white'
     : isSelected
-    ? 'border-cyan-400 ring-2 ring-cyan-400/40 shadow-cyan-950/50'
+    ? 'border-cyan-400 ring-2 ring-cyan-400/40 shadow-cyan-950/50 bg-slate-900/90 text-white'
     : isInProgress
-    ? 'border-cyan-500/80 shadow-cyan-950/40 animate-pulse'
-    : 'border-slate-800 hover:border-slate-700';
+    ? 'border-cyan-500/80 shadow-cyan-950/40 animate-pulse bg-slate-900/90 text-white'
+    : 'border-slate-800 hover:border-slate-700 bg-slate-900/90 text-white';
 
   return (
     <div
       onClick={() => onSelect?.(plan)}
-      className={`relative w-72 rounded-xl border bg-slate-900/90 backdrop-blur-md p-3.5 shadow-lg transition-all text-left cursor-pointer ${alertRingStyle}`}
+      className={`relative w-72 p-3.5 shadow-lg transition-all text-left cursor-pointer ${
+        isWipeout
+          ? 'wo-cut-box border-2 font-condensed'
+          : 'rounded-xl border backdrop-blur-md font-sans'
+      } ${alertRingStyle}`}
     >
       {/* Alert Indicator Badge overlay */}
       {activeAlert && (
@@ -104,10 +129,22 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
         {/* Header: Plan ID, Wave, Status */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-1.5">
-            <span className="font-mono text-xs font-bold text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+            <span
+              className={`font-mono text-xs font-bold px-2 py-0.5 rounded ${
+                isWipeout
+                  ? 'bg-black text-white rounded-none'
+                  : 'bg-slate-800 border border-slate-700 text-white'
+              }`}
+            >
               Plan {plan.plan}
             </span>
-            <span className="text-[10px] font-mono text-slate-400 bg-slate-800/70 px-1.5 py-0.5 rounded">
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                isWipeout
+                  ? 'bg-neutral-200 text-black font-bold rounded-none'
+                  : 'text-slate-400 bg-slate-800/70'
+              }`}
+            >
               Wave {plan.wave}
             </span>
           </div>
@@ -122,7 +159,11 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
 
         {/* Objective excerpt (Safely escaped standard React text) */}
         {plan.objective && (
-          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed font-sans">
+          <p
+            className={`text-xs line-clamp-2 leading-relaxed ${
+              isWipeout ? 'text-black font-semibold font-condensed' : 'text-slate-300 font-sans'
+            }`}
+          >
             {plan.objective}
           </p>
         )}
@@ -130,7 +171,7 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
         {/* Requirements Tagging */}
         {plan.requirements && plan.requirements.length > 0 && (
           <div className="flex flex-wrap gap-1 items-center">
-            <ShieldCheck className="h-3 w-3 text-cyan-400 shrink-0 mr-0.5" />
+            <ShieldCheck className={`h-3 w-3 shrink-0 mr-0.5 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
             {plan.requirements.map((req) => (
               <button
                 key={req}
@@ -140,7 +181,11 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
                   e.stopPropagation();
                   openDocument('.planning/REQUIREMENTS.md');
                 }}
-                className="text-[9px] font-mono px-1 py-0.2 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-800/40 hover:border-cyan-400 hover:bg-cyan-900/60 cursor-pointer transition-colors"
+                className={`text-[9px] font-mono px-1 py-0.2 rounded border cursor-pointer transition-colors ${
+                  isWipeout
+                    ? 'bg-neutral-100 text-black border-neutral-300 hover:border-black font-bold'
+                    : 'bg-cyan-950/60 text-cyan-300 border border-cyan-800/40 hover:border-cyan-400 hover:bg-cyan-900/60'
+                }`}
               >
                 {req}
               </button>
@@ -150,18 +195,30 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
 
         {/* Task Progress Bar */}
         <div className="space-y-1 pt-1">
-          <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+          <div
+            className={`flex items-center justify-between text-[10px] font-mono ${
+              isWipeout ? 'text-black font-bold font-mono-tech' : 'text-slate-400'
+            }`}
+          >
             <span>Progress</span>
             <span>
               {completedTasks}/{totalTasks} ({progressPercent}%)
             </span>
           </div>
-          <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+          <div
+            className={`w-full overflow-hidden ${
+              isWipeout ? 'bg-neutral-200 h-1.5' : 'bg-slate-800 rounded-full h-1.5'
+            }`}
+          >
             <div
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                plan.status === 'completed'
-                  ? 'bg-emerald-400'
-                  : 'bg-cyan-500'
+              className={`h-full transition-all duration-300 ${
+                isWipeout
+                  ? plan.status === 'completed'
+                    ? 'bg-emerald-600'
+                    : 'bg-[#ff001e]'
+                  : plan.status === 'completed'
+                  ? 'bg-emerald-400 rounded-full'
+                  : 'bg-cyan-500 rounded-full'
               }`}
               style={{ width: `${progressPercent}%` }}
             />
@@ -169,9 +226,17 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
         </div>
 
         {/* Footer inspect link & comment counter */}
-        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+        <div
+          className={`pt-2 border-t flex items-center justify-between text-[11px] ${
+            isWipeout ? 'border-neutral-200' : 'border-slate-800/80'
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <span className="text-slate-500 font-mono text-[10px]">
+            <span
+              className={`font-mono text-[10px] ${
+                isWipeout ? 'text-black font-bold font-mono-tech' : 'text-slate-500'
+              }`}
+            >
               {plan.files_modified?.length || 0} files
             </span>
             {planComments > 0 && (
@@ -183,7 +248,11 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
                   toggleCollabPanel(true);
                 }}
                 title={`${planComments} comments on this plan`}
-                className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-400 bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-800/60 px-1.5 py-0.2 rounded-full cursor-pointer transition-colors"
+                className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.2 rounded-full cursor-pointer transition-colors ${
+                  isWipeout
+                    ? 'text-black bg-neutral-100 border border-neutral-300 font-bold'
+                    : 'text-cyan-400 bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-800/60'
+                }`}
               >
                 <MessageSquare className="h-2.5 w-2.5" />
                 <span>{planComments}</span>
@@ -196,7 +265,9 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
               e.stopPropagation();
               openDocument(planPath);
             }}
-            className="inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300 transition-colors font-medium cursor-pointer"
+            className={`inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer transition-colors ${
+              isWipeout ? 'text-[#ff001e] hover:text-black font-bold' : 'text-cyan-400 hover:text-cyan-300'
+            }`}
           >
             <FileText className="h-3 w-3" />
             <span>Spec</span>

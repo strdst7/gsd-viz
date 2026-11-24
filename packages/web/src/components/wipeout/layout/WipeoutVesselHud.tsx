@@ -20,6 +20,8 @@ export const WipeoutVesselHud: React.FC<WipeoutVesselHudProps> = ({
   onClose,
   className = '',
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isDark = activeTheme === 'wipeout_dark';
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const openDocument = useProjectStore((s) => s.openDocument);
@@ -64,34 +66,7 @@ export const WipeoutVesselHud: React.FC<WipeoutVesselHudProps> = ({
   const taskCount = activePlan?.tasks?.length || 0;
   const completedTasks = activePlan?.tasks?.filter((t) => t.status === 'completed').length || 0;
   const taskCompletionPct = taskCount > 0 ? Math.round((completedTasks / taskCount) * 100) : 0;
-
-  // Speed class / metric scores based on plan complexity & wave
   const waveNum = activePlan?.wave || 1;
-  const speedClassScore = Math.min(99, 65 + waveNum * 7 + (activePlan?.tasks?.length || 0) * 2);
-  const stabilityScore = effectiveStatus === 'completed' ? 98 : effectiveStatus === 'in-progress' ? 84 : 72;
-  const throughputScore = Math.min(99, 45 + taskCompletionPct / 2);
-  const integrityScore = effectiveStatus === 'blocked' ? 52 : effectiveStatus === 'pending' ? 68 : 92;
-
-  // Team codename / livery assignment
-  const teamLiveries = [
-    'FEISAR AERO-SPACE',
-    'AG SYSTEMS TOKYO',
-    'AURICOM RESEARCH',
-    'QIREX-RD HYPERDRIVE',
-    'PIRANHA ADVANCED',
-    'ASSEGAI DEVELOPMENTS',
-  ];
-  const liveryIndex = Math.abs((activePlan?.id || '01').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)) % teamLiveries.length;
-  const teamLivery = teamLiveries[liveryIndex];
-
-  // Dynamic ship accent colors
-  const shipColors = [
-    { hull: '#facc15', canopy: '#38bdf8', stripe: '#ff001e', glow: '#00d4ff' }, // FEISAR Yellow
-    { hull: '#ff001e', canopy: '#ffffff', stripe: '#111111', glow: '#ff3344' }, // AG Red
-    { hull: '#ffffff', canopy: '#0055ff', stripe: '#ff001e', glow: '#00aaff' }, // Auricom
-    { hull: '#991b1b', canopy: '#fbbf24', stripe: '#ffffff', glow: '#ef4444' }, // Qirex Purple/Red
-  ];
-  const shipColor = shipColors[liveryIndex % shipColors.length];
 
   const handleOpenDoc = () => {
     if (!activePlan || !activePhase) return;
@@ -111,32 +86,56 @@ export const WipeoutVesselHud: React.FC<WipeoutVesselHudProps> = ({
       role="complementary"
       aria-label="Vessel Telemetry HUD"
     >
-      {/* Primary Vessel Detail Card */}
-      <div className="bg-white border-2 border-black p-4 relative shadow-sm">
+      {/* Primary Plan Detail Card */}
+      <div
+        className={`p-4 relative shadow-sm border-2 ${
+          isDark
+            ? 'bg-[#12141a] border-white text-white'
+            : 'bg-white border-black text-black'
+        }`}
+      >
         {/* Header Tag */}
-        <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+        <div
+          className={`flex items-center justify-between pb-2 mb-3 border-b-2 ${
+            isDark ? 'border-white' : 'border-black'
+          }`}
+        >
           <div>
-            <div className="text-[9px] font-bold font-mono-tech uppercase text-gray-500">
-              ■ VESSEL TELEMETRY HUD
+            <div
+              className={`text-[9px] font-bold font-mono-tech uppercase ${
+                isDark ? 'text-gray-300' : 'text-black'
+              }`}
+            >
+              ■ PLAN TELEMETRY HUD
             </div>
             <h3
               id="side-vessel-title"
-              className="text-2xl font-black font-condensed tracking-tight truncate max-w-[220px]"
-              title={activePlan ? `${activePlan.id}: ${activePlan.objective || activePlan.id}` : 'NO VESSEL SELECTED'}
+              className={`text-2xl font-black font-condensed tracking-tight truncate max-w-[220px] ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+              title={activePlan ? `${activePlan.id}: ${activePlan.objective || activePlan.id}` : 'NO PLAN SELECTED'}
             >
               {activePlan ? `${activePlan.id}` : 'STANDBY // IDLE'}
             </h3>
           </div>
           {/* Hex / Number badge */}
           <div className="flex items-center space-x-1">
-            <div className="w-8 h-8 bg-black text-white flex items-center justify-center font-bold font-condensed text-sm rounded-sm">
+            <div
+              className={`w-8 h-8 flex items-center justify-center font-bold font-condensed text-sm rounded-sm ${
+                isDark ? 'bg-white text-black' : 'bg-black text-white'
+              }`}
+            >
               {activePlan?.id.replace(/^[0-9]+-/, '') || '00'}
             </div>
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 border border-gray-300 hover:border-black flex items-center justify-center text-xs font-mono-tech hover:bg-black hover:text-white transition-colors"
+                className={`w-8 h-8 border flex items-center justify-center text-xs font-mono-tech transition-colors cursor-pointer ${
+                  isDark
+                    ? 'border-white text-white hover:bg-white hover:text-black'
+                    : 'border-black text-black hover:bg-black hover:text-white'
+                }`}
                 title="Close HUD Panel"
               >
                 ✕
@@ -145,174 +144,213 @@ export const WipeoutVesselHud: React.FC<WipeoutVesselHudProps> = ({
           </div>
         </div>
 
-        {/* Craft Graphic / Vector Wireframe HUD Display */}
-        <div className="hud-brackets bg-gray-50 border border-gray-300 rounded p-4 relative flex flex-col items-center justify-center min-h-[190px] overflow-hidden">
+        {/* Plan Vector HUD Display */}
+        <div
+          className={`hud-brackets border-2 rounded-none p-4 relative flex flex-col items-center justify-center min-h-[190px] overflow-hidden ${
+            isDark ? 'bg-[#1a1d26] border-white' : 'bg-neutral-100 border-black'
+          }`}
+        >
           <HudBrackets bracketSize={8} bracketWidth={2} />
 
           {/* Background Grid Coordinate Display */}
           <div className="absolute inset-0 tech-grid-bg opacity-70 pointer-events-none" />
 
-          {/* Target Crosshairs / Technical Annotations */}
-          <div className="absolute top-2 left-2 text-[9px] font-mono-tech text-gray-500 z-10">
-            LOC: WAVE {waveNum} // SEC: {activePhase?.number || 1}
+          {/* Target Technical Annotations */}
+          <div
+            className={`absolute top-2 left-2 text-[9px] font-mono-tech font-bold z-10 ${
+              isDark ? 'text-white' : 'text-black'
+            }`}
+          >
+            WAVE: {waveNum} // PHASE: {activePhase?.number || 1}
             <br />
             STATUS: {effectiveStatus.toUpperCase()}
           </div>
           <div className="absolute top-2 right-2 text-[9px] font-mono-tech text-[#ff001e] font-bold z-10">
-            RADAR LOCK [ON]
+            GSD ACTIVE
           </div>
 
-          {/* Dynamic SVG of Wipeout Speed Ship */}
+          {/* Clean Graphic Indicator */}
           <div
-            className="relative z-10 w-full flex items-center justify-center py-2 transition-transform duration-300 hover:scale-105"
+            className="relative z-10 w-full flex flex-col items-center justify-center py-2"
             id="ship-vector-container"
           >
-            <svg
-              id="vessel-svg"
-              className="w-52 h-28 drop-shadow-md"
-              viewBox="0 0 260 120"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-label="Vessel Wireframe Graphic"
+            <div
+              className={`w-20 h-20 rounded-none flex items-center justify-center shadow-lg border-2 border-[#ff001e] ${
+                isDark ? 'bg-black text-white' : 'bg-black text-white'
+              }`}
             >
-              {/* Futuristic Hover Racer Hull */}
-              <polygon
-                points="20,60 140,25 240,55 180,68 140,95"
-                fill={shipColor.hull}
-                stroke="#111"
-                strokeWidth="2.5"
-              />
-              <polygon
-                points="140,25 240,55 180,68 140,50"
-                fill="#eab308"
-                stroke="#111"
-                strokeWidth="1.5"
-              />
-              <polygon
-                points="20,60 140,50 180,68 140,95"
-                fill="#ca8a04"
-                stroke="#111"
-                strokeWidth="1.5"
-              />
-              {/* Cockpit Canopy */}
-              <polygon
-                points="120,48 160,52 140,65 110,60"
-                fill="#0f172a"
-                stroke={shipColor.canopy}
-                strokeWidth="1.5"
-              />
-              {/* Aerodynamic Winglets */}
-              <polygon points="35,45 80,30 65,58" fill="#111" />
-              <polygon points="35,75 80,90 65,62" fill="#111" />
-              {/* Racing Decal / Electric Stripes */}
-              <line
-                x1="80"
-                y1="52"
-                x2="160"
-                y2="52"
-                stroke={shipColor.stripe}
-                strokeWidth="3"
-              />
-              {/* Jet Exhaust Glow */}
-              <ellipse
-                cx="20"
-                cy="60"
-                rx="6"
-                ry="12"
-                fill={shipColor.glow}
-                className="animate-pulse"
-              />
-              <line
-                x1="12"
-                y1="60"
-                x2="2"
-                y2="60"
-                stroke={shipColor.glow}
-                strokeWidth="3"
-                strokeDasharray="2 2"
-              />
-            </svg>
+              <svg className="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <div className="mt-2 text-center">
+              <span
+                className={`font-condensed font-black text-lg uppercase tracking-wider block ${
+                  isDark ? 'text-white' : 'text-black'
+                }`}
+              >
+                {activePlan ? `PLAN ${activePlan.id}` : 'STANDBY'}
+              </span>
+              <span
+                className={`text-[10px] font-mono-tech font-bold uppercase ${
+                  isDark ? 'text-gray-300' : 'text-black'
+                }`}
+              >
+                {activePlan?.tasks?.length || 0} TASKS // {activePlan?.requirements?.length || 0} REQS
+              </span>
+            </div>
           </div>
 
-          {/* Livery & Team Badge */}
-          <div className="mt-2 w-full flex items-center justify-between text-xs font-mono-tech border-t border-gray-200 pt-1.5 z-10">
-            <span className="text-gray-500">TEAM CODENAME:</span>
-            <span id="side-team-name" className="font-extrabold text-black font-condensed text-sm">
-              {teamLivery}
+          {/* Context Badge */}
+          <div
+            className={`mt-2 w-full flex items-center justify-between text-xs font-mono-tech border-t pt-1.5 z-10 ${
+              isDark ? 'border-neutral-700' : 'border-neutral-300'
+            }`}
+          >
+            <span className={`font-bold ${isDark ? 'text-gray-300' : 'text-black'}`}>PHASE CONTEXT:</span>
+            <span
+              id="side-team-name"
+              className={`font-extrabold font-condensed text-sm truncate max-w-[170px] ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+              title={activePhase?.name || ''}
+            >
+              PHASE {activePhase?.number}: {activePhase?.name || 'INITIALIZING'}
             </span>
           </div>
         </div>
 
-        {/* Performance Statistics Gauges (SPEED, HANDLING, THROUGHPUT, INTEGRITY) */}
+        {/* Real GSD Plan Performance Specifications */}
         <div className="mt-4 space-y-3">
-          <div className="text-[10px] font-bold font-mono-tech uppercase text-gray-500">
-            ■ SYSTEM SPECIFICATIONS & METRICS
+          <div
+            className={`text-[10px] font-bold font-mono-tech uppercase ${
+              isDark ? 'text-gray-300' : 'text-black'
+            }`}
+          >
+            ■ PLAN SPECIFICATIONS & METRICS
           </div>
 
-          {/* Speed */}
+          {/* Task Completion */}
           <div>
-            <div className="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
-              <span>▶ SPEED CLASS</span>
-              <span id="stat-val-speed" className="font-mono-tech text-gray-800">
-                0{speedClassScore}
+            <div
+              className={`flex justify-between text-xs font-extrabold font-condensed tracking-wider ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              <span>▶ TASK COMPLETION</span>
+              <span
+                id="stat-val-speed"
+                className={`font-mono-tech font-bold ${isDark ? 'text-white' : 'text-black'}`}
+              >
+                {taskCompletionPct}%
               </span>
             </div>
-            <div className="stat-bar-container mt-1 h-2 bg-gray-200 border border-gray-300 rounded-sm overflow-hidden">
+            <div
+              className={`stat-bar-container mt-1 h-2 rounded-none overflow-hidden border ${
+                isDark
+                  ? 'bg-neutral-800 border-neutral-700'
+                  : 'bg-neutral-200 border-neutral-400'
+              }`}
+            >
               <div
                 id="stat-bar-speed"
                 className="stat-bar-fill red h-full bg-[#ff001e] transition-all duration-300"
-                style={{ width: `${speedClassScore}%` }}
+                style={{ width: `${taskCompletionPct}%` }}
               />
             </div>
           </div>
 
-          {/* Handling */}
+          {/* Verification Status */}
           <div>
-            <div className="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
-              <span>▶ STABILITY & HANDLING</span>
-              <span id="stat-val-handling" className="font-mono-tech text-gray-800">
-                0{stabilityScore}
+            <div
+              className={`flex justify-between text-xs font-extrabold font-condensed tracking-wider ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              <span>▶ VERIFICATION STATE</span>
+              <span
+                id="stat-val-handling"
+                className={`font-mono-tech font-bold uppercase ${
+                  isDark ? 'text-white' : 'text-black'
+                }`}
+              >
+                {effectiveStatus}
               </span>
             </div>
-            <div className="stat-bar-container mt-1 h-2 bg-gray-200 border border-gray-300 rounded-sm overflow-hidden">
+            <div
+              className={`stat-bar-container mt-1 h-2 rounded-none overflow-hidden border ${
+                isDark
+                  ? 'bg-neutral-800 border-neutral-700'
+                  : 'bg-neutral-200 border-neutral-400'
+              }`}
+            >
               <div
                 id="stat-bar-handling"
-                className="stat-bar-fill h-full bg-black transition-all duration-300"
-                style={{ width: `${stabilityScore}%` }}
+                className={`stat-bar-fill h-full transition-all duration-300 ${
+                  isDark ? 'bg-white' : 'bg-black'
+                }`}
+                style={{ width: effectiveStatus === 'completed' ? '100%' : effectiveStatus === 'in-progress' ? '50%' : '15%' }}
               />
             </div>
           </div>
 
-          {/* Throughput */}
+          {/* Wave Index */}
           <div>
-            <div className="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
-              <span>▶ NODE THROUGHPUT / IOPS</span>
-              <span id="stat-val-power" className="font-mono-tech text-gray-800">
-                0{Math.round(throughputScore)}
+            <div
+              className={`flex justify-between text-xs font-extrabold font-condensed tracking-wider ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              <span>▶ EXECUTION WAVE</span>
+              <span
+                id="stat-val-power"
+                className={`font-mono-tech font-bold ${isDark ? 'text-white' : 'text-black'}`}
+              >
+                WAVE 0{waveNum}
               </span>
             </div>
-            <div className="stat-bar-container mt-1 h-2 bg-gray-200 border border-gray-300 rounded-sm overflow-hidden">
+            <div
+              className={`stat-bar-container mt-1 h-2 rounded-none overflow-hidden border ${
+                isDark
+                  ? 'bg-neutral-800 border-neutral-700'
+                  : 'bg-neutral-200 border-neutral-400'
+              }`}
+            >
               <div
                 id="stat-bar-power"
-                className="stat-bar-fill h-full bg-[#0b1b2d] transition-all duration-300"
-                style={{ width: `${throughputScore}%` }}
+                className="stat-bar-fill h-full bg-[#ff001e] transition-all duration-300"
+                style={{ width: `${Math.min(100, waveNum * 25)}%` }}
               />
             </div>
           </div>
 
-          {/* Shield / Health */}
+          {/* Requirements Met */}
           <div>
-            <div className="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
-              <span>▶ CLUSTER INTEGRITY (SHIELD)</span>
-              <span id="stat-val-health" className="font-mono-tech text-gray-800">
-                0{integrityScore}
+            <div
+              className={`flex justify-between text-xs font-extrabold font-condensed tracking-wider ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              <span>▶ REQUIREMENTS LINKED</span>
+              <span
+                id="stat-val-health"
+                className={`font-mono-tech font-bold ${isDark ? 'text-white' : 'text-black'}`}
+              >
+                {activePlan?.requirements?.length || 0} REQS
               </span>
             </div>
-            <div className="stat-bar-container mt-1 h-2 bg-gray-200 border border-gray-300 rounded-sm overflow-hidden">
+            <div
+              className={`stat-bar-container mt-1 h-2 rounded-none overflow-hidden border ${
+                isDark
+                  ? 'bg-neutral-800 border-neutral-700'
+                  : 'bg-neutral-200 border-neutral-400'
+              }`}
+            >
               <div
                 id="stat-bar-health"
                 className="stat-bar-fill h-full bg-[#0d8744] transition-all duration-300"
-                style={{ width: `${integrityScore}%` }}
+                style={{ width: `${Math.min(100, (activePlan?.requirements?.length || 1) * 33)}%` }}
               />
             </div>
           </div>
@@ -327,14 +365,18 @@ export const WipeoutVesselHud: React.FC<WipeoutVesselHudProps> = ({
             className="bg-black hover:bg-neutral-800 text-white py-2 px-3 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
             title="Open Plan Document Markdown"
           >
-            <span>ENGAGE BOOST</span>
+            <span>VIEW PLAN DOC</span>
             <span className="text-xs text-[#ff001e]">▲</span>
           </WipeoutCutBox>
           <WipeoutCutBox
             as="button"
             cutCorner="bottom-right"
             onClick={handleInspectDiagnostics}
-            className="bg-[#e2e6eb] hover:bg-gray-300 text-black py-2 px-3 flex items-center justify-center space-x-1.5 transition-colors border border-gray-400 cursor-pointer"
+            className={`py-2 px-3 flex items-center justify-center space-x-1.5 transition-colors border-2 cursor-pointer font-bold ${
+              isDark
+                ? 'bg-neutral-800 hover:bg-neutral-700 text-white border-white'
+                : 'bg-neutral-200 hover:bg-neutral-300 text-black border-black'
+            }`}
             title="Inspect AST & Diagnostics"
           >
             <span>DIAGNOSTICS</span>
@@ -343,32 +385,62 @@ export const WipeoutVesselHud: React.FC<WipeoutVesselHudProps> = ({
         </div>
       </div>
 
-      {/* Wipeout 2048 Campaign Node Card (Secondary Side Directive) */}
-      <div className="bg-[#0b1b2d] text-white p-4 border-2 border-black rounded-sm relative overflow-hidden tech-border-corners">
+      {/* Plan Objective Directive Card */}
+      <div
+        className={`p-4 border-2 rounded-none relative tech-border-corners flex flex-col space-y-2 shadow-sm ${
+          isDark
+            ? 'bg-[#12141a] text-white border-white'
+            : 'bg-white text-black border-black'
+        }`}
+      >
         <TechBorderCorners />
-        <div className="flex items-center justify-between text-[10px] font-mono-tech text-cyan-400 mb-2">
-          <span>■ 2048 EVENT DIRECTIVE</span>
-          <span className="text-amber-300 font-bold">WAVE {waveNum} GOAL</span>
+        <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#ff001e] font-bold flex-shrink-0">
+          <span>■ PLAN OBJECTIVE & DIRECTIVE</span>
+          <span
+            className={`px-1.5 py-0.5 border font-bold ${
+              isDark
+                ? 'text-white bg-[#1a1d26] border-white'
+                : 'text-black bg-neutral-100 border-black'
+            }`}
+          >
+            WAVE {waveNum} GOAL
+          </span>
         </div>
 
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="font-condensed font-black text-xl tracking-tight text-white uppercase">
-              {activePlan?.objective || activePlan?.id || 'GLOBAL EVENT DIRECTIVE'}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <div
+              className={`font-condensed font-black text-lg tracking-tight uppercase break-words leading-tight ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              {activePlan?.objective || activePlan?.id || 'NO ACTIVE OBJECTIVE'}
             </div>
-            <div className="text-xs font-mono-tech text-gray-300 mt-0.5">
-              TASKS: {completedTasks}/{taskCount} // EST: {taskCompletionPct}% MET
+            <div
+              className={`text-xs font-mono-tech font-bold mt-1 ${
+                isDark ? 'text-gray-300' : 'text-black'
+              }`}
+            >
+              TASKS: {completedTasks}/{taskCount} // MET: {taskCompletionPct}%
             </div>
           </div>
           {/* Hexagon / Icon Indicator */}
-          <div className="w-8 h-8 rounded bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 font-bold text-xs">
+          <div
+            className={`w-8 h-8 flex items-center justify-center font-bold text-xs font-mono-tech flex-shrink-0 ${
+              isDark ? 'bg-white text-black' : 'bg-black text-white'
+            }`}
+          >
             W{waveNum}
           </div>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-cyan-900/60 flex items-center justify-between text-[11px] font-mono-tech text-gray-400">
+        <div
+          className={`mt-2 pt-2 border-t flex items-center justify-between text-[11px] font-mono-tech font-bold flex-shrink-0 ${
+            isDark ? 'border-neutral-700 text-gray-300' : 'border-neutral-300 text-black'
+          }`}
+        >
           <span>TARGET: COMPLETE WAVE</span>
-          <span className="text-emerald-400 font-bold">CLEARANCE: GRANTED</span>
+          <span className="text-[#ff001e] font-bold">STATUS: {effectiveStatus.toUpperCase()}</span>
         </div>
       </div>
     </aside>

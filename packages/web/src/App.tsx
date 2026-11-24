@@ -29,8 +29,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Initial snapshot fetch on mount for immediate hydration
+  // Initial snapshot fetch and multi-project fleet hydration on mount
   useEffect(() => {
+    // 1. Fetch current active project snapshot
     fetch('/api/project')
       .then((res) => {
         if (!res.ok) throw new Error('Failed to fetch project');
@@ -44,10 +45,19 @@ export default function App() {
       .catch((err) => {
         console.warn('Initial snapshot fetch failed, waiting for SSE:', err);
       });
+
+    // 2. Fetch current project metadata and populate fleet
+    useProjectStore.getState().fetchCurrentProject();
+
+    // 3. Automatically trigger workspace scan in background if fleet is empty
+    const state = useProjectStore.getState();
+    if (state.discoveredProjects.length === 0) {
+      state.scanWorkspace();
+    }
   }, [setSnapshot]);
 
-  // When activeTheme is 'wipeout', render the authentic Wipeout Enterprise Telemetry HUD Shell
-  if (activeTheme === 'wipeout') {
+  // When activeTheme is Wipeout (Light or Dark), render the authentic Wipeout Enterprise Telemetry HUD Shell
+  if (activeTheme === 'wipeout' || activeTheme === 'wipeout_light' || activeTheme === 'wipeout_dark') {
     return (
       <>
         <WipeoutLayout onOpenPalette={() => setIsPaletteOpen(true)} />

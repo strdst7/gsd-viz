@@ -20,6 +20,9 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authorName, setAuthorName] = useState('alice');
 
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
+
   const key = `${entityType}:${entityId}`;
   const comments = useProjectStore((s) => s.commentsByEntity[key] || []);
   const fetchComments = useProjectStore((s) => s.fetchComments);
@@ -68,13 +71,33 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
   };
 
   return (
-    <div className={`flex flex-col h-full bg-slate-950/40 text-slate-100 ${className}`}>
+    <div
+      className={`flex flex-col h-full ${
+        isWipeout
+          ? 'bg-white text-black'
+          : 'bg-slate-950/40 text-slate-100'
+      } ${className}`}
+    >
       {/* Header bar */}
-      <div className="p-3 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-900/60">
+      <div
+        className={`p-3 border-b flex items-center justify-between shrink-0 ${
+          isWipeout
+            ? 'bg-neutral-100 border-black'
+            : 'border-slate-800 bg-slate-900/60'
+        }`}
+      >
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-cyan-400" />
-          <span className="font-semibold text-xs text-slate-200">Discussion</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">
+          <MessageSquare className={`w-4 h-4 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
+          <span className={`font-semibold text-xs ${isWipeout ? 'text-black font-condensed font-black uppercase' : 'text-slate-200'}`}>
+            Discussion
+          </span>
+          <span
+            className={`text-[10px] font-mono px-1.5 py-0.2 border ${
+              isWipeout
+                ? 'bg-black text-white border-black font-bold'
+                : 'rounded-full bg-slate-800 text-cyan-300 border-slate-700'
+            }`}
+          >
             {comments.length}
           </span>
         </div>
@@ -84,7 +107,11 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
           <select
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
-            className="text-[10px] bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-slate-300 font-mono focus:outline-none focus:border-cyan-500"
+            className={`text-[10px] border px-1.5 py-0.5 font-mono focus:outline-none ${
+              isWipeout
+                ? 'bg-white border-black text-black font-bold focus:border-[#ff001e]'
+                : 'bg-slate-900 border-slate-700 rounded text-slate-300 focus:border-cyan-500'
+            }`}
           >
             <option value="alice">Alice (Lead)</option>
             <option value="bob">Bob (Engineer)</option>
@@ -95,7 +122,11 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
             type="button"
             onClick={() => fetchComments(entityType, entityId)}
             title="Refresh comments"
-            className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-800 transition-colors"
+            className={`p-1 transition-colors cursor-pointer ${
+              isWipeout
+                ? 'text-neutral-600 hover:text-black hover:bg-neutral-200'
+                : 'text-slate-400 hover:text-white rounded hover:bg-slate-800'
+            }`}
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -103,7 +134,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
       </div>
 
       {/* Comment List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className={`flex-1 overflow-y-auto p-3 space-y-3 ${isWipeout ? 'bg-[#f7f9fb]' : ''}`}>
         <CommentList
           comments={comments}
           onReply={handleReply}
@@ -113,7 +144,13 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
       </div>
 
       {/* Input bar */}
-      <div className="p-3 border-t border-slate-800 bg-slate-900/80 space-y-2 shrink-0">
+      <div
+        className={`p-3 border-t space-y-2 shrink-0 ${
+          isWipeout
+            ? 'bg-white border-black'
+            : 'border-slate-800 bg-slate-900/80'
+        }`}
+      >
         <MentionInput
           value={newCommentText}
           onChange={setNewCommentText}
@@ -122,14 +159,18 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
           rows={3}
         />
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-slate-500 font-mono">
+          <span className={`text-[10px] font-mono ${isWipeout ? 'text-black font-medium font-mono-tech' : 'text-slate-500'}`}>
             Markdown and @mentions supported
           </span>
           <button
             type="button"
             disabled={!newCommentText.trim() || isSubmitting}
             onClick={handlePostComment}
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs rounded-lg transition-colors disabled:opacity-40 cursor-pointer shadow-sm shadow-cyan-950"
+            className={`inline-flex items-center gap-1.5 px-3 py-1 font-medium text-xs transition-colors disabled:opacity-40 cursor-pointer shadow-sm ${
+              isWipeout
+                ? 'bg-black hover:bg-neutral-800 text-white font-bold font-mono-tech'
+                : 'bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg shadow-cyan-950'
+            }`}
           >
             <Send className="w-3 h-3" />
             <span>{isSubmitting ? 'Posting...' : 'Post'}</span>

@@ -117,23 +117,162 @@ export class PlanningParserEngine {
       stateData.metrics.completedPlans = allPlans.filter((p) => p.status === 'completed').length;
     }
 
-    const milestone = {
-      id: 'v1.0',
-      name: 'v1 Release',
-      version: '1.0.0',
-      status: stateData.metrics.completedPhases === phases.length && phases.length > 0 ? ('completed' as const) : ('planned' as const),
-      phases,
-    };
+    // Extract real project name from PROJECT.md if available
+    let realProjectName = path.basename(this.workspaceRoot);
+    const projectMdPath = path.join(this.planningDir, 'PROJECT.md');
+    try {
+      const rawProject = await this.safeReadFile(projectMdPath);
+      if (rawProject) {
+        const titleMatch = rawProject.match(/^#\s*([^\r\n]+)/m);
+        if (titleMatch && titleMatch[1].trim()) {
+          realProjectName = titleMatch[1].trim();
+        }
+      }
+    } catch {
+      // Fallback to directory name
+    }
+
+    // Discover milestones from .planning/MILESTONES.md, .planning/milestones/ and active ROADMAP.md
+    const milestones = await this.discoverMilestones(roadmapData, phases);
 
     return {
       workspaceRoot: this.workspaceRoot,
-      projectName: roadmapData.name || path.basename(this.workspaceRoot),
-      milestones: [milestone],
+      projectName: realProjectName,
+      milestones,
       phases,
       requirements,
       state: stateData,
       lastUpdated: new Date().toISOString(),
     };
+  }
+
+  /**
+   * Discovers and structures historical/archived milestones alongside the active milestone.
+   */
+  private async discoverMilestones(
+    activeRoadmap: { name: string; phases: Phase[] },
+    allPhases: Phase[]
+  ): Promise<any[]> {
+    const milestones: any[] = [];
+    const phasesByNumber = new Map<string | number, Phase>();
+    for (const p of allPhases) {
+      phasesByNumber.set(p.number, p);
+      phasesByNumber.set(String(p.number), p);
+    }
+
+    const milestonesDir = path.join(this.planningDir, 'milestones');
+    const milestonesMdPath = path.join(this.planningDir, 'MILESTONES.md');
+
+    // 1. Read MILESTONES.md summary if present
+    const archivedSummaries = new Map<string, { id: string; name: string; status: 'completed' | 'planned' | 'in-progress' }>();
+    try {
+      const rawMilestonesMd = await this.safeReadFile(milestonesMdPath);
+      if (rawMilestonesMd) {
+        const lines = rawMilestonesMd.split('\n');
+        let currentM: any = null;
+        for (const line of lines) {
+          const h2Match = line.match(/^##\s+([^\r\n]+)/);
+          if (h2Match) {
+            if (currentM) archivedSummaries.set(currentM.id, currentM);
+            const title = h2Match[1].trim();
+            const idMatch = title.match(/^(v[0-9A-Za-z_.-]+)/i);
+            const mId = idMatch ? idMatch[1] : title;
+            currentM = {
+              id: mId,
+              name: title,
+              status: 'completed',
+            };
+            continue;
+          }
+          if (currentM) {
+            const statusMatch = line.match(/^\s*-\s*\*\*Status:\*\*\s*([^\r\n]+)/i);
+            if (statusMatch) {
+              const s = statusMatch[1].toLowerCase();
+              if (s.includes('complete')) currentM.status = 'completed';
+              else if (s.includes('progress') || s.includes('active')) currentM.status = 'in-progress';
+            }
+          }
+        }
+        if (currentM) archivedSummaries.set(currentM.id, currentM);
+      }
+    } catch {
+      // Ignore
+    }
+
+    // 2. Discover archived milestones from .planning/milestones/
+    if (syncFs.existsSync(milestonesDir)) {
+      try {
+        const entries = await fs.readdir(milestonesDir);
+        const archivedRoadmaps = entries.filter((f) => f.endsWith('-ROADMAP.md'));
+        for (const rFile of archivedRoadmaps) {
+          const match = rFile.match(/^(v[0-9A-Za-z_.-]+)-ROADMAP\.md$/i);
+          const mId = match ? match[1] : rFile.replace('-ROADMAP.md', '');
+          const summary = archivedSummaries.get(mId);
+
+          let mPhases: Phase[] = [];
+          const rawArchived = await this.safeReadFile(path.join(milestonesDir, rFile));
+          if (rawArchived) {
+            const parsedArchived = parseRoadmap(rawArchived);
+            mPhases = parsedArchived.phases.map((p) => {
+              const live = phasesByNumber.get(p.number);
+              return live || p;
+            });
+          }
+
+          milestones.push({
+            id: mId,
+            name: summary?.name || `${mId} Release`,
+            version: mId,
+            status: summary?.status || 'completed',
+            phases: mPhases,
+          });
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    // 3. Active milestone from active ROADMAP.md
+    const activeTitle = activeRoadmap.name || '';
+    const activeMatch = activeTitle.match(/^(?:Milestone\s+)?(v[0-9A-Za-z_.-]+)(?:\s*[-—:\s]+(.*))?/i);
+    const activeId = activeMatch ? activeMatch[1] : 'v1.1';
+    const activeName = activeMatch && activeMatch[2] ? `${activeId} — ${activeMatch[2].trim()}` : (activeTitle || `${activeId} Active`);
+
+    const activePhases = activeRoadmap.phases.map((p) => {
+      const live = phasesByNumber.get(p.number);
+      return live || p;
+    });
+
+    const activeMilestoneComplete =
+      activePhases.length > 0 && activePhases.every((p) => p.status === 'completed');
+
+    // Avoid duplicate if active milestone ID was already processed
+    const existingIdx = milestones.findIndex((m) => m.id === activeId);
+    if (existingIdx !== -1) {
+      milestones[existingIdx].phases = activePhases;
+      milestones[existingIdx].status = activeMilestoneComplete ? 'completed' : 'in-progress';
+    } else {
+      milestones.push({
+        id: activeId,
+        name: activeName,
+        version: activeId,
+        status: activeMilestoneComplete ? 'completed' : 'in-progress',
+        phases: activePhases,
+      });
+    }
+
+    // If no milestones found at all, fallback to default single milestone
+    if (milestones.length === 0) {
+      milestones.push({
+        id: 'v1.0',
+        name: 'v1 Release',
+        version: '1.0.0',
+        status: allPhases.length > 0 && allPhases.every((p) => p.status === 'completed') ? 'completed' : 'planned',
+        phases: allPhases,
+      });
+    }
+
+    return milestones;
   }
 
   private async discoverAndParsePhases(

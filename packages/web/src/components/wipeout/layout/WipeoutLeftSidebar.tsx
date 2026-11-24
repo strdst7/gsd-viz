@@ -14,27 +14,46 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
   className = '',
   onPhaseSelect,
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isDark = activeTheme === 'wipeout_dark';
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
+  const selectMilestone = useProjectStore((s) => s.selectMilestone);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const selectPhase = useProjectStore((s) => s.selectPhase);
   const activeAlerts = useProjectStore((s) => s.activeAlerts);
 
-  const phases: Phase[] = projectSnapshot?.phases || [];
+  const allPhases: Phase[] = projectSnapshot?.phases || [];
   const milestones = projectSnapshot?.milestones || [];
 
-  // Active milestone name or speed class fallback
+  // Active milestone
   const activeMilestone =
+    milestones.find((m) => m.id === selectedMilestoneId) ||
     milestones.find((m) => m.status === 'in-progress') ||
+    milestones[milestones.length - 1] ||
     milestones[0];
-  const speedClassName = activeMilestone?.name || 'VENOM 2048';
 
-  // Aggregate phase plan metrics
-  const totalPlans = phases.reduce((acc, p) => acc + (p.plans?.length || 0), 0);
-  const completedPlans = phases.reduce(
+  const currentMilestoneId = activeMilestone?.id || selectedMilestoneId || 'v1.1';
+  const milestoneName = activeMilestone?.name || activeMilestone?.id || 'ACTIVE MILESTONE';
+
+  // Visible phases restricted to active milestone if populated, otherwise all phases
+  const visiblePhases: Phase[] =
+    activeMilestone && activeMilestone.phases.length > 0
+      ? activeMilestone.phases
+      : allPhases;
+
+  // Aggregate phase plan metrics for visible phases
+  const totalPlans = visiblePhases.reduce((acc, p) => acc + (p.plans?.length || 0), 0);
+  const completedPlans = visiblePhases.reduce(
     (acc, p) => acc + (p.plans?.filter((plan) => plan.status === 'completed').length || 0),
     0
   );
   const completionPct = totalPlans > 0 ? Math.round((completedPlans / totalPlans) * 100) : 0;
+
+  const handleMilestoneChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    playTelemetrySound('nav');
+    selectMilestone(e.target.value);
+  };
 
   const handlePhaseClick = (phaseId: string) => {
     playTelemetrySound('click');
@@ -53,26 +72,131 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
       role="complementary"
       aria-label="Enterprise Telemetry Modules"
     >
-      {/* Enterprise Modules Card */}
-      <div className="bg-white border-2 border-black p-3.5 shadow-sm relative tech-border-corners">
+      {/* Milestone Selector Card */}
+      <div
+        className={`p-3.5 relative shadow-sm tech-border-corners border-2 ${
+          isDark
+            ? 'bg-[#12141a] border-white text-white'
+            : 'bg-white border-black text-black'
+        }`}
+      >
         <TechBorderCorners />
-        <div className="text-[10px] font-bold font-mono-tech tracking-widest uppercase text-gray-500 mb-2 flex items-center justify-between">
-          <span>■ ENTERPRISE MODULES</span>
-          <span className="text-black font-condensed font-black text-xs">
-            {phases.length} PHASES
+        <div
+          className={`text-[10px] font-bold font-mono-tech tracking-widest uppercase mb-1 flex items-center justify-between ${
+            isDark ? 'text-gray-300' : 'text-neutral-800'
+          }`}
+        >
+          <span>■ ACTIVE MILESTONE</span>
+          <span
+            className={`text-[10px] font-mono-tech font-bold uppercase px-1.5 py-0.5 rounded ${
+              activeMilestone?.status === 'completed'
+                ? isDark
+                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-500'
+                  : 'bg-emerald-100 text-emerald-800'
+                : isDark
+                  ? 'bg-red-950 text-[#ff001e] border border-red-500'
+                  : 'bg-red-100 text-[#ff001e]'
+            }`}
+          >
+            {activeMilestone?.status === 'completed' ? 'SHIPPED' : 'IN PROGRESS'}
+          </span>
+        </div>
+
+        {/* Milestone Dropdown / Switcher */}
+        {milestones.length > 1 ? (
+          <div className="mt-1">
+            <select
+              value={currentMilestoneId}
+              onChange={handleMilestoneChange}
+              className={`w-full border-2 font-condensed font-black text-lg uppercase tracking-tight py-1 px-2 cursor-pointer focus:outline-none focus:border-[#ff001e] ${
+                isDark
+                  ? 'bg-[#1a1d26] border-white text-white'
+                  : 'bg-neutral-100 border-black text-black'
+              }`}
+              aria-label="Select Milestone"
+            >
+              {milestones.map((m) => (
+                <option
+                  key={m.id}
+                  value={m.id}
+                  className={isDark ? 'bg-[#1a1d26] text-white font-bold' : 'text-black font-bold'}
+                >
+                  {m.id} {m.name ? `— ${m.name.replace(/^v[0-9.]+\s*[-—:\s]*/i, '')}` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div
+            className={`font-condensed font-black text-xl uppercase tracking-tight truncate ${
+              isDark ? 'text-white' : 'text-black'
+            }`}
+            title={milestoneName}
+          >
+            {milestoneName}
+          </div>
+        )}
+
+        <div
+          className={`mt-2 text-xs font-mono-tech space-y-1.5 border-t pt-2 ${
+            isDark ? 'text-gray-300 border-neutral-700' : 'text-neutral-800 border-neutral-300'
+          }`}
+        >
+          <div className="flex justify-between">
+            <span>PLANS EXECUTED:</span>
+            <span className={`font-bold ${isDark ? 'text-white' : 'text-black'}`}>
+              {completedPlans} / {totalPlans}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span>MILESTONE PROGRESS:</span>
+            <span className={`font-bold ${isDark ? 'text-white' : 'text-black'}`}>{completionPct}%</span>
+          </div>
+          <div className="flex justify-between">
+            <span>PHASES IN SCOPE:</span>
+            <span className={`font-bold ${isDark ? 'text-white' : 'text-black'}`}>{visiblePhases.length} PHASES</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Enterprise Modules Card */}
+      <div
+        className={`p-3.5 shadow-sm relative tech-border-corners flex-1 flex flex-col min-h-0 border-2 ${
+          isDark
+            ? 'bg-[#12141a] border-white text-white'
+            : 'bg-white border-black text-black'
+        }`}
+      >
+        <TechBorderCorners />
+        <div
+          className={`text-[10px] font-bold font-mono-tech tracking-widest uppercase mb-2 flex items-center justify-between flex-shrink-0 ${
+            isDark ? 'text-gray-300' : 'text-neutral-800'
+          }`}
+        >
+          <span>■ PHASES & MODULES</span>
+          <span
+            className={`font-condensed font-black text-xs ${
+              isDark ? 'text-white' : 'text-black'
+            }`}
+          >
+            {visiblePhases.length} PHASES
           </span>
         </div>
 
         <nav
-          className="space-y-1.5 font-condensed font-extrabold text-sm max-h-[380px] overflow-y-auto pr-1"
+          className="space-y-1.5 font-condensed font-extrabold text-sm max-h-[380px] overflow-y-auto pr-1 flex-1"
           aria-label="Phases List"
         >
-          {phases.length === 0 ? (
-            <div className="text-xs font-mono-tech text-gray-400 py-3 text-center">
+          {visiblePhases.length === 0 ? (
+            <div
+              className={`text-xs font-mono-tech py-3 text-center font-bold ${
+                isDark ? 'text-gray-400' : 'text-neutral-700'
+              }`}
+            >
               NO MODULES LOADED
             </div>
           ) : (
-            phases.map((phase) => {
+            visiblePhases.map((phase) => {
               const phaseId = phase.slug || String(phase.number);
               const isSelected =
                 selectedPhaseId === phaseId ||
@@ -93,7 +217,9 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
                   className={`w-full text-left px-3 py-2 flex items-center justify-between cursor-pointer transition-all ${
                     isSelected
                       ? 'active-cut-box bg-[#ff001e] text-white shadow-[0_4px_12px_rgba(255,0,30,0.35)]'
-                      : 'bg-black text-gray-200 hover:text-white'
+                      : isDark
+                        ? 'bg-black text-gray-200 hover:text-white border border-neutral-700'
+                        : 'bg-black text-gray-200 hover:text-white'
                   }`}
                   aria-selected={isSelected}
                 >
@@ -119,39 +245,14 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
         </nav>
       </div>
 
-      {/* Speed Class (Milestone) Card */}
-      <div className="bg-white border-2 border-black p-3.5 relative shadow-sm">
-        <div className="text-[10px] font-bold font-mono-tech tracking-widest uppercase text-gray-500 mb-1">
-          ■ SPEED CLASS
-        </div>
-        <div className="font-condensed font-black text-2xl uppercase tracking-tight text-black flex items-center justify-between">
-          <span className="truncate pr-2">{speedClassName}</span>
-          <span className="text-xs font-mono-tech text-[#ff001e] font-bold shrink-0">LIVE</span>
-        </div>
-        <div className="mt-2 text-xs font-mono-tech text-gray-600 space-y-1.5 border-t border-gray-200 pt-2">
-          <div className="flex justify-between">
-            <span>GRID NODES:</span>
-            <span className="text-black font-bold">
-              {completedPlans} / {totalPlans} ONLINE
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span>COMPLETION:</span>
-            <span className="text-black font-bold">{completionPct}% MATRIX</span>
-          </div>
-          <div className="flex justify-between">
-            <span>TRANSMISSION:</span>
-            <span className="text-green-700 font-bold">ENCRYPTED</span>
-          </div>
-          <div className="flex justify-between">
-            <span>WEAPONS:</span>
-            <span className="text-[#ff001e] font-bold">RESTRICTED</span>
-          </div>
-        </div>
-      </div>
-
       {/* Runtime Health Card */}
-      <div className="bg-[#0b0c10] text-white p-3.5 border-2 border-black relative">
+      <div
+        className={`p-3.5 border-2 relative ${
+          isDark
+            ? 'bg-[#12141a] text-white border-white'
+            : 'bg-[#0b0c10] text-white border-black'
+        }`}
+      >
         <div className="text-[9px] font-mono-tech text-gray-400 uppercase tracking-widest">
           ■ RUNTIME HEALTH
         </div>

@@ -1,4 +1,12 @@
-export type AppTheme = 'cyberpunk' | 'blueprint' | 'obsidian' | 'paper' | 'terminal' | 'wipeout';
+export type AppTheme =
+  | 'cyberpunk'
+  | 'blueprint'
+  | 'obsidian'
+  | 'paper'
+  | 'terminal'
+  | 'wipeout'
+  | 'wipeout_light'
+  | 'wipeout_dark';
 
 export interface ThemeDefinition {
   id: AppTheme;
@@ -66,9 +74,9 @@ export const THEMES: ThemeDefinition[] = [
     geometry: 'technical',
   },
   {
-    id: 'wipeout',
-    name: 'Wipeout Enterprise',
-    description: 'High-speed anti-gravity racing telemetry HUD with mechanical chamfered cutouts, high-contrast red accents, and technical monospace typography',
+    id: 'wipeout_light',
+    name: 'Wipeout Light',
+    description: 'High-speed anti-gravity racing telemetry HUD with mechanical chamfered cutouts, high-contrast red accents, and crisp light styling',
     previewColor: '#f5f6f9',
     accentColor: '#ff001e',
     surfaceColor: '#ffffff',
@@ -78,15 +86,30 @@ export const THEMES: ThemeDefinition[] = [
     fontBody: 'Rajdhani',
     fontMono: 'Share Tech Mono',
   },
+  {
+    id: 'wipeout_dark',
+    name: 'Wipeout Dark',
+    description: 'Inverted stealth anti-gravity racing HUD with pitch black canvas, crisp white borders, and vibrant red telemetry accents',
+    previewColor: '#0b0c10',
+    accentColor: '#ff001e',
+    surfaceColor: '#12141a',
+    isDark: true,
+    geometry: 'chamfered',
+    fontHeadline: 'Barlow Condensed',
+    fontBody: 'Rajdhani',
+    fontMono: 'Share Tech Mono',
+  },
 ];
 
-export const VALID_THEMES: ReadonlySet<string> = new Set<AppTheme>([
+export const VALID_THEMES: ReadonlySet<string> = new Set<string>([
   'cyberpunk',
   'blueprint',
   'obsidian',
   'paper',
   'terminal',
   'wipeout',
+  'wipeout_light',
+  'wipeout_dark',
 ]);
 
 export function isValidTheme(theme: unknown): theme is AppTheme {

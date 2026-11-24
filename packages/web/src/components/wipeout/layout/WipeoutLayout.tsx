@@ -61,10 +61,21 @@ export const WipeoutLayout: React.FC<WipeoutLayoutProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onOpenPalette]);
 
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isDark = activeTheme === 'wipeout_dark';
+
   return (
     <div
-      className={`flex h-screen w-screen flex-col overflow-hidden bg-[#f7f9fb] text-[#111] select-none font-sans relative ${className}`}
-      data-theme="wipeout"
+      className={`flex min-h-screen w-full flex-col font-sans relative transition-colors ${
+        isDark ? 'bg-[#0b0c10] text-white' : 'bg-[#f7f9fb] text-[#111]'
+      } ${className}`}
+      data-theme={
+        activeTheme === 'wipeout_dark'
+          ? 'wipeout_dark'
+          : activeTheme === 'wipeout_light'
+          ? 'wipeout_light'
+          : 'wipeout'
+      }
     >
       {/* LAY-01: Wipeout Enterprise Top Header Bar */}
       <WipeoutTopBar
@@ -92,13 +103,13 @@ export const WipeoutLayout: React.FC<WipeoutLayoutProps> = ({
       />
 
       {/* Main Viewport Workspace Region: Left Sidebar + Middle Telemetry Cluster + Pop-out Vessel HUD */}
-      <div className="flex flex-1 overflow-hidden relative max-w-[1720px] w-full mx-auto px-4 md:px-8 py-3 gap-4">
+      <div className="flex flex-1 relative max-w-[1720px] w-full mx-auto px-4 md:px-8 py-3 gap-4 items-start">
         {/* LAY-03: Left Sidebar (Enterprise Modules, Speed Class, Runtime Health) */}
         <WipeoutLeftSidebar
           onPhaseSelect={(phaseId) => {
             selectPhase(phaseId);
           }}
-          className="hidden md:flex"
+          className="hidden md:flex sticky top-24"
         />
 
         {/* LAY-04: Middle Telemetry Workspace Cluster & Specialized Canvas Views */}
@@ -109,7 +120,7 @@ export const WipeoutLayout: React.FC<WipeoutLayoutProps> = ({
             setSelectedPlanId(planId);
             setIsHudOpen(true);
           }}
-          className="flex-1"
+          className="flex-1 min-w-0"
         />
 
         {/* LAY-05: Pop-out Right Sidebar (Vessel Telemetry HUD) */}
@@ -118,7 +129,7 @@ export const WipeoutLayout: React.FC<WipeoutLayoutProps> = ({
             selectedPlanId={selectedPlanId}
             onSelectPlan={(planId) => setSelectedPlanId(planId)}
             onClose={() => setIsHudOpen(false)}
-            className="hidden lg:flex"
+            className="hidden lg:flex sticky top-24"
           />
         )}
 

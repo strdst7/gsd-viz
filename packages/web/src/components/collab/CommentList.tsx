@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Comment } from '@gsd-viz/shared';
 import { CommentCard } from './CommentCard.tsx';
+import { useProjectStore } from '../../store/project-store.ts';
 
 export interface CommentListProps {
   comments: Comment[];
@@ -17,6 +18,8 @@ export const CommentList: React.FC<CommentListProps> = ({
   currentAuthor,
   className = '',
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
   // Separate top-level comments and nested replies
   const { topLevelComments, repliesByParent } = React.useMemo(() => {
     const topLevel: Comment[] = [];
@@ -45,7 +48,7 @@ export const CommentList: React.FC<CommentListProps> = ({
 
   if (comments.length === 0) {
     return (
-      <div className="py-8 text-center text-slate-500 font-sans text-xs">
+      <div className={`py-8 text-center font-sans text-xs ${isWipeout ? 'text-black font-medium' : 'text-slate-500'}`}>
         No comments yet. Start a discussion or mention a teammate!
       </div>
     );

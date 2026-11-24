@@ -33,6 +33,8 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
   selectedPlanId,
   className = '',
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isDark = activeTheme === 'wipeout_dark';
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const openDocument = useProjectStore((s) => s.openDocument);
@@ -65,10 +67,6 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
   const completedTasks = allTasks.filter((t) => t.status === 'completed').length;
   const taskPercent = allTasks.length > 0 ? Math.round((completedTasks / allTasks.length) * 100) : 0;
   const planPercent = plans.length > 0 ? Math.round((completedPlans / plans.length) * 100) : 0;
-
-  // Objective Speed in KPH (Calculated dynamically)
-  const baseSpeed = 1000;
-  const calculatedSpeed = (baseSpeed + planPercent * 4.2 + completedTasks * 12).toFixed(2);
 
   // Filtered plans
   const filteredPlans = React.useMemo(() => {
@@ -104,79 +102,158 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
     >
       {/* 3 Top Enterprise KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-shrink-0">
-        {/* Metric 1: Objective Speed (DottedMeter) */}
-        <div className="bg-white border-2 border-black p-3.5 relative tech-border-corners shadow-sm hover:shadow transition-shadow">
+        {/* Metric 1: Active Phase Plans (DottedMeter) */}
+        <div
+          className={`border-2 p-3.5 relative tech-border-corners shadow-sm hover:shadow transition-shadow ${
+            isDark
+              ? 'bg-[#12141a] border-white text-white'
+              : 'bg-white border-black text-black'
+          }`}
+        >
           <TechBorderCorners />
-          <div className="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-gray-500 font-mono-tech">
-            <span>■ OBJECTIVE SPEED</span>
-            <span className="text-black font-condensed text-xs font-black">
-              {planPercent >= 100 ? 'MAX POWER' : 'STABLE'}
+          <div
+            className={`flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
+              isDark ? 'text-gray-300' : 'text-neutral-800'
+            }`}
+          >
+            <span>■ ACTIVE PHASE PLANS</span>
+            <span
+              className={`font-condensed text-xs font-black ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              {planPercent >= 100 ? 'PHASE COMPLETE' : 'IN EXECUTION'}
             </span>
           </div>
           <div className="mt-1 flex items-baseline justify-between">
-            <div className="font-condensed font-black text-3xl tracking-tight text-black">
-              {calculatedSpeed} <span className="text-sm font-semibold text-gray-500">KPH</span>
+            <div
+              className={`font-condensed font-black text-3xl tracking-tight ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              {completedPlans}{' '}
+              <span className={`text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-neutral-800'}`}>
+                / {plans.length} PLANS
+              </span>
             </div>
             <div className="text-xs font-bold text-[#ff001e] font-mono-tech">
-              +{planPercent}% PKT
+              {planPercent}% DONE
             </div>
           </div>
-          <div className="mt-2.5 border-t border-gray-200 pt-1.5 flex items-center justify-between">
+          <div
+            className={`mt-2.5 border-t pt-1.5 flex items-center justify-between ${
+              isDark ? 'border-neutral-700' : 'border-neutral-300'
+            }`}
+          >
             <DottedMeter value={planPercent} max={100} height={12} className="flex-1 mr-2" />
-            <span className="font-mono-tech text-[10px] font-bold text-gray-600">
+            <span
+              className={`font-mono-tech text-[10px] font-bold ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
               {planPercent}%
             </span>
           </div>
         </div>
 
-        {/* Metric 2: Pass Bonus Rating (Checklist Ratio & Medal) */}
-        <div className="bg-white border-2 border-black p-3.5 relative tech-border-corners shadow-sm">
+        {/* Metric 2: Verification & Task Health (Checklist Ratio & Medal) */}
+        <div
+          className={`border-2 p-3.5 relative tech-border-corners shadow-sm ${
+            isDark
+              ? 'bg-[#12141a] border-white text-white'
+              : 'bg-white border-black text-black'
+          }`}
+        >
           <TechBorderCorners />
-          <div className="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-gray-500 font-mono-tech">
-            <span>■ PASS BONUS RATING</span>
-            <span className="text-green-700 font-condensed font-extrabold text-xs">
-              {taskPercent >= 100 ? 'ELITE GOLD' : taskPercent > 50 ? 'TIER 1' : 'QUALIFYING'}
+          <div
+            className={`flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
+              isDark ? 'text-gray-300' : 'text-neutral-800'
+            }`}
+          >
+            <span>■ VERIFICATION & TASKS</span>
+            <span className="text-emerald-500 font-condensed font-extrabold text-xs">
+              {taskPercent >= 100 ? 'VERIFIED' : taskPercent > 50 ? 'PARTIAL' : 'PENDING'}
             </span>
           </div>
           <div className="mt-1 flex items-center space-x-3">
             {/* Wipeout Green Medal circular badge */}
-            <div className="w-10 h-10 rounded-full bg-[#0d8744] flex items-center justify-center text-white border-2 border-black shadow flex-shrink-0">
+            <div
+              className={`w-10 h-10 rounded-full bg-[#0d8744] flex items-center justify-center text-white border-2 shadow flex-shrink-0 ${
+                isDark ? 'border-white' : 'border-black'
+              }`}
+            >
               <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
               </svg>
             </div>
             <div className="truncate">
-              <div className="font-condensed font-black text-2xl text-black leading-none">
-                {taskPercent >= 100 ? 'ELITE PASS' : 'STANDARD PASS'}
+              <div
+                className={`font-condensed font-black text-2xl leading-none ${
+                  isDark ? 'text-white' : 'text-black'
+                }`}
+              >
+                {taskPercent >= 100 ? 'ALL VERIFIED' : `${taskPercent}% VERIFIED`}
               </div>
-              <div className="text-[11px] font-mono-tech text-gray-500">
+              <div
+                className={`text-[11px] font-mono-tech font-semibold ${
+                  isDark ? 'text-gray-300' : 'text-neutral-800'
+                }`}
+              >
                 {completedTasks}/{allTasks.length} TASKS VERIFIED
               </div>
             </div>
           </div>
-          <div className="mt-2.5 border-t border-gray-200 pt-1 flex justify-between text-[10px] font-mono-tech text-gray-600">
+          <div
+            className={`mt-2.5 border-t pt-1 flex justify-between text-[10px] font-mono-tech ${
+              isDark ? 'border-neutral-700 text-gray-300' : 'border-neutral-300 text-neutral-800'
+            }`}
+          >
             <span>
-              TOTAL PLANS: <strong>{plans.length} REGISTERED</strong>
+              TOTAL PLANS: <strong className={isDark ? 'text-white' : 'text-black'}>{plans.length} REGISTERED</strong>
             </span>
-            <span className="text-green-700 font-bold">{taskPercent}% MET</span>
+            <span className="text-emerald-500 font-bold">{taskPercent}% MET</span>
           </div>
         </div>
 
-        {/* Metric 3: Acceleration Pads (DashedProgressBar) */}
-        <div className="bg-white border-2 border-black p-3.5 relative tech-border-corners shadow-sm">
+        {/* Metric 3: Phase Execution Progress (DashedProgressBar) */}
+        <div
+          className={`border-2 p-3.5 relative tech-border-corners shadow-sm ${
+            isDark
+              ? 'bg-[#12141a] border-white text-white'
+              : 'bg-white border-black text-black'
+          }`}
+        >
           <TechBorderCorners />
-          <div className="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-gray-500 font-mono-tech">
-            <span>■ ACCELERATION PADS</span>
-            <span className="text-[#ff001e] font-mono-tech text-xs">TURBO</span>
+          <div
+            className={`flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
+              isDark ? 'text-gray-300' : 'text-neutral-800'
+            }`}
+          >
+            <span>■ PHASE PROGRESS</span>
+            <span className="text-[#ff001e] font-mono-tech text-xs uppercase">{activePhase?.status || 'PLANNED'}</span>
           </div>
           <div className="mt-1 flex items-baseline justify-between">
-            <div className="font-condensed font-black text-3xl tracking-tight text-black">
-              {completedPlans}{' '}
-              <span className="text-sm font-semibold text-gray-500">TRIGGERS</span>
+            <div
+              className={`font-condensed font-black text-3xl tracking-tight ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              {planPercent}%{' '}
+              <span className={`text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-neutral-800'}`}>COMPLETION</span>
             </div>
-            <div className="text-xs font-bold text-black font-mono-tech">PEAK 2.40s</div>
+            <div
+              className={`text-xs font-bold font-mono-tech ${
+                isDark ? 'text-white' : 'text-black'
+              }`}
+            >
+              PHASE {activePhase?.number || 1}
+            </div>
           </div>
-          <div className="mt-2.5 border-t border-gray-200 pt-1.5">
+          <div
+            className={`mt-2.5 border-t pt-1.5 ${
+              isDark ? 'border-neutral-700' : 'border-neutral-300'
+            }`}
+          >
             <DashedProgressBar
               percentage={planPercent}
               segments={10}
@@ -190,16 +267,34 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
       {isOverview ? (
         <div className="flex-1 flex flex-col gap-4 min-h-0">
           <FleetOverview />
-          <div className="bg-white border-2 border-black p-4 relative shadow-sm flex-1 flex flex-col min-h-0">
+          <div
+            className={`border-2 p-4 relative shadow-sm flex-1 flex flex-col min-h-0 ${
+              isDark
+                ? 'bg-[#12141a] border-white text-white'
+                : 'bg-white border-black text-black'
+            }`}
+          >
           {/* Table Header & Search Filter */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b-2 border-black mb-3 gap-2 flex-shrink-0">
+          <div
+            className={`flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b-2 mb-3 gap-2 flex-shrink-0 ${
+              isDark ? 'border-white' : 'border-black'
+            }`}
+          >
             <div>
-              <div className="text-[10px] font-bold tracking-widest uppercase font-mono-tech text-gray-500">
-                ■ LIVE TELEMETRY MATRIX
+              <div
+                className={`text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
+                  isDark ? 'text-gray-300' : 'text-neutral-800'
+                }`}
+              >
+                ■ PHASE EXECUTION MATRIX
               </div>
               <h2 className="text-xl md:text-2xl font-black font-condensed uppercase tracking-tight flex items-center">
-                <span className="inline-block w-2.5 h-4 bg-black rounded-r-md mr-2" />
-                ACTIVE RACING NODES & LEADERBOARD
+                <span
+                  className={`inline-block w-2.5 h-4 rounded-r-md mr-2 ${
+                    isDark ? 'bg-white' : 'bg-black'
+                  }`}
+                />
+                ACTIVE PLANS & STATUS BREAKDOWN
               </h2>
             </div>
 
@@ -211,9 +306,17 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
                   value={filterQuery}
                   onChange={(e) => setFilterQuery(e.target.value)}
                   placeholder="FILTER NODES..."
-                  className="bg-gray-100 border border-gray-400 text-xs font-mono-tech px-2.5 py-1.5 rounded focus:outline-none focus:border-black uppercase w-44"
+                  className={`border text-xs font-mono-tech px-2.5 py-1.5 rounded focus:outline-none uppercase w-44 font-bold ${
+                    isDark
+                      ? 'bg-[#1a1d26] border-neutral-700 text-white placeholder-gray-400 focus:border-white'
+                      : 'bg-neutral-100 border-neutral-400 text-black placeholder-neutral-500 focus:border-black'
+                  }`}
                 />
-                <span className="absolute right-2 top-1.5 text-gray-400 font-mono-tech text-xs">
+                <span
+                  className={`absolute right-2 top-1.5 font-mono-tech text-xs font-bold ${
+                    isDark ? 'text-gray-400' : 'text-neutral-600'
+                  }`}
+                >
                   ⌕
                 </span>
               </div>
@@ -222,23 +325,23 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
 
           {/* Table Columns Headers */}
           <div className="grid grid-cols-12 gap-2 mb-2 font-condensed font-extrabold text-sm text-white flex-shrink-0">
-            <div className="col-span-2 sm:col-span-1 wo-cut-box bg-black py-1.5 px-2.5 flex items-center space-x-1">
+            <div className={`col-span-2 sm:col-span-1 wo-cut-box py-1.5 px-2.5 flex items-center space-x-1 ${isDark ? 'bg-black border border-neutral-700' : 'bg-black'}`}>
               <span className="text-xs">▶</span>
-              <span>POS</span>
+              <span>INDEX</span>
             </div>
-            <div className="col-span-3 sm:col-span-2 wo-cut-box bg-black py-1.5 px-2.5 flex items-center space-x-1">
+            <div className={`col-span-3 sm:col-span-2 wo-cut-box py-1.5 px-2.5 flex items-center space-x-1 ${isDark ? 'bg-black border border-neutral-700' : 'bg-black'}`}>
               <span className="text-xs">▶</span>
-              <span>WAVE / SEC</span>
+              <span>WAVE</span>
             </div>
-            <div className="col-span-4 sm:col-span-4 wo-cut-box bg-black py-1.5 px-2.5 flex items-center space-x-1">
+            <div className={`col-span-4 sm:col-span-4 wo-cut-box py-1.5 px-2.5 flex items-center space-x-1 ${isDark ? 'bg-black border border-neutral-700' : 'bg-black'}`}>
               <span className="text-xs">▶</span>
-              <span>VESSEL / PLAN ID</span>
+              <span>PLAN ID</span>
             </div>
-            <div className="hidden sm:flex col-span-3 wo-cut-box bg-black py-1.5 px-2.5 items-center space-x-1">
+            <div className={`hidden sm:flex col-span-3 wo-cut-box py-1.5 px-2.5 items-center space-x-1 ${isDark ? 'bg-black border border-neutral-700' : 'bg-black'}`}>
               <span className="text-xs">▶</span>
-              <span>OBJECTIVE TITLE</span>
+              <span>OBJECTIVE & REQUIREMENTS</span>
             </div>
-            <div className="col-span-3 sm:col-span-2 wo-cut-box bg-black py-1.5 px-2.5 flex items-center justify-end space-x-1">
+            <div className={`col-span-3 sm:col-span-2 wo-cut-box py-1.5 px-2.5 flex items-center justify-end space-x-1 ${isDark ? 'bg-black border border-neutral-700' : 'bg-black'}`}>
               <span className="text-xs">▶</span>
               <span>STATUS</span>
             </div>
@@ -262,14 +365,26 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
                     onClick={() => handleRowClick(plan)}
                     className={`grid grid-cols-12 gap-2 p-2 rounded items-center cursor-pointer transition-all border ${
                       isSelected
-                        ? 'bg-neutral-100 border-[#ff001e] shadow-sm'
-                        : 'bg-[#eceff2] hover:bg-neutral-200 border-transparent'
+                        ? isDark
+                          ? 'bg-[#1a1d26] border-[#ff001e] shadow-sm'
+                          : 'bg-neutral-100 border-[#ff001e] shadow-sm'
+                        : isDark
+                          ? 'bg-[#1a1d26] hover:bg-[#232733] border-neutral-800'
+                          : 'bg-[#eceff2] hover:bg-neutral-200 border-transparent'
                     }`}
                   >
-                    <div className="col-span-2 sm:col-span-1 flex items-center space-x-1 text-black font-mono-tech">
+                    <div
+                      className={`col-span-2 sm:col-span-1 flex items-center space-x-1 font-mono-tech ${
+                        isDark ? 'text-white' : 'text-black'
+                      }`}
+                    >
                       <span className="text-xs font-black">{pos}</span>
                     </div>
-                    <div className="col-span-3 sm:col-span-2 text-xs font-mono-tech text-gray-600">
+                    <div
+                      className={`col-span-3 sm:col-span-2 text-xs font-mono-tech ${
+                        isDark ? 'text-gray-300' : 'text-gray-600'
+                      }`}
+                    >
                       WAVE {plan.wave || 1}
                     </div>
                     <div className="col-span-4 sm:col-span-4 flex items-center space-x-2 truncate">
@@ -282,19 +397,35 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
                             : 'bg-gray-400'
                         }`}
                       />
-                      <span className="text-black font-extrabold truncate">{plan.id}</span>
+                      <span
+                        className={`font-extrabold truncate ${
+                          isDark ? 'text-white' : 'text-black'
+                        }`}
+                      >
+                        {plan.id}
+                      </span>
                     </div>
-                    <div className="hidden sm:block col-span-3 text-sm text-gray-700 truncate">
+                    <div
+                      className={`hidden sm:block col-span-3 text-sm truncate ${
+                        isDark ? 'text-gray-200' : 'text-gray-700'
+                      }`}
+                    >
                       {plan.objective || plan.id}
                     </div>
                     <div className="col-span-3 sm:col-span-2 flex items-center justify-end">
                       <span
                         className={`text-xs px-2 py-0.5 rounded font-mono-tech uppercase font-bold ${
                           status === 'completed'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? isDark
+                              ? 'bg-emerald-950 text-emerald-400 border border-emerald-500'
+                              : 'bg-emerald-100 text-emerald-800'
                             : status === 'in-progress'
-                            ? 'bg-red-100 text-[#ff001e]'
-                            : 'bg-gray-200 text-gray-700'
+                            ? isDark
+                              ? 'bg-red-950 text-[#ff001e] border border-red-500'
+                              : 'bg-red-100 text-[#ff001e]'
+                            : isDark
+                              ? 'bg-neutral-800 text-gray-300'
+                              : 'bg-gray-200 text-gray-700'
                         }`}
                       >
                         {status}
@@ -307,30 +438,52 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
           </div>
 
           {/* Table Footnote */}
-          <div className="mt-3 pt-2 border-t border-gray-200 flex flex-wrap items-center justify-between text-xs font-mono-tech text-gray-500 flex-shrink-0">
-            <span>SCORES POSTED FROM CLUSTER 2048 PROTOCOL</span>
-            <span>SELECT ROW TO TRANSMIT TELEMETRY TO HUD</span>
+          <div
+            className={`mt-3 pt-2 border-t flex flex-wrap items-center justify-between text-xs font-mono-tech font-semibold flex-shrink-0 ${
+              isDark
+                ? 'border-neutral-700 text-gray-300'
+                : 'border-neutral-300 text-neutral-800'
+            }`}
+          >
+            <span>SHOWING {filteredPlans.length} PLANS IN PHASE {activePhase?.number || 1}</span>
+            <span>SELECT PLAN ROW TO INSPECT DETAILS IN RIGHT HUD</span>
           </div>
         </div>
       </div>
       ) : (
         /* Specialized View Port with Wipeout High-Contrast HUD Brackets */
-        <div className="bg-white border-2 border-black p-2 relative shadow-sm flex-1 flex flex-col min-h-[500px] overflow-hidden hud-brackets">
+        <div
+          className={`border-2 p-2 relative shadow-sm flex-1 flex flex-col min-h-[640px] h-[680px] overflow-hidden hud-brackets ${
+            isDark
+              ? 'bg-[#12141a] border-white text-white'
+              : 'bg-white border-black text-black'
+          }`}
+        >
           <HudBrackets bracketSize={12} bracketWidth={3} />
-          <div className="w-full h-full flex-1 flex flex-col overflow-hidden relative">
+          <div className="w-full h-full flex-1 flex flex-col overflow-hidden relative min-h-0">
             {viewMode === 'graph' && activePhase && (
-              <GraphCanvas
-                phase={activePhase}
-                onNodeSelect={(p) => {
-                  if (onSelectPlan) onSelectPlan(p.id);
-                  const path = getPlanDocumentPath(p.phase, p.id);
-                  openDocument(path);
-                }}
-              />
+              <div className="w-full h-full flex-1 relative min-h-[600px]">
+                <GraphCanvas
+                  phase={activePhase}
+                  onNodeSelect={(p) => {
+                    if (onSelectPlan) onSelectPlan(p.id);
+                    const path = getPlanDocumentPath(p.phase, p.id);
+                    openDocument(path);
+                  }}
+                />
+              </div>
             )}
-            {viewMode === '3d' && <SpatialUniverseView />}
-            {viewMode === 'macro' && <MacroGraphCanvas />}
-            {viewMode === 'kanban' && <KanbanBoard />}
+            {viewMode === '3d' && (
+              <div className="w-full h-[600px] relative overflow-hidden">
+                <SpatialUniverseView className="w-full h-full relative rounded-none overflow-hidden border-2 border-black bg-slate-950" />
+              </div>
+            )}
+            {viewMode === 'macro' && (
+              <div className="w-full h-full flex-1 relative min-h-[600px]">
+                <MacroGraphCanvas className="w-full h-full min-h-[600px]" />
+              </div>
+            )}
+            {viewMode === 'kanban' && <KanbanBoard className="h-full min-h-[600px]" />}
             {viewMode === 'gantt' && activePhase && (
               <GanttChart
                 phase={activePhase}
@@ -341,7 +494,7 @@ export const WipeoutTelemetryCluster: React.FC<WipeoutTelemetryClusterProps> = (
                 }}
               />
             )}
-            {viewMode === 'workload' && <WorkloadMatrix plans={plans} />}
+            {viewMode === 'workload' && <WorkloadMatrix plans={plans} className="h-full min-h-[600px]" />}
             {viewMode === 'tree' && <ProjectTreeView />}
             {viewMode === 'list' && <ProjectListView />}
           </div>

@@ -136,8 +136,11 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     [phase, onNodeSelect, openDocument, setNodes]
   );
 
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
+
   return (
-    <div className="w-full h-full relative bg-slate-950">
+    <div className={`w-full h-full min-h-[550px] relative flex flex-col ${isWipeout ? 'bg-[#f7f9fb]' : 'bg-slate-950'}`}>
       <GraphToolbar
         currentDirection={direction}
         onApplyLayout={handleApplyLayout}
@@ -146,10 +149,12 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         onZoomOut={handleZoomOut}
       />
 
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
+      <div className="flex-1 w-full h-full relative min-h-[500px]">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          style={{ width: '100%', height: '100%', minHeight: '500px' }}
+          onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         onInit={(instance) => {
@@ -163,9 +168,13 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         maxZoom={1.8}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#334155" gap={20} size={1.5} />
+        <Background color={isWipeout ? '#d1d5db' : '#334155'} gap={20} size={1.5} />
         <Controls
-          className="!bg-slate-900/90 !border !border-slate-800 !rounded-lg !shadow-xl [&>button]:!bg-slate-800 [&>button]:!border-slate-700 [&>button]:!text-slate-300 [&>button:hover]:!bg-slate-700"
+          className={
+            isWipeout
+              ? '!bg-white !border-2 !border-black !rounded-none !shadow-md [&>button]:!bg-white [&>button]:!border-black [&>button]:!text-black [&>button:hover]:!bg-neutral-200'
+              : '!bg-slate-900/90 !border !border-slate-800 !rounded-lg !shadow-xl [&>button]:!bg-slate-800 [&>button]:!border-slate-700 [&>button]:!text-slate-300 [&>button:hover]:!bg-slate-700'
+          }
           showInteractive={false}
         />
         <MiniMap
@@ -176,17 +185,22 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               case 'completed':
                 return '#10b981';
               case 'in-progress':
-                return '#06b6d4';
+                return isWipeout ? '#ff001e' : '#06b6d4';
               case 'blocked':
                 return '#f43f5e';
               default:
-                return '#475569';
+                return isWipeout ? '#9ca3af' : '#475569';
             }
           }}
-          maskColor="rgba(2, 6, 23, 0.75)"
-          className="!bg-slate-900/90 !border !border-slate-800 !rounded-xl overflow-hidden shadow-2xl"
+          maskColor={isWipeout ? 'rgba(255, 255, 255, 0.7)' : 'rgba(2, 6, 23, 0.75)'}
+          className={
+            isWipeout
+              ? '!bg-white !border-2 !border-black !rounded-none overflow-hidden shadow-lg'
+              : '!bg-slate-900/90 !border !border-slate-800 !rounded-xl overflow-hidden shadow-2xl'
+          }
         />
       </ReactFlow>
+      </div>
     </div>
   );
 };

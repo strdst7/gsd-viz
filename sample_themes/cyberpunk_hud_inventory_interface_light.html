@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyberpunk Minimalist HUD Inventory Interface</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Mono and JetBrains Mono for authentic industrial sci-fi typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-concrete: #cbced4;
+      --bg-concrete-dark: #b8bcc2;
+      --magenta-neon: #e50058;
+      --magenta-hover: #ff0066;
+      --panel-gray: #a8abb2;
+      --panel-dark: #0f1013;
+      --text-gray: #2b2e34;
+    }
+
+    body {
+      background-color: var(--bg-concrete);
+      font-family: 'JetBrains Mono', 'Space Mono', monospace;
+      color: #111;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle industrial grid paper background */
+    .tech-bg {
+      background-color: #cbced4;
+      background-image: 
+        radial-gradient(circle, rgba(0, 0, 0, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px, 16px 16px, 16px 16px;
+    }
+
+    /* Pixel art dithering accent patterns */
+    .pixel-glyph {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 4px);
+      grid-template-rows: repeat(3, 4px);
+      gap: 1.5px;
+    }
+    .pixel-glyph span {
+      background-color: var(--magenta-neon);
+      width: 4px;
+      height: 4px;
+    }
+    .pixel-glyph span.off {
+      background-color: transparent;
+    }
+
+    /* Action button micro-interactions mimicking the reference video */
+    .hud-action-btn {
+      position: relative;
+      transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .hud-action-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 100%;
+      background-color: var(--magenta-neon);
+      transition: width 0.14s cubic-bezier(0.2, 0.9, 0.2, 1);
+      z-index: 1;
+    }
+    .hud-action-btn:hover::before {
+      width: 100%;
+    }
+    .hud-action-btn:hover {
+      color: #ffffff !important;
+      transform: scale(1.02);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(229, 0, 88, 0.3);
+    }
+    .hud-action-btn > span {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Snappy keyframe transformations */
+    @keyframes pulse-core {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.85; filter: drop-shadow(0 0 6px rgba(229,0,88,0.7)); }
+    }
+    .animate-core {
+      animation: pulse-core 2s ease-in-out infinite;
+    }
+
+    @keyframes reticle-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: reticle-spin 12s linear infinite;
+    }
+
+    /* Barcode procedural ticker styling */
+    .barcode-stream {
+      letter-spacing: -1px;
+      line-height: 0.8;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* Springy unfold transitions */
+    .unfold-enter {
+      animation: cyberDeploy 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+    .unfold-exit {
+      animation: cyberCollapse 0.2s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+    }
+
+    @keyframes cyberDeploy {
+      0% {
+        opacity: 0;
+        transform: scale(0.6) translateY(10px);
+        filter: blur(4px);
+      }
+      70% {
+        transform: scale(1.03) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes cyberCollapse {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+    }
+
+    /* Floating node resting animation */
+    .resting-marker:hover .resting-halo {
+      opacity: 1;
+      transform: scale(1.6);
+    }
+  </style>
+</head>
+<body class="tech-bg min-h-screen flex flex-col justify-between selection:bg-[#e50058] selection:text-white">
+
+  <!-- TOP BAR: Telemetry & Variant Switcher -->
+  <header class="w-full border-b border-black/15 bg-white/40 backdrop-blur-md px-6 py-3 flex flex-wrap items-center justify-between gap-4 z-40">
+    <div class="flex items-center space-x-3">
+      <div class="w-3.5 h-3.5 bg-[#e50058]"></div>
+      <span class="font-extrabold text-sm tracking-wider text-black">CYBER_SYS // MOCKUP_HUD</span>
+      <span class="text-xs px-2 py-0.5 bg-black text-white font-bold tracking-widest">[v2.4_ACT]</span>
+    </div>
+
+    <!-- Variant Tabs mimicking game menu modes -->
+    <div class="flex items-center bg-[#b9bcc4] p-1 border border-black/30 text-xs font-bold space-x-1">
+      <button id="tab-v1" onclick="switchVariant('v1')" class="px-3 py-1.5 transition-colors bg-black text-white shadow-sm flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 bg-[#e50058]"></span> VAR 01 (HORIZONTAL)
+      </button>
+      <button id="tab-v2" onclick="switchVariant('v2')" class="px-3 py-1.5 transition-colors text-black hover:bg-black/10 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 bg-black/40"></span> VAR 02 (MATRIX)
+      </button>
+      <button id="tab-v3" onclick="switchVariant('v3')" class="px-3 py-1.5 transition-colors text-black hover:bg-black/10 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 bg-black/40"></span> VAR 03 (VERTICAL)
+      </button>
+    </div>
+
+    <!-- Audio & Diagnostics Controls -->
+    <div class="flex items-center space-x-3 text-xs font-mono">
+      <button id="soundToggle" onclick="toggleAudio()" class="flex items-center gap-1.5 px-3 py-1 bg-[#b9bcc4] hover:bg-black hover:text-white border border-black/30 transition-all font-bold">
+        <span id="soundIcon" class="text-xs text-[#e50058]">●</span>
+        <span>AUDIO: <span id="soundLabel">ON</span></span>
+      </button>
+      <button onclick="cycleItemData()" class="px-3 py-1 bg-black text-white hover:bg-[#e50058] transition-colors font-bold tracking-wider">
+        CYCLE LOOT [↻]
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN INTERACTIVE STAGE -->
+  <main class="relative flex-1 flex flex-col items-center justify-center p-4 min-h-[560px]">
+
+    <!-- INSTRUCTIONS BANNER -->
+    <div class="absolute top-4 text-center pointer-events-none transition-opacity duration-300" id="promptBanner">
+      <p class="text-xs uppercase tracking-widest text-black/60 font-bold mb-1">Interactive Loot Entity Node</p>
+      <p class="text-[11px] text-black/80 font-mono tracking-tight bg-white/70 px-3 py-1 border border-black/20 shadow-sm inline-block">
+        Click the <span class="text-[#e50058] font-bold">■ MAGENTA CUBE</span> to deploy or fold the tactical UI
+      </p>
+    </div>
+
+    <!-- ========================================================
+         VARIANT 1: HORIZONTAL DOCK (Video 1 reference)
+         ======================================================== -->
+    <div id="variant-v1" class="variant-container flex items-center justify-center relative">
+      
+      <!-- Resting Marker State -->
+      <div id="v1-resting" onclick="toggleDeploy('v1', true)" class="resting-marker cursor-pointer relative p-6 group flex items-center justify-center">
+        <div class="resting-halo absolute w-10 h-10 bg-[#e50058]/20 border border-[#e50058]/40 transition-all duration-300 transform scale-100 opacity-60"></div>
+        <div class="w-4 h-4 bg-[#e50058] shadow-[0_0_8px_rgba(229,0,88,0.8)] relative z-10 transition-transform group-hover:scale-125"></div>
+      </div>
+
+      <!-- Deployed HUD State -->
+      <div id="v1-deployed" class="hidden flex items-start gap-4 p-2 relative">
+        
+        <!-- Left Target Viewport -->
+        <div class="relative flex items-center">
+          <!-- Tag Badge -->
+          <div class="absolute -left-10 top-0 bg-[#e50058] text-white text-[11px] font-bold px-1.5 py-0.5 border border-black shadow-sm tracking-tighter">
+            [1]
+          </div>
+
+          <!-- Outer Wireframe Box -->
+          <div class="w-24 h-24 border-2 border-[#e50058] bg-[#cbced4]/60 relative flex items-center justify-center shadow-md">
+            <!-- Center item entity -->
+            <div class="w-4 h-4 bg-[#e50058] animate-core shadow-[0_0_10px_#e50058]"></div>
+            
+            <!-- Corner crosshairs -->
+            <div class="absolute top-1 left-1 w-1.5 h-1.5 border-t border-l border-[#e50058]"></div>
+            <div class="absolute top-1 right-1 w-1.5 h-1.5 border-t border-r border-[#e50058]"></div>
+            <div class="absolute bottom-1 left-1 w-1.5 h-1.5 border-b border-l border-[#e50058]"></div>
+            <div class="absolute bottom-1 right-1 w-1.5 h-1.5 border-b border-r border-[#e50058]"></div>
+          </div>
+        </div>
+
+        <!-- Connection Pixel Stepper -->
+        <div class="flex flex-col justify-center space-y-1 self-center">
+          <div class="w-3 h-3 bg-[#9da1a9]"></div>
+          <div class="w-3 h-3 bg-[#9da1a9]"></div>
+        </div>
+
+        <!-- Right Loot Panel Matrix -->
+        <div class="flex flex-col space-y-1">
+          <!-- Top Title Bar -->
+          <div class="bg-[#9da1a9] border border-black/20 flex items-center justify-between px-3 py-1 w-72">
+            <span class="text-xs font-black tracking-wider text-black flex items-center gap-1.5">
+              <span class="current-item-name font-mono font-bold">ITEM [LOOTED]</span>
+            </span>
+            <button onclick="toggleDeploy('v1', false)" class="w-5 h-5 bg-black text-white hover:bg-[#e50058] flex items-center justify-center text-xs font-bold transition-colors">
+              ✕
+            </button>
+          </div>
+
+          <!-- Bottom Action Buttons: Horizontal 3-Column -->
+          <div class="grid grid-cols-3 gap-1 w-72">
+            <button onclick="triggerAction('ADD')" class="hud-action-btn bg-[#9da1a9] py-3.5 px-2 text-center text-xs font-extrabold text-black uppercase tracking-wider">
+              <span>ADD</span>
+            </button>
+            <button onclick="triggerAction('SAVE')" class="hud-action-btn bg-[#9da1a9] py-3.5 px-2 text-center text-xs font-extrabold text-black uppercase tracking-wider">
+              <span>SAVE</span>
+            </button>
+            <button onclick="triggerAction('SWAP')" class="hud-action-btn bg-[#9da1a9] py-3.5 px-2 text-center text-xs font-extrabold text-black uppercase tracking-wider">
+              <span>SWAP</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Accent Glyph -->
+        <div class="self-end mb-1 ml-1">
+          <div class="pixel-glyph">
+            <span></span><span class="off"></span><span></span>
+            <span class="off"></span><span></span><span class="off"></span>
+            <span></span><span class="off"></span><span></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         VARIANT 2: WIDE HUD MATRIX WITH RETICLE & BARCODE (Video 2 reference)
+         ======================================================== -->
+    <div id="variant-v2" class="variant-container hidden flex items-center justify-center relative">
+      
+      <!-- Resting Marker State -->
+      <div id="v2-resting" onclick="toggleDeploy('v2', true)" class="resting-marker cursor-pointer relative p-6 group flex items-center justify-center">
+        <div class="resting-halo absolute w-12 h-12 bg-[#e50058]/15 border border-[#e50058]/30 transition-all duration-300"></div>
+        <div class="w-4 h-4 bg-[#e50058] relative z-10 transition-transform group-hover:scale-125"></div>
+      </div>
+
+      <!-- Deployed State -->
+      <div id="v2-deployed" class="hidden flex flex-col w-[420px] bg-[#cbced4] border-2 border-black/40 shadow-2xl p-1 relative">
+        
+        <!-- Header Banner Bar -->
+        <div class="bg-black text-white flex items-center justify-between px-2.5 py-1.5">
+          <div class="flex items-center space-x-2">
+            <span class="bg-[#e50058] text-white text-[10px] font-bold px-1.5 py-0.5 font-mono">x1</span>
+            <span class="text-xs font-black tracking-widest uppercase">LOOTED ITEM // <span class="current-item-code text-zinc-300">#909-V</span></span>
+          </div>
+          <button onclick="toggleDeploy('v2', false)" class="text-white hover:text-[#e50058] font-bold text-sm px-1.5 transition-colors">
+            ✕
+          </button>
+        </div>
+
+        <!-- Middle Content Grid -->
+        <div class="grid grid-cols-12 gap-1 my-1">
+          
+          <!-- Left Column Actions -->
+          <div class="col-span-4 flex flex-col gap-1">
+            <button onclick="triggerAction('ADD')" class="hud-action-btn bg-[#9da1a9] h-14 flex items-center justify-center text-xs font-black tracking-wider text-black">
+              <span>ADD</span>
+            </button>
+            <button onclick="triggerAction('SAVE')" class="hud-action-btn bg-[#9da1a9] h-14 flex items-center justify-center text-xs font-black tracking-wider text-black">
+              <span>SAVE</span>
+            </button>
+          </div>
+
+          <!-- Central Viewport Display -->
+          <div class="col-span-4 bg-[#e2e4e8] border border-black/20 relative flex items-center justify-center overflow-hidden h-[116px]">
+            <!-- Tactical Crosshair lines -->
+            <div class="absolute w-full h-[1px] bg-black/10"></div>
+            <div class="absolute h-full w-[1px] bg-black/10"></div>
+
+            <!-- Angled corner ticks -->
+            <div class="absolute top-2 left-2 w-3 h-0.5 bg-[#e50058] transform -rotate-45"></div>
+            <div class="absolute bottom-2 right-2 w-3 h-0.5 bg-[#e50058] transform -rotate-45"></div>
+
+            <!-- Rotating reticle square -->
+            <div class="w-10 h-10 border border-[#e50058]/50 spin-slow absolute pointer-events-none"></div>
+
+            <!-- Center pulsating target entity -->
+            <div class="w-3.5 h-3.5 bg-[#e50058] animate-core relative z-10 shadow-[0_0_8px_#e50058]"></div>
+            
+            <!-- Dynamic coordinates ticker -->
+            <span class="absolute bottom-1 left-1.5 text-[8px] font-mono text-black/50">45.09 // 11.2</span>
+          </div>
+
+          <!-- Right Column Actions -->
+          <div class="col-span-4 flex flex-col gap-1">
+            <button onclick="triggerAction('SWAP')" class="hud-action-btn bg-[#9da1a9] h-14 flex items-center justify-center text-xs font-black tracking-wider text-black">
+              <span>SWAP</span>
+            </button>
+            <button onclick="triggerAction('BURN')" class="hud-action-btn bg-[#9da1a9] h-14 flex items-center justify-center text-xs font-black tracking-wider text-black">
+              <span>BURN</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Footer Procedural Ticker & Barcode Pattern -->
+        <div class="flex items-center justify-between px-2 py-1 bg-[#9da1a9]/60 border-t border-black/20 text-black">
+          <div class="barcode-stream text-black/70 overflow-hidden select-none font-mono tracking-tighter" id="barcodeStream">
+            ||| | |||| || | | ||||| | || ||||| | || ||| || ||||
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="pixel-glyph">
+              <span></span><span></span><span class="off"></span>
+              <span class="off"></span><span></span><span></span>
+              <span></span><span class="off"></span><span></span>
+            </div>
+            <span class="text-[9px] font-mono font-bold text-black/70">SEC_SYNC: OK</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         VARIANT 3: VERTICAL COMPACT CARD (Video 3 reference)
+         ======================================================== -->
+    <div id="variant-v3" class="variant-container hidden flex items-center justify-center relative">
+      
+      <!-- Resting Marker State -->
+      <div id="v3-resting" onclick="toggleDeploy('v3', true)" class="resting-marker cursor-pointer relative p-6 group flex items-center justify-center">
+        <div class="resting-halo absolute w-10 h-10 bg-[#e50058]/20 border border-[#e50058]/40 transition-all duration-300"></div>
+        <div class="w-4 h-4 bg-[#e50058] relative z-10 transition-transform group-hover:scale-125"></div>
+      </div>
+
+      <!-- Deployed State -->
+      <div id="v3-deployed" class="hidden flex flex-col items-center w-56 relative">
+        
+        <!-- Top Target Frame Area -->
+        <div class="relative w-36 h-36 border-2 border-black bg-[#cbced4]/60 flex items-center justify-center shadow-lg mb-2">
+          <!-- Tag Badge Top-Left -->
+          <div class="absolute -top-3.5 -left-2 bg-[#e50058] text-white text-[11px] font-extrabold px-1.5 py-0.5 border border-black shadow">
+            x1
+          </div>
+
+          <!-- Target crosshairs -->
+          <div class="w-20 h-20 border border-dashed border-black/20 absolute"></div>
+          <div class="w-3.5 h-3.5 bg-[#e50058] animate-core relative z-10 shadow-[0_0_8px_#e50058]"></div>
+
+          <!-- Bottom Right Accent Glyph -->
+          <div class="absolute -bottom-2 -right-2 p-0.5 bg-[#cbced4] border border-black">
+            <div class="pixel-glyph">
+              <span></span><span></span><span></span>
+              <span></span><span class="off"></span><span class="off"></span>
+              <span></span><span class="off"></span><span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vertical Deck Menu -->
+        <div class="w-full flex flex-col space-y-1">
+          <!-- Header Bar -->
+          <div class="bg-black text-white flex items-center justify-between px-3 py-1.5 font-mono text-xs font-black">
+            <span class="tracking-wider">ITEM</span>
+            <button onclick="toggleDeploy('v3', false)" class="text-white hover:text-[#e50058] transition-colors font-bold">
+              ✕
+            </button>
+          </div>
+
+          <!-- Vertical Button Stack -->
+          <button onclick="triggerAction('ADD')" class="hud-action-btn bg-[#9da1a9] py-2 px-3 flex items-center justify-between text-xs font-black tracking-wider text-black">
+            <span>ADD</span>
+            <span class="text-[10px] text-black/50 font-mono font-normal">+SYS</span>
+          </button>
+          <button onclick="triggerAction('SAVE')" class="hud-action-btn bg-[#9da1a9] py-2 px-3 flex items-center justify-between text-xs font-black tracking-wider text-black">
+            <span>SAVE</span>
+            <span class="text-[10px] text-black/50 font-mono font-normal">.DAT</span>
+          </button>
+          <button onclick="triggerAction('SWAP')" class="hud-action-btn bg-[#9da1a9] py-2 px-3 flex items-center justify-between text-xs font-black tracking-wider text-black">
+            <span>SWAP</span>
+            <span class="text-[10px] text-black/50 font-mono font-normal">&lt;&gt;</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACTION FEEDBACK POPUP TOAST (Replacing alerts) -->
+    <div id="toastMessage" class="pointer-events-none fixed bottom-16 opacity-0 transform translate-y-3 transition-all duration-200 bg-black text-white px-4 py-2 border-l-4 border-[#e50058] shadow-xl flex items-center space-x-3 z-50">
+      <span class="w-2 h-2 bg-[#e50058] animate-ping"></span>
+      <span id="toastContent" class="text-xs font-mono font-bold tracking-wide">SYSTEM INITIALIZED</span>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM STATUS & TELEMETRY FOOTER -->
+  <footer class="w-full border-t border-black/15 bg-white/40 backdrop-blur-md px-6 py-2.5 flex flex-wrap items-center justify-between text-[11px] font-mono text-black/70 gap-2 z-40">
+    <div class="flex items-center space-x-4">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-none bg-emerald-500 inline-block animate-pulse"></span>
+        <span>LINK: OPERATIONAL</span>
+      </span>
+      <span>FREQ: 142.92 MHz</span>
+      <span class="hidden sm:inline">ITEM_BUFFER: <span id="footerItemName" class="font-bold text-black">DATA SHARD // ALPHA</span></span>
+    </div>
+    <div class="flex items-center space-x-4">
+      <span>GRID: 54.218 // -0.198</span>
+      <span class="text-black font-bold">CYBER_UI_2026</span>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: Synthesized Audio, Animation Controllers & State Management -->
+  <script>
+    // Audio Context & Cyberpunk SFX Synthesizer (No external dependencies)
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // High tech bleeps and clicks using oscillators
+    function playSfx(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'deploy') {
+          // Snappy rising cyber chirp
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(1400, now + 0.12);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'collapse') {
+          // Downward tech fold beep
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(980, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === 'hover') {
+          // Short micro-tick
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (type === 'action') {
+          // Punchy affirmative confirmation
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.exponentialRampToValueAtTime(1120, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+      } catch (e) {
+        console.error("Audio error: ", e);
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      if (soundEnabled) {
+        soundIcon.style.color = '#e50058';
+        soundLabel.innerText = 'ON';
+        playSfx('hover');
+      } else {
+        soundIcon.style.color = '#777';
+        soundLabel.innerText = 'OFF';
+      }
+    }
+
+    // Loot inventory item database
+    const inventoryItems = [
+      { name: "ITEM [LOOTED]", code: "#909-V", title: "DATA SHARD // ALPHA" },
+      { name: "NEURAL CHIP [M3]", code: "#404-X", title: "NEURAL CORE MK.III" },
+      { name: "PLASMA DRIVE", code: "#772-K", title: "PLASMA FLUID CELL" },
+      { name: "CYBER DECK [PX]", code: "#118-B", title: "ARASAKA ICE BREAKER" }
+    ];
+    let currentItemIndex = 0;
+
+    function cycleItemData() {
+      currentItemIndex = (currentItemIndex + 1) % inventoryItems.length;
+      const item = inventoryItems[currentItemIndex];
+      
+      document.querySelectorAll('.current-item-name').forEach(el => el.innerText = item.name);
+      document.querySelectorAll('.current-item-code').forEach(el => el.innerText = item.code);
+      document.getElementById('footerItemName').innerText = item.title;
+      
+      showToast(`LOOT BUFFER UPDATED: ${item.name}`);
+      playSfx('action');
+    }
+
+    // Variant Switching
+    let currentVariant = 'v1';
+
+    function switchVariant(variantId) {
+      currentVariant = variantId;
+      playSfx('hover');
+
+      // Update Tab Styles
+      ['v1', 'v2', 'v3'].forEach(id => {
+        const tab = document.getElementById(`tab-${id}`);
+        const container = document.getElementById(`variant-${id}`);
+        if (id === variantId) {
+          tab.className = "px-3 py-1.5 transition-colors bg-black text-white shadow-sm flex items-center gap-1.5";
+          tab.querySelector('span').className = "w-1.5 h-1.5 bg-[#e50058]";
+          container.classList.remove('hidden');
+        } else {
+          tab.className = "px-3 py-1.5 transition-colors text-black hover:bg-black/10 flex items-center gap-1.5";
+          tab.querySelector('span').className = "w-1.5 h-1.5 bg-black/40";
+          container.classList.add('hidden');
+        }
+      });
+
+      // Default all to resting state when switching tabs
+      ['v1', 'v2', 'v3'].forEach(id => {
+        const resting = document.getElementById(`${id}-resting`);
+        const deployed = document.getElementById(`${id}-deployed`);
+        resting.classList.remove('hidden');
+        deployed.classList.add('hidden');
+        deployed.classList.remove('unfold-enter', 'unfold-exit');
+      });
+    }
+
+    // Toggle Fold / Unfold deployment
+    function toggleDeploy(variantId, open) {
+      const resting = document.getElementById(`${variantId}-resting`);
+      const deployed = document.getElementById(`${variantId}-deployed`);
+
+      if (open) {
+        playSfx('deploy');
+        resting.classList.add('hidden');
+        deployed.classList.remove('hidden', 'unfold-exit');
+        deployed.classList.add('unfold-enter');
+        showToast(`EXPANDED // ${inventoryItems[currentItemIndex].name}`);
+      } else {
+        playSfx('collapse');
+        deployed.classList.remove('unfold-enter');
+        deployed.classList.add('unfold-exit');
+        setTimeout(() => {
+          deployed.classList.add('hidden');
+          resting.classList.remove('hidden');
+        }, 180);
+      }
+    }
+
+    // Handle Action Clicks with non-alert toast
+    function triggerAction(actionName) {
+      playSfx('action');
+      const item = inventoryItems[currentItemIndex].name;
+      showToast(`ACTION [${actionName}] EXECUTED ON ${item}`);
+    }
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const toast = document.getElementById('toastMessage');
+      const content = document.getElementById('toastContent');
+      content.innerText = text;
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // Hover audio listener for all action buttons
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.hud-action-btn, button').forEach(el => {
+        el.addEventListener('mouseenter', () => playSfx('hover'));
+      });
+
+      // Procedural randomized barcode stream ticker effect
+      setInterval(() => {
+        const stream = document.getElementById('barcodeStream');
+        if (stream) {
+          const chars = ['|', '||', '|||', ' ', ':', '!'];
+          let res = '';
+          for (let i = 0; i < 34; i++) {
+            res += chars[Math.floor(Math.random() * chars.length)];
+          }
+          stream.innerText = res;
+        }
+      }, 400);
+    });
+  </script>
+</body>
+</html>

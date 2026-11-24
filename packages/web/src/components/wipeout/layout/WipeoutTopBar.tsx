@@ -8,6 +8,7 @@ import {
   playTelemetrySound,
 } from '../telemetry-sound.ts';
 import { Volume2, VolumeX, Bell, Radar } from 'lucide-react';
+import { ThemeSelector } from '../../theme/ThemeSelector.tsx';
 
 export interface WipeoutTopBarProps {
   onOpenPalette?: () => void;
@@ -39,47 +40,60 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
 
   const isConnected = connectionState === 'connected';
 
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isDark = activeTheme === 'wipeout_dark';
+
   return (
     <header
-      className={`w-full bg-white border-b-2 border-black sticky top-0 z-40 select-none ${className}`}
+      className={`w-full border-b-2 sticky top-0 z-40 select-none transition-colors ${
+        isDark ? 'bg-[#12141a] border-white text-white' : 'bg-white border-black text-black'
+      } ${className}`}
       role="banner"
     >
       <div className="max-w-[1720px] mx-auto px-4 md:px-8 py-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         {/* Brand & Screen Breadcrumbs */}
         <div className="flex items-center space-x-4">
-          {/* Wipeout AG-Systems / 2048 style icon & protocol badge */}
+          {/* Brand Icon & Real Project Info */}
           <div className="flex items-center space-x-2">
             <div
-              className="w-8 h-8 bg-black text-white flex items-center justify-center font-bold tracking-tighter text-xs"
+              className={`w-8 h-8 flex items-center justify-center font-bold tracking-tighter text-xs ${
+                isDark ? 'bg-white text-black' : 'bg-black text-white'
+              }`}
               style={{
                 clipPath:
                   'polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%)',
               }}
-              title="A·G·R·C PROTOCOL"
+              title={projectName}
             >
-              <BrandIcon variant="mark" size={24} className="text-white" />
+              <BrandIcon variant="mark" size={24} className={isDark ? 'text-black' : 'text-white'} />
             </div>
             <div className="leading-none">
-              <span className="block text-[10px] tracking-widest uppercase font-mono-tech text-gray-500 font-bold">
-                A·G·R·C PROTOCOL <span className="text-gray-400 font-normal">://gsd_viz</span>
+              <span className={`block text-[10px] tracking-widest uppercase font-mono-tech font-bold ${
+                isDark ? 'text-neutral-300' : 'text-neutral-800'
+              }`}>
+                ://GSD-VIZ
               </span>
-              <span className="font-condensed font-black text-xl tracking-wider text-black">
+              <span className={`font-condensed font-black text-xl tracking-wider ${
+                isDark ? 'text-white' : 'text-black'
+              }`}>
                 {projectName}
               </span>
             </div>
           </div>
 
-          <div className="h-6 w-[2px] bg-gray-300 hidden sm:block" />
+          <div className={`h-6 w-[2px] hidden sm:block ${isDark ? 'bg-neutral-700' : 'bg-gray-300'}`} />
 
           {/* Wipeout Screen Title Signature */}
           <div className="flex flex-col">
-            <div className="flex items-center space-x-1.5 text-[9px] font-bold tracking-wider uppercase text-gray-700">
-              <span className="w-2 h-2 bg-black inline-block" />
+            <div className={`flex items-center space-x-1.5 text-[9px] font-bold tracking-wider uppercase ${
+              isDark ? 'text-neutral-400' : 'text-gray-700'
+            }`}>
+              <span className={`w-2 h-2 inline-block ${isDark ? 'bg-white' : 'bg-black'}`} />
               <span>SYSTEM CONSOLE • RELEASE v1.1</span>
             </div>
             <div className="flex items-center space-x-1 mt-0.5">
               {/* Wipeout curved pill glyph */}
-              <span className="inline-block w-3.5 h-6 bg-black rounded-r-full mr-1.5" />
+              <span className={`inline-block w-3.5 h-6 rounded-r-full mr-1.5 ${isDark ? 'bg-white' : 'bg-black'}`} />
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight uppercase leading-none font-condensed">
                 {activeViewTitle}
               </h1>
@@ -96,12 +110,18 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
               playTelemetrySound('nav');
               setIsScanModalOpen(true);
             }}
-            className="flex items-center space-x-1.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-400 px-2.5 py-1 rounded text-black transition-colors"
+            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded transition-colors ${
+              isDark
+                ? 'bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white'
+                : 'bg-neutral-100 hover:bg-neutral-200 border border-neutral-400 text-black'
+            }`}
             title="Scan Workspace Repositories"
             aria-label="Scan Sectors"
           >
             <Radar className="w-3.5 h-3.5 text-[#ff001e]" />
-            <span className="font-bold text-[10px] uppercase tracking-wider text-neutral-700 hidden sm:inline">
+            <span className={`font-bold text-[10px] uppercase tracking-wider hidden sm:inline ${
+              isDark ? 'text-neutral-300' : 'text-neutral-700'
+            }`}>
               SCAN SECTORS
             </span>
           </button>
@@ -114,11 +134,19 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
                 playTelemetrySound('click');
                 onOpenPalette();
               }}
-              className="hidden md:flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 border border-gray-400 px-2.5 py-1 rounded text-black transition-colors"
+              className={`hidden md:flex items-center space-x-2 px-2.5 py-1 rounded transition-colors ${
+                isDark
+                  ? 'bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white'
+                  : 'bg-gray-100 hover:bg-gray-200 border border-gray-400 text-black'
+              }`}
               title="Quick Search [/]"
             >
-              <span className="font-bold text-[10px] uppercase tracking-wider text-gray-600">SEARCH</span>
-              <kbd className="bg-black text-white text-[10px] px-1.5 py-0.2 rounded font-mono-tech">
+              <span className={`font-bold text-[10px] uppercase tracking-wider ${
+                isDark ? 'text-neutral-300' : 'text-gray-600'
+              }`}>SEARCH</span>
+              <kbd className={`text-[10px] px-1.5 py-0.2 rounded font-mono-tech ${
+                isDark ? 'bg-white text-black font-bold' : 'bg-black text-white'
+              }`}>
                 /
               </kbd>
             </button>
@@ -126,7 +154,11 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
 
           {/* Node Latency Indicator */}
           <div
-            className="hidden lg:flex items-center space-x-2 bg-gray-100 px-3 py-1 rounded border border-gray-300"
+            className={`hidden lg:flex items-center space-x-2 px-3 py-1 rounded border ${
+              isDark
+                ? 'bg-neutral-800 border-neutral-700 text-white'
+                : 'bg-gray-100 border-gray-300 text-black'
+            }`}
             title={`SSE status: ${connectionState}`}
           >
             <span
@@ -134,26 +166,23 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
                 isConnected ? 'bg-[#ff001e] animate-ping' : 'bg-gray-400'
               }`}
             />
-            <span className="text-gray-500 font-bold">NODE LATENCY:</span>
-            <span className="font-bold text-black font-condensed text-sm">
+            <span className={`font-bold ${isDark ? 'text-neutral-300' : 'text-neutral-800'}`}>NODE LATENCY:</span>
+            <span className={`font-bold font-condensed text-sm ${isDark ? 'text-white' : 'text-black'}`}>
               {isConnected ? '12.4 ms' : 'DISCONNECTED'}
             </span>
           </div>
 
-          {/* Cluster Theme Badge */}
-          <div className="flex items-center space-x-2 bg-black text-white px-3 py-1 rounded">
-            <span className="text-[10px] text-gray-400 font-mono-tech">CLUSTER:</span>
-            <span className="text-xs font-bold tracking-wider text-[#ff001e] font-mono-tech">
-              WIPEOUT // AG-RACING
-            </span>
-          </div>
+          {/* Cluster Theme Selector Dropdown */}
+          <ThemeSelector variant="wipeout" />
 
           {/* SFX Sound Toggle */}
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`p-1.5 border border-black rounded transition-colors ${
-              soundOn ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100'
+            className={`p-1.5 border rounded transition-colors ${
+              isDark
+                ? soundOn ? 'bg-white text-black border-white' : 'bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800'
+                : soundOn ? 'bg-black text-white border-black' : 'bg-white text-black border-black hover:bg-gray-100'
             }`}
             title={soundOn ? 'Mute UI SFX [M]' : 'Enable UI SFX [M]'}
             aria-label="Toggle UI Audio"
@@ -173,7 +202,11 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
                 playTelemetrySound('click');
                 setIsAlertsOpen((prev) => !prev);
               }}
-              className="p-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors relative"
+              className={`p-1.5 border rounded transition-colors relative ${
+                isDark
+                  ? 'border-neutral-600 hover:border-white hover:bg-neutral-800 text-white'
+                  : 'border-black hover:bg-black hover:text-white text-black'
+              }`}
               title="Alerts Center"
               aria-label="Open Alerts"
             >

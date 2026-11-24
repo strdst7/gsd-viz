@@ -32,7 +32,7 @@ export const UniverseScene: React.FC<UniverseSceneProps> = ({
   onNodeClick,
   onNodeHover,
   cameraRef,
-  className = 'w-full h-full relative',
+  className = 'w-full h-full min-h-[500px] relative flex-1',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Group>(null);
@@ -63,6 +63,7 @@ export const UniverseScene: React.FC<UniverseSceneProps> = ({
       <Canvas
         frameloop={frameloop}
         camera={{ position: [0, 80, 220], fov: 60 }}
+        style={{ width: '100%', height: '100%', minHeight: '520px' }}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',

@@ -39,6 +39,8 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
   project,
   className = '',
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isDark = activeTheme === 'wipeout_dark';
   const activeProjectRoot = useProjectStore((s) => s.activeProjectRoot);
   const isSwitching = useProjectStore((s) => s.isSwitching);
   const switchActiveProject = useProjectStore((s) => s.switchActiveProject);
@@ -56,8 +58,12 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
     <div
       className={`relative transition-all duration-200 border-2 ${
         isActive
-          ? 'border-[#ff001e] shadow-[0_4px_16px_rgba(255,0,30,0.18)] bg-white'
-          : 'border-black hover:border-neutral-800 bg-white hover:shadow-md'
+          ? 'border-[#ff001e] shadow-[0_4px_16px_rgba(255,0,30,0.25)]'
+          : isDark
+            ? 'border-white hover:border-neutral-300'
+            : 'border-black hover:border-neutral-800 hover:shadow-md'
+      } ${
+        isDark ? 'bg-[#12141a] text-white' : 'bg-white text-black'
       } p-4 flex flex-col justify-between ${className}`}
       style={{
         clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)',
@@ -69,7 +75,11 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
           <div className="flex items-center space-x-2 min-w-0">
             <div
               className={`w-7 h-7 flex items-center justify-center font-bold text-xs shrink-0 ${
-                isActive ? 'bg-[#ff001e] text-white' : 'bg-black text-white'
+                isActive
+                  ? 'bg-[#ff001e] text-white'
+                  : isDark
+                    ? 'bg-white text-black'
+                    : 'bg-black text-white'
               }`}
               style={{
                 clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%)',
@@ -78,7 +88,11 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
               <FolderGit2 className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-condensed font-black text-lg md:text-xl uppercase tracking-wider text-black truncate leading-tight">
+              <h3
+                className={`font-condensed font-black text-lg md:text-xl uppercase tracking-wider truncate leading-tight ${
+                  isDark ? 'text-white' : 'text-black'
+                }`}
+              >
                 {project.name}
               </h3>
             </div>
@@ -86,17 +100,29 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
 
           <div className="flex items-center space-x-1.5 shrink-0">
             {/* Milestone Chip */}
-            <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold uppercase bg-neutral-100 text-neutral-800 border border-neutral-300">
+            <span
+              className={`text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold uppercase border ${
+                isDark
+                  ? 'bg-[#1a1d26] text-gray-200 border-neutral-700'
+                  : 'bg-neutral-100 text-neutral-800 border-neutral-300'
+              }`}
+            >
               {project.milestone || 'v1.0'}
             </span>
             {/* Status Chip */}
             <span
               className={`text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold uppercase ${
                 project.status === 'complete' || project.status === 'completed'
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  ? isDark
+                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-500'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                   : project.status === 'executing' || project.status === 'in-progress'
-                  ? 'bg-red-100 text-[#ff001e] border border-red-300'
-                  : 'bg-neutral-200 text-neutral-700 border border-neutral-400'
+                  ? isDark
+                    ? 'bg-red-950 text-[#ff001e] border border-red-500'
+                    : 'bg-red-100 text-[#ff001e] border border-red-300'
+                  : isDark
+                    ? 'bg-neutral-800 text-gray-300 border border-neutral-700'
+                    : 'bg-neutral-200 text-neutral-700 border border-neutral-400'
               }`}
             >
               {project.status || 'ACTIVE'}
@@ -114,27 +140,51 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
 
         {/* Core Value Tagline */}
         {project.coreValue && (
-          <p className="text-xs text-neutral-600 line-clamp-2 mb-2 italic">
+          <p
+            className={`text-xs line-clamp-2 mb-2 italic ${
+              isDark ? 'text-gray-300' : 'text-neutral-600'
+            }`}
+          >
             "{project.coreValue}"
           </p>
         )}
 
         {/* Truncated Filesystem Path */}
         <div
-          className="bg-neutral-100 border border-neutral-300 px-2.5 py-1 text-[11px] font-mono-tech text-neutral-600 truncate mb-3 select-all"
+          className={`border px-2.5 py-1 text-[11px] font-mono-tech truncate mb-3 select-all ${
+            isDark
+              ? 'bg-[#1a1d26] border-neutral-700 text-gray-300'
+              : 'bg-neutral-100 border-neutral-300 text-neutral-600'
+          }`}
           title={project.path}
         >
           {project.path}
         </div>
 
         {/* Progress Meters */}
-        <div className="space-y-1.5 mb-3 bg-neutral-50 p-2.5 border border-neutral-200">
-          <div className="flex justify-between items-center text-[10px] font-mono-tech font-bold uppercase text-neutral-500">
+        <div
+          className={`space-y-1.5 mb-3 p-2.5 border ${
+            isDark
+              ? 'bg-[#1a1d26] border-neutral-700'
+              : 'bg-neutral-50 border-neutral-200'
+          }`}
+        >
+          <div
+            className={`flex justify-between items-center text-[10px] font-mono-tech font-bold uppercase ${
+              isDark ? 'text-gray-400' : 'text-neutral-500'
+            }`}
+          >
             <span>SECTOR COMPLETION</span>
-            <span className="text-black font-extrabold">{percent}%</span>
+            <span className={`font-extrabold ${isDark ? 'text-white' : 'text-black'}`}>{percent}%</span>
           </div>
           <DashedProgressBar percentage={percent} segments={12} height={8} className="w-full" />
-          <div className="flex justify-between items-center text-[10px] font-mono-tech text-neutral-600 pt-1 border-t border-neutral-200">
+          <div
+            className={`flex justify-between items-center text-[10px] font-mono-tech pt-1 border-t ${
+              isDark
+                ? 'text-gray-300 border-neutral-700'
+                : 'text-neutral-600 border-neutral-200'
+            }`}
+          >
             <span>
               PHASES: <strong>{project.progress?.completedPhases || 0}</strong> /{' '}
               {project.progress?.phases || 0}
@@ -148,8 +198,16 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
       </div>
 
       {/* Telemetry Footer & Action Button */}
-      <div className="pt-2 border-t border-neutral-200 mt-2">
-        <div className="flex items-center justify-between text-[10px] font-mono-tech text-neutral-500 mb-2.5">
+      <div
+        className={`pt-2 border-t mt-2 ${
+          isDark ? 'border-neutral-700' : 'border-neutral-200'
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between text-[10px] font-mono-tech mb-2.5 ${
+            isDark ? 'text-gray-400' : 'text-neutral-500'
+          }`}
+        >
           <div className="flex items-center space-x-1 truncate" title={project.currentPhase}>
             <Activity className="w-3 h-3 text-[#ff001e] shrink-0" />
             <span className="truncate">
@@ -157,15 +215,19 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
             </span>
           </div>
           <div className="flex items-center space-x-1 shrink-0">
-            <Clock className="w-3 h-3 text-neutral-400" />
+            <Clock className={`w-3 h-3 ${isDark ? 'text-gray-400' : 'text-neutral-400'}`} />
             <span>{formatRelativeTime(project.lastActivity)}</span>
           </div>
         </div>
 
         {/* Action Button */}
         {isActive ? (
-          <div className="w-full py-2 px-3 bg-neutral-200 text-neutral-600 text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center space-x-1.5 cursor-not-allowed">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          <div
+            className={`w-full py-2 px-3 text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center space-x-1.5 cursor-not-allowed ${
+              isDark ? 'bg-neutral-800 text-gray-300' : 'bg-neutral-200 text-neutral-600'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             <span>ACTIVE REPO</span>
           </div>
         ) : (

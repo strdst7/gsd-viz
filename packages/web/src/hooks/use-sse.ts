@@ -74,6 +74,23 @@ export function useSSE(options: UseSSEOptions = {}) {
               if (newPath) {
                 setActiveProjectRoot(newPath);
               }
+              // Immediately re-fetch project snapshot and reset view state
+              fetch('/api/project')
+                .then((r) => r.json())
+                .then((freshSnapshot: ProjectSnapshot) => {
+                  if (freshSnapshot && freshSnapshot.phases) {
+                    setSnapshot(freshSnapshot);
+                    const firstPhase = freshSnapshot.phases?.[0];
+                    const firstMilestone = freshSnapshot.milestones?.[0];
+                    useProjectStore.setState({
+                      selectedPhaseId: firstPhase ? firstPhase.slug || String(firstPhase.number) : null,
+                      selectedMilestoneId: firstMilestone ? firstMilestone.id : null,
+                      selectedDocumentPath: null,
+                      isDrawerOpen: false,
+                    });
+                  }
+                })
+                .catch((err) => console.warn('[SSE] Failed to hydrate snapshot on project:switched:', err));
               useProjectStore.setState({ isSwitching: false });
               break;
             }

@@ -15,10 +15,18 @@ describe('Theme Engine & Persistence System', () => {
     useProjectStore.setState({ activeTheme: 'obsidian' });
   });
 
-  it('defines 6 bespoke aesthetic themes with required metadata', () => {
-    assert.equal(THEMES.length, 6);
+  it('defines 7 bespoke aesthetic themes with required metadata (including dual-mode wipeout)', () => {
+    assert.equal(THEMES.length, 7);
     const themeIds = THEMES.map((t) => t.id);
-    assert.deepEqual(themeIds, ['cyberpunk', 'blueprint', 'obsidian', 'paper', 'terminal', 'wipeout']);
+    assert.deepEqual(themeIds, [
+      'cyberpunk',
+      'blueprint',
+      'obsidian',
+      'paper',
+      'terminal',
+      'wipeout_light',
+      'wipeout_dark',
+    ]);
 
     for (const theme of THEMES) {
       assert.ok(theme.id, 'Theme must have an id');
@@ -29,14 +37,25 @@ describe('Theme Engine & Persistence System', () => {
       assert.equal(typeof theme.isDark, 'boolean');
     }
 
-    // Verify wipeout specific definition
-    const wipeout = THEMES.find((t) => t.id === 'wipeout');
-    assert.ok(wipeout, 'Wipeout theme must exist');
-    assert.equal(wipeout.geometry, 'chamfered');
-    assert.equal(wipeout.accentColor, '#ff001e');
-    assert.equal(wipeout.fontHeadline, 'Barlow Condensed');
-    assert.equal(wipeout.fontBody, 'Rajdhani');
-    assert.equal(wipeout.fontMono, 'Share Tech Mono');
+    // Verify wipeout_light specific definition
+    const wipeoutLight = THEMES.find((t) => t.id === 'wipeout_light');
+    assert.ok(wipeoutLight, 'Wipeout Light theme must exist');
+    assert.equal(wipeoutLight.geometry, 'chamfered');
+    assert.equal(wipeoutLight.accentColor, '#ff001e');
+    assert.equal(wipeoutLight.isDark, false);
+    assert.equal(wipeoutLight.fontHeadline, 'Barlow Condensed');
+    assert.equal(wipeoutLight.fontBody, 'Rajdhani');
+    assert.equal(wipeoutLight.fontMono, 'Share Tech Mono');
+
+    // Verify wipeout_dark specific definition
+    const wipeoutDark = THEMES.find((t) => t.id === 'wipeout_dark');
+    assert.ok(wipeoutDark, 'Wipeout Dark theme must exist');
+    assert.equal(wipeoutDark.geometry, 'chamfered');
+    assert.equal(wipeoutDark.accentColor, '#ff001e');
+    assert.equal(wipeoutDark.isDark, true);
+    assert.equal(wipeoutDark.fontHeadline, 'Barlow Condensed');
+    assert.equal(wipeoutDark.fontBody, 'Rajdhani');
+    assert.equal(wipeoutDark.fontMono, 'Share Tech Mono');
   });
 
   it('validates theme identifiers strictly (T-05-01 mitigation)', () => {
@@ -46,6 +65,8 @@ describe('Theme Engine & Persistence System', () => {
     assert.equal(isValidTheme('paper'), true);
     assert.equal(isValidTheme('terminal'), true);
     assert.equal(isValidTheme('wipeout'), true);
+    assert.equal(isValidTheme('wipeout_light'), true);
+    assert.equal(isValidTheme('wipeout_dark'), true);
 
     // Invalid or tampered strings should be rejected
     assert.equal(isValidTheme(''), false);

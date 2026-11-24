@@ -3,6 +3,7 @@ import type { Phase } from '@gsd-viz/shared';
 import { calculateCPMSchedule, type CPMNode } from '../cpm.ts';
 import { GanttTimelineBar } from './GanttTimelineBar.tsx';
 import { Zap, Clock, AlertTriangle, Calendar } from 'lucide-react';
+import { useProjectStore } from '../../../store/project-store.ts';
 
 export interface GanttChartProps {
   phase: Phase;
@@ -15,6 +16,8 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   onSelectPlan,
   selectedPlanId,
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
   // Compute CPM schedule for this phase's plans
@@ -107,39 +110,81 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   }, [orderedNodes, nodeRowIndex, cpmResult]);
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-100 rounded-xl border border-slate-800 overflow-hidden shadow-2xl">
+    <div
+      className={`flex flex-col h-full rounded-xl border overflow-hidden shadow-2xl ${
+        isWipeout
+          ? 'bg-white text-black border-2 border-black'
+          : 'bg-slate-950 text-slate-100 border-slate-800'
+      }`}
+    >
       {/* Top Metric Bar */}
-      <div className="flex flex-wrap items-center justify-between px-5 py-3 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md gap-4">
+      <div
+        className={`flex flex-wrap items-center justify-between px-5 py-3 border-b gap-4 ${
+          isWipeout
+            ? 'bg-neutral-100 border-black'
+            : 'bg-slate-900/80 backdrop-blur-md border-slate-800'
+        }`}
+      >
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-cyan-950/60 border border-cyan-800/50 text-cyan-400">
+          <div
+            className={`p-2 rounded-lg border ${
+              isWipeout
+                ? 'bg-black text-white border-black rounded-none'
+                : 'bg-cyan-950/60 border-cyan-800/50 text-cyan-400'
+            }`}
+          >
             <Calendar className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-white tracking-wide">
+            <h2
+              className={`text-sm font-semibold tracking-wide ${
+                isWipeout ? 'font-condensed font-black text-black uppercase' : 'text-white'
+              }`}
+            >
               Critical Path PERT/CPM Schedule
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className={`text-xs ${isWipeout ? 'font-mono-tech text-neutral-600' : 'text-slate-400'}`}>
               Phase {phase.number}: {phase.name}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-4 text-xs font-mono">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-800/80 border border-slate-700/60">
-            <Clock className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="text-slate-400">Project Duration:</span>
-            <span className="text-cyan-300 font-bold">{cpmResult.projectDuration} units</span>
+          <div
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md border ${
+              isWipeout
+                ? 'bg-white border-black text-black font-bold rounded-none'
+                : 'bg-slate-800/80 border-slate-700/60'
+            }`}
+          >
+            <Clock className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
+            <span className={isWipeout ? 'text-neutral-600' : 'text-slate-400'}>Project Duration:</span>
+            <span className={`font-bold ${isWipeout ? 'text-black' : 'text-cyan-300'}`}>
+              {cpmResult.projectDuration} units
+            </span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-rose-950/40 border border-rose-800/50 text-rose-300">
-            <Zap className="h-3.5 w-3.5 text-amber-400" />
-            <span className="text-rose-200">Critical Path:</span>
+          <div
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-md border ${
+              isWipeout
+                ? 'bg-red-50 border-[#ff001e] text-[#ff001e] font-bold rounded-none'
+                : 'bg-rose-950/40 border-rose-800/50 text-rose-300'
+            }`}
+          >
+            <Zap className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-amber-400'}`} />
+            <span className={isWipeout ? 'text-neutral-700' : 'text-rose-200'}>Critical Path:</span>
             <span className="font-bold">{cpmResult.criticalPath.length} plans</span>
           </div>
 
           {cpmResult.hasCycle && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-700 text-amber-300">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+            <div
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border ${
+                isWipeout
+                  ? 'bg-amber-100 border-amber-500 text-amber-900 font-bold rounded-none'
+                  : 'bg-amber-950/60 border-amber-700 text-amber-300'
+              }`}
+            >
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
               <span>Cycle fallback active</span>
             </div>
           )}
@@ -147,7 +192,11 @@ export const GanttChart: React.FC<GanttChartProps> = ({
       </div>
 
       {/* Main Gantt Canvas with scrollbars */}
-      <div className="flex-1 overflow-auto relative p-4 bg-radial-gradient">
+      <div
+        className={`flex-1 overflow-auto relative p-4 ${
+          isWipeout ? 'bg-[#f7f9fb]' : 'bg-radial-gradient'
+        }`}
+      >
         <div
           style={{ width: `${canvasWidth}px`, height: `${canvasHeight}px` }}
           className="relative select-none"
@@ -155,16 +204,22 @@ export const GanttChart: React.FC<GanttChartProps> = ({
           {/* Timeline Grid Header */}
           <div
             style={{ width: `${canvasWidth}px`, height: `${headerHeight}px` }}
-            className="absolute top-0 left-0 border-b border-slate-800 flex items-center bg-slate-900/60 backdrop-blur-sm z-10"
+            className={`absolute top-0 left-0 border-b flex items-center z-10 ${
+              isWipeout
+                ? 'bg-neutral-100 border-black'
+                : 'bg-slate-900/60 backdrop-blur-sm border-slate-800'
+            }`}
           >
             {Array.from({ length: totalUnits }).map((_, unit) => (
               <div
                 key={unit}
                 style={{ width: `${unitWidth}px` }}
-                className="h-full border-r border-slate-800/80 px-2 flex flex-col justify-center text-[10px] font-mono text-slate-400"
+                className={`h-full border-r px-2 flex flex-col justify-center text-[10px] font-mono ${
+                  isWipeout ? 'border-neutral-300 text-black' : 'border-slate-800/80 text-slate-400'
+                }`}
               >
-                <span className="font-bold text-slate-300">T+{unit}</span>
-                <span className="text-[9px] text-slate-500">Unit {unit + 1}</span>
+                <span className={`font-bold ${isWipeout ? 'text-black font-mono-tech' : 'text-slate-300'}`}>T+{unit}</span>
+                <span className={`text-[9px] ${isWipeout ? 'text-neutral-500 font-mono-tech' : 'text-slate-500'}`}>Unit {unit + 1}</span>
               </div>
             ))}
           </div>
@@ -175,7 +230,7 @@ export const GanttChart: React.FC<GanttChartProps> = ({
               <div
                 key={unit}
                 style={{ width: `${unitWidth}px` }}
-                className="h-full border-r border-slate-900/90"
+                className={`h-full border-r ${isWipeout ? 'border-neutral-200' : 'border-slate-900/90'}`}
               />
             ))}
           </div>

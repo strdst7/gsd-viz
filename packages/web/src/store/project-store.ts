@@ -105,6 +105,7 @@ if (typeof window !== 'undefined') {
 
 export interface ProjectStoreState {
   projectSnapshot: ProjectSnapshot | null;
+  selectedMilestoneId: string | null;
   selectedPhaseId: string | null;
   selectedDocumentPath: string | null;
   isDrawerOpen: boolean;
@@ -130,6 +131,7 @@ export interface ProjectStoreState {
 
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
+  selectMilestone: (milestoneId: string | null) => void;
   updatePhase: (phase: Phase) => void;
   updatePlan: (plan: Plan) => void;
   selectPhase: (phaseId: string | null) => void;
@@ -167,6 +169,7 @@ export interface ProjectStoreState {
 
 export const useProjectStore = create<ProjectStoreState>((set) => ({
   projectSnapshot: null,
+  selectedMilestoneId: null,
   selectedPhaseId: null,
   selectedDocumentPath: null,
   isDrawerOpen: false,
@@ -190,14 +193,54 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
 
   setSnapshot: (snapshot) => {
     set((prev) => {
-      // Determine default selected phase if not selected
-      let selectedPhaseId = prev.selectedPhaseId;
-      if (!selectedPhaseId && snapshot.phases.length > 0) {
-        selectedPhaseId = snapshot.state?.activePhase || snapshot.phases[0].slug || String(snapshot.phases[0].number);
+      // Determine default selected milestone
+      let selectedMilestoneId = prev.selectedMilestoneId;
+      const milestones = snapshot.milestones || [];
+      if (!selectedMilestoneId || !milestones.some((m) => m.id === selectedMilestoneId)) {
+        // Prefer in-progress or last milestone
+        const inProgress = milestones.find((m) => m.status === 'in-progress');
+        selectedMilestoneId = inProgress ? inProgress.id : (milestones[milestones.length - 1]?.id || null);
       }
+
+      // Determine active phases based on selected milestone
+      const activeMilestone = milestones.find((m) => m.id === selectedMilestoneId);
+      const visiblePhases = (activeMilestone && activeMilestone.phases.length > 0)
+        ? activeMilestone.phases
+        : snapshot.phases;
+
+      // Determine default selected phase if not selected or not in active milestone
+      let selectedPhaseId = prev.selectedPhaseId;
+      const phaseExistsInVisible = visiblePhases.some(
+        (p) => p.slug === selectedPhaseId || String(p.number) === selectedPhaseId || p.name === selectedPhaseId
+      );
+
+      if (!selectedPhaseId || !phaseExistsInVisible) {
+        selectedPhaseId = visiblePhases[0]?.slug || (visiblePhases[0] ? String(visiblePhases[0].number) : null);
+      }
+
       return {
         projectSnapshot: snapshot,
+        selectedMilestoneId,
         selectedPhaseId,
+      };
+    });
+  },
+
+  selectMilestone: (milestoneId) => {
+    set((prev) => {
+      if (!prev.projectSnapshot) return { selectedMilestoneId: milestoneId };
+      const milestones = prev.projectSnapshot.milestones || [];
+      const targetMilestone = milestones.find((m) => m.id === milestoneId);
+      const phases = (targetMilestone && targetMilestone.phases.length > 0)
+        ? targetMilestone.phases
+        : prev.projectSnapshot.phases;
+
+      const firstPhase = phases[0];
+      const newSelectedPhaseId = firstPhase ? (firstPhase.slug || String(firstPhase.number)) : null;
+
+      return {
+        selectedMilestoneId: milestoneId,
+        selectedPhaseId: newSelectedPhaseId,
       };
     });
   },
@@ -632,14 +675,39 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
       }
 
       const data = await res.json();
-      set({
-        activeProjectRoot: data.project?.path || targetPath.trim(),
-      });
+      const newActiveRoot = data.project?.path || targetPath.trim();
+      
+      // Update active root
+      set({ activeProjectRoot: newActiveRoot });
+
+      // Immediately fetch new snapshot and reset phase/milestone selection
+      try {
+        const snapRes = await fetch('/api/project');
+        if (snapRes.ok) {
+          const freshSnapshot: ProjectSnapshot = await snapRes.json();
+          const firstPhase = freshSnapshot.phases?.[0];
+          const firstMilestone = freshSnapshot.milestones?.[0];
+          set({
+            projectSnapshot: freshSnapshot,
+            selectedPhaseId: firstPhase ? firstPhase.slug || String(firstPhase.number) : null,
+            selectedMilestoneId: firstMilestone ? firstMilestone.id : null,
+            selectedDocumentPath: null,
+            isDrawerOpen: false,
+          });
+        }
+      } catch (err) {
+        console.warn('[ProjectHub] Failed to immediately re-fetch project snapshot after switch:', err);
+      }
+
+      // Also refresh current project metadata in background
+      useProjectStore.getState().fetchCurrentProject();
+
       return true;
     } catch (err) {
       console.error('[ProjectHub] Failed to switch active project:', err);
-      set({ isSwitching: false });
       return false;
+    } finally {
+      set({ isSwitching: false });
     }
   },
 

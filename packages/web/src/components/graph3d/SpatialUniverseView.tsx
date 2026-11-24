@@ -23,6 +23,8 @@ export const SpatialUniverseView: React.FC<SpatialUniverseViewProps> = ({
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const openDocument = useProjectStore((s) => s.openDocument);
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
 
   const cameraRef = useRef<CameraControllerRef>(null);
 
@@ -99,14 +101,24 @@ export const SpatialUniverseView: React.FC<SpatialUniverseViewProps> = ({
       />
 
       {/* Floating HUD Controls Overlay */}
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-slate-800 p-1.5 rounded-xl shadow-2xl">
+      <div
+        className={`absolute top-4 right-4 z-10 flex items-center gap-2 p-1.5 border shadow-2xl ${
+          isWipeout
+            ? 'bg-white border-2 border-black rounded-none shadow-md'
+            : 'bg-slate-900/80 backdrop-blur-md border-slate-800 rounded-xl'
+        }`}
+      >
         <button
           type="button"
           onClick={() => setScope((s) => (s === 'phase' ? 'project' : 'phase'))}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-all ${
             scope === 'project'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
+              ? isWipeout
+                ? 'bg-[#ff001e] text-white font-bold'
+                : 'bg-purple-600 text-white shadow-md rounded-lg'
+              : isWipeout
+              ? 'text-black hover:bg-neutral-100 font-bold font-mono-tech'
+              : 'text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg'
           }`}
           title="Toggle Phase Constellation vs Whole Project Universe"
         >
@@ -117,17 +129,25 @@ export const SpatialUniverseView: React.FC<SpatialUniverseViewProps> = ({
         <button
           type="button"
           onClick={handleCenterSun}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-300 hover:text-amber-100 hover:bg-amber-950/40 transition-colors"
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            isWipeout
+              ? 'text-amber-800 hover:bg-amber-50 font-bold font-mono-tech'
+              : 'text-amber-300 hover:text-amber-100 hover:bg-amber-950/40 rounded-lg'
+          }`}
           title="Fly to Project Sun Core"
         >
-          <Sun className="h-3.5 w-3.5 text-amber-400" />
+          <Sun className="h-3.5 w-3.5 text-amber-500" />
           <span>Solar Core</span>
         </button>
 
         <button
           type="button"
           onClick={handleResetCamera}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            isWipeout
+              ? 'text-black hover:bg-neutral-100 font-bold font-mono-tech'
+              : 'text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg'
+          }`}
           title="Reset Orbit & Camera Orientation"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -136,12 +156,18 @@ export const SpatialUniverseView: React.FC<SpatialUniverseViewProps> = ({
       </div>
 
       {/* Top Left Universe Stats HUD */}
-      <div className="absolute top-4 left-4 z-10 flex flex-col gap-1 bg-slate-900/75 backdrop-blur-md border border-slate-800/80 px-3 py-2 rounded-xl text-xs shadow-lg pointer-events-none">
-        <div className="flex items-center gap-1.5 font-bold text-cyan-400">
+      <div
+        className={`absolute top-4 left-4 z-10 flex flex-col gap-1 border px-3 py-2 text-xs shadow-lg pointer-events-none ${
+          isWipeout
+            ? 'bg-white border-2 border-black rounded-none shadow-md'
+            : 'bg-slate-900/75 backdrop-blur-md border-slate-800/80 rounded-xl'
+        }`}
+      >
+        <div className={`flex items-center gap-1.5 font-bold ${isWipeout ? 'text-[#ff001e] font-condensed uppercase tracking-wider' : 'text-cyan-400'}`}>
           <Sparkles className="h-3.5 w-3.5" />
           <span>3D Spatial Universe</span>
         </div>
-        <div className="flex items-center gap-3 text-slate-400 font-mono text-[11px]">
+        <div className={`flex items-center gap-3 font-mono text-[11px] ${isWipeout ? 'text-neutral-700 font-mono-tech' : 'text-slate-400'}`}>
           <span>Nodes: {graphData.nodes.length}</span>
           <span>Beams: {graphData.links.length}</span>
         </div>
@@ -149,12 +175,20 @@ export const SpatialUniverseView: React.FC<SpatialUniverseViewProps> = ({
 
       {/* Bottom Floating Hover Status Badge */}
       {hoveredNode && (
-        <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md border border-cyan-500/40 px-3 py-1.5 rounded-xl text-xs text-slate-200 shadow-xl pointer-events-none animate-in fade-in duration-150">
-          <Activity className="h-3.5 w-3.5 text-cyan-400" />
-          <span className="font-semibold text-white">{hoveredNode.name}</span>
-          <span className="text-slate-400 font-mono capitalize">({hoveredNode.tier} • {hoveredNode.status})</span>
-          <Info className="h-3 w-3 text-slate-500" />
-          <span className="text-[11px] text-slate-400">Click to focus camera & open spec</span>
+        <div
+          className={`absolute bottom-4 left-4 z-10 flex items-center gap-2 border px-3 py-1.5 text-xs shadow-xl pointer-events-none animate-in fade-in duration-150 ${
+            isWipeout
+              ? 'bg-white border-2 border-[#ff001e] text-black font-mono-tech'
+              : 'bg-slate-900/90 backdrop-blur-md border-cyan-500/40 rounded-xl text-slate-200'
+          }`}
+        >
+          <Activity className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
+          <span className={`font-semibold ${isWipeout ? 'text-black font-bold' : 'text-white'}`}>{hoveredNode.name}</span>
+          <span className={`font-mono capitalize ${isWipeout ? 'text-neutral-600' : 'text-slate-400'}`}>
+            ({hoveredNode.tier} • {hoveredNode.status})
+          </span>
+          <Info className="h-3 w-3 text-neutral-400" />
+          <span className={`text-[11px] ${isWipeout ? 'text-neutral-600' : 'text-slate-400'}`}>Click to focus camera & open spec</span>
         </div>
       )}
     </div>

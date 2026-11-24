@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { AtSign } from 'lucide-react';
+import { useProjectStore } from '../../store/project-store.ts';
 
 export interface MentionInputProps {
   value: string;
@@ -32,6 +33,9 @@ export const MentionInput: React.FC<MentionInputProps> = ({
   const [mentionIndex, setMentionIndex] = useState<number>(-1);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout';
 
   // Filter teammates based on mentionQuery
   const filteredTeammates = React.useMemo(() => {
@@ -127,17 +131,33 @@ export const MentionInput: React.FC<MentionInputProps> = ({
         placeholder={placeholder}
         disabled={disabled}
         rows={rows}
-        className="w-full bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 resize-none font-sans leading-relaxed transition-all"
+        className={`w-full border p-2.5 text-xs resize-none font-sans leading-relaxed transition-all focus:outline-none ${
+          isWipeout
+            ? 'bg-white border-2 border-black rounded-none text-black placeholder-neutral-500 focus:border-[#ff001e] focus:ring-1 focus:ring-[#ff001e]'
+            : 'bg-slate-950/80 border-slate-800 rounded-lg text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500'
+        }`}
       />
 
       {/* Floating Mention Autocomplete Dropdown */}
       {mentionQuery !== null && filteredTeammates.length > 0 && (
-        <div className="absolute left-2 bottom-full mb-1 w-64 bg-slate-900 border border-slate-700/80 rounded-lg shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
-          <div className="px-2.5 py-1.5 bg-slate-950/60 border-b border-slate-800 text-[10px] font-mono text-slate-400 flex items-center gap-1">
-            <AtSign className="w-3 h-3 text-cyan-400" />
+        <div
+          className={`absolute left-2 bottom-full mb-1 w-64 border shadow-xl overflow-hidden z-50 animate-in fade-in slide-in-from-bottom-2 duration-150 ${
+            isWipeout
+              ? 'bg-white border-2 border-black rounded-none text-black'
+              : 'bg-slate-900 border-slate-700/80 rounded-lg'
+          }`}
+        >
+          <div
+            className={`px-2.5 py-1.5 border-b text-[10px] font-mono flex items-center gap-1 ${
+              isWipeout
+                ? 'bg-neutral-100 border-black text-black font-bold font-mono-tech'
+                : 'bg-slate-950/60 border-slate-800 text-slate-400'
+            }`}
+          >
+            <AtSign className={`w-3 h-3 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
             <span>Mention teammate</span>
           </div>
-          <div className="max-h-48 overflow-y-auto divide-y divide-slate-800/40">
+          <div className={`max-h-48 overflow-y-auto divide-y ${isWipeout ? 'divide-neutral-200' : 'divide-slate-800/40'}`}>
             {filteredTeammates.map((teammate, i) => {
               const isSelected = i === selectedIndex;
               return (
@@ -148,14 +168,24 @@ export const MentionInput: React.FC<MentionInputProps> = ({
                     e.preventDefault();
                     insertMention(teammate.username);
                   }}
-                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-left text-xs transition-colors ${
-                    isSelected ? 'bg-cyan-950/70 text-cyan-200' : 'text-slate-300 hover:bg-slate-800/60'
+                  className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                    isSelected
+                      ? isWipeout
+                        ? 'bg-neutral-200 text-black font-bold'
+                        : 'bg-cyan-950/70 text-cyan-200'
+                      : isWipeout
+                      ? 'text-black hover:bg-neutral-100'
+                      : 'text-slate-300 hover:bg-slate-800/60'
                   }`}
                 >
                   <span className="text-base leading-none select-none">{teammate.avatar}</span>
                   <div className="min-w-0 flex-1">
-                    <span className="font-semibold block font-mono text-cyan-400">@{teammate.username}</span>
-                    <span className="text-[10px] text-slate-400 block truncate">{teammate.role}</span>
+                    <span className={`font-semibold block font-mono ${isWipeout ? 'text-[#ff001e] font-mono-tech' : 'text-cyan-400'}`}>
+                      @{teammate.username}
+                    </span>
+                    <span className={`text-[10px] block truncate ${isWipeout ? 'text-black font-medium' : 'text-slate-400'}`}>
+                      {teammate.role}
+                    </span>
                   </div>
                 </button>
               );

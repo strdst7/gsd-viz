@@ -102,15 +102,16 @@
     --accent-glow: rgba(0, 255, 102, 0.3);
   }
 
-  /* 6. Wipeout AG-Racing Telemetry Theme */
-  [data-theme="wipeout"] {
+  /* 6. Wipeout AG-Racing Telemetry Theme (Light) */
+  [data-theme="wipeout"],
+  [data-theme="wipeout_light"] {
     --bg-canvas: #f5f6f9;
     --bg-surface: #ffffff;
     --bg-muted: #e6e9ed;
     --border-subtle: #0b0c10;
     --border-glow: #ff001e;
     --text-primary: #0b0c10;
-    --text-muted: #5a6069;
+    --text-muted: #1f242d;
     --accent-primary: #ff001e;
     --accent-secondary: #002244;
     --accent-glow: rgba(255, 0, 30, 0.25);
@@ -119,6 +120,29 @@
     --theme-border-style: solid;
     --theme-border-width: 1px;
     --theme-border-color: #0b0c10;
+    --theme-bracket-display: block;
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 7. Wipeout AG-Racing Inverted Theme (Dark) */
+  [data-theme="wipeout_dark"] {
+    --bg-canvas: #0b0c10;
+    --bg-surface: #12141a;
+    --bg-muted: #1a1d26;
+    --border-subtle: #ffffff;
+    --border-glow: #ff001e;
+    --text-primary: #ffffff;
+    --text-muted: #d1d5db;
+    --accent-primary: #ff001e;
+    --accent-secondary: #002244;
+    --accent-glow: rgba(255, 0, 30, 0.35);
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: #ffffff;
     --theme-bracket-display: block;
     --theme-font-headline: 'Barlow Condensed', sans-serif;
     --theme-font-body: 'Rajdhani', sans-serif;
@@ -158,6 +182,206 @@ body {
 .markdown-body {
   color: var(--text-primary);
   line-height: 1.6;
+}
+
+[data-theme="wipeout"] .markdown-body,
+[data-theme="wipeout_light"] .markdown-body {
+  color: #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body h1,
+[data-theme="wipeout_light"] .markdown-body h1,
+[data-theme="wipeout"] .markdown-body h2,
+[data-theme="wipeout_light"] .markdown-body h2,
+[data-theme="wipeout"] .markdown-body h4,
+[data-theme="wipeout_light"] .markdown-body h4,
+[data-theme="wipeout"] .markdown-body h5,
+[data-theme="wipeout_light"] .markdown-body h5,
+[data-theme="wipeout"] .markdown-body h6,
+[data-theme="wipeout_light"] .markdown-body h6 {
+  color: #0b0c10 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+}
+
+[data-theme="wipeout"] .markdown-body h1,
+[data-theme="wipeout_light"] .markdown-body h1 {
+  border-bottom: 2px solid #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body h2,
+[data-theme="wipeout_light"] .markdown-body h2 {
+  border-bottom: 2px solid #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body h3,
+[data-theme="wipeout_light"] .markdown-body h3 {
+  color: #ff001e !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout"] .markdown-body p,
+[data-theme="wipeout_light"] .markdown-body p,
+[data-theme="wipeout"] .markdown-body ul,
+[data-theme="wipeout_light"] .markdown-body ul,
+[data-theme="wipeout"] .markdown-body ol,
+[data-theme="wipeout_light"] .markdown-body ol,
+[data-theme="wipeout"] .markdown-body li,
+[data-theme="wipeout_light"] .markdown-body li {
+  color: #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body strong,
+[data-theme="wipeout_light"] .markdown-body strong,
+[data-theme="wipeout"] .markdown-body b,
+[data-theme="wipeout_light"] .markdown-body b {
+  color: #0b0c10 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout"] .markdown-body code,
+[data-theme="wipeout_light"] .markdown-body code {
+  background-color: #e6e9ed !important;
+  color: #0b0c10 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-family: 'Share Tech Mono', monospace !important;
+}
+
+[data-theme="wipeout"] .markdown-body pre,
+[data-theme="wipeout_light"] .markdown-body pre {
+  background-color: #0b0c10 !important;
+  border: 2px solid #0b0c10 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="wipeout"] .markdown-body pre code,
+[data-theme="wipeout_light"] .markdown-body pre code {
+  color: #ffffff !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+[data-theme="wipeout"] .markdown-body th,
+[data-theme="wipeout_light"] .markdown-body th {
+  background-color: #0b0c10 !important;
+  color: #ffffff !important;
+  border: 1px solid #0b0c10 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+}
+
+[data-theme="wipeout"] .markdown-body td,
+[data-theme="wipeout_light"] .markdown-body td {
+  border: 1px solid #cbd5e1 !important;
+  color: #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body tr:nth-child(even),
+[data-theme="wipeout_light"] .markdown-body tr:nth-child(even) {
+  background-color: #f1f5f9 !important;
+}
+
+[data-theme="wipeout"] .markdown-body blockquote,
+[data-theme="wipeout_light"] .markdown-body blockquote {
+  border-left: 4px solid #ff001e !important;
+  background-color: #f8fafc !important;
+  color: #1f242d !important;
+}
+
+[data-theme="wipeout"] .markdown-body a,
+[data-theme="wipeout_light"] .markdown-body a {
+  color: #ff001e !important;
+}
+
+/* Inverted Dark Mode Markdown Typography for WIPEOUT_DARK */
+[data-theme="wipeout_dark"] .markdown-body {
+  color: #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h1,
+[data-theme="wipeout_dark"] .markdown-body h2,
+[data-theme="wipeout_dark"] .markdown-body h4,
+[data-theme="wipeout_dark"] .markdown-body h5,
+[data-theme="wipeout_dark"] .markdown-body h6 {
+  color: #ffffff !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h1 {
+  border-bottom: 2px solid #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h2 {
+  border-bottom: 2px solid #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h3 {
+  color: #ff001e !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body p,
+[data-theme="wipeout_dark"] .markdown-body ul,
+[data-theme="wipeout_dark"] .markdown-body ol,
+[data-theme="wipeout_dark"] .markdown-body li {
+  color: #f3f4f6 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body strong,
+[data-theme="wipeout_dark"] .markdown-body b {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body code {
+  background-color: #1a1d26 !important;
+  color: #ffffff !important;
+  border: 1px solid #374151 !important;
+  font-family: 'Share Tech Mono', monospace !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body pre {
+  background-color: #050608 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body pre code {
+  color: #ffffff !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body th {
+  background-color: #12141a !important;
+  color: #ffffff !important;
+  border: 1px solid #374151 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body td {
+  border: 1px solid #374151 !important;
+  color: #f3f4f6 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body tr:nth-child(even) {
+  background-color: #161a22 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body blockquote {
+  border-left: 4px solid #ff001e !important;
+  background-color: #12141a !important;
+  color: #e5e7eb !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body a {
+  color: #ff001e !important;
 }
 
 .markdown-body h1,

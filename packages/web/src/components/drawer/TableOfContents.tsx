@@ -1,6 +1,7 @@
 import React from 'react';
 import { HeadingItem } from './markdown-utils.ts';
 import { AlignLeft, Hash } from 'lucide-react';
+import { useProjectStore } from '../../store/project-store.ts';
 
 export interface TableOfContentsProps {
   headings: HeadingItem[];
@@ -13,9 +14,13 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   activeHeadingId,
   onSelectHeading,
 }) => {
+  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const isWipeout = activeTheme === 'wipeout' || activeTheme === 'wipeout_light' || activeTheme === 'wipeout_dark';
+  const isWipeoutDark = activeTheme === 'wipeout_dark';
+
   if (!headings || headings.length === 0) {
     return (
-      <div className="p-3 text-[11px] text-slate-500 italic">
+      <div className={`p-3 text-[11px] italic ${isWipeoutDark ? 'text-gray-400' : isWipeout ? 'text-neutral-400' : 'text-slate-500'}`}>
         No headings detected
       </div>
     );
@@ -44,9 +49,17 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   };
 
   return (
-    <nav className="space-y-1 py-1" aria-label="Table of contents">
-      <div className="flex items-center space-x-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-        <AlignLeft className="h-3 w-3 text-cyan-400" />
+    <nav className="space-y-1 py-1 select-none" aria-label="Table of contents">
+      <div
+        className={`flex items-center space-x-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ${
+          isWipeoutDark
+            ? 'text-white font-condensed font-black'
+            : isWipeout
+            ? 'text-black font-condensed font-black'
+            : 'text-slate-400'
+        }`}
+      >
+        <AlignLeft className={`h-3 w-3 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
         <span>Contents</span>
       </div>
 
@@ -57,22 +70,36 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
             item.level === 1
               ? 'pl-2.5 font-medium'
               : item.level === 2
-              ? 'pl-5 text-slate-400'
-              : 'pl-8 text-slate-500 text-[11px]';
+              ? isWipeoutDark ? 'pl-5 text-gray-300' : isWipeout ? 'pl-5 text-neutral-600' : 'pl-5 text-slate-400'
+              : isWipeoutDark ? 'pl-8 text-gray-400 text-[11px]' : isWipeout ? 'pl-8 text-neutral-500 text-[11px]' : 'pl-8 text-slate-500 text-[11px]';
 
           return (
             <a
               key={item.id}
               href={`#${item.id}`}
               onClick={(e) => handleHeadingClick(e, item.id)}
-              className={`group flex items-center py-1 pr-2 rounded text-xs transition-colors truncate ${indentClass} ${
+              className={`group flex items-center py-1 pr-2 text-xs transition-colors truncate ${indentClass} ${
                 isActive
-                  ? 'bg-cyan-950/60 text-cyan-300 font-semibold border-l-2 border-cyan-400'
-                  : 'hover:bg-slate-800/60 hover:text-slate-200 text-slate-300'
+                  ? isWipeoutDark
+                    ? 'bg-[#1a1d26] text-white font-bold border-l-2 border-[#ff001e]'
+                    : isWipeout
+                    ? 'bg-neutral-200 text-black font-bold border-l-2 border-[#ff001e]'
+                    : 'bg-cyan-950/60 text-cyan-300 font-semibold border-l-2 border-cyan-400 rounded'
+                  : isWipeoutDark
+                  ? 'hover:bg-[#1a1d26] hover:text-white text-gray-300'
+                  : isWipeout
+                  ? 'hover:bg-neutral-100 hover:text-black text-neutral-700'
+                  : 'hover:bg-slate-800/60 hover:text-slate-200 text-slate-300 rounded'
               }`}
               title={item.title}
             >
-              <Hash className="h-2.5 w-2.5 mr-1 text-slate-600 group-hover:text-cyan-400 shrink-0" />
+              <Hash
+                className={`h-2.5 w-2.5 mr-1 shrink-0 ${
+                  isWipeout
+                    ? 'text-neutral-400 group-hover:text-[#ff001e]'
+                    : 'text-slate-600 group-hover:text-cyan-400'
+                }`}
+              />
               <span className="truncate">{item.title}</span>
             </a>
           );

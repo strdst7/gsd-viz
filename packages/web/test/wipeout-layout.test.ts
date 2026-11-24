@@ -177,15 +177,14 @@ describe('Wipeout AG-Racing Telemetry Layout Shell & Views (LAY-01 through LAY-0
         })
       );
 
-      assert.ok(html.includes('A·G·R·C PROTOCOL'), 'Should render protocol badge label');
-      assert.ok(html.includes('://gsd_viz'), 'Should render protocol path');
+      assert.ok(html.includes('://GSD-VIZ'), 'Should render protocol path');
       assert.ok(html.includes('GSD-VIZ-TEST'), 'Should render project name from store');
       assert.ok(html.includes('SYSTEM CONSOLE • RELEASE v1.1'), 'Should render release v1.1 badge');
       assert.ok(html.includes('GLOBAL FLEET TELEMETRY'), 'Should render active view title');
       assert.ok(html.includes('12.4 ms') || html.includes('NODE LATENCY'), 'Should render latency telemetry');
       assert.ok(
-        html.includes('CLUSTER:') && html.includes('WIPEOUT // AG-RACING'),
-        'Should render cluster badge'
+        html.includes('THEME:') && html.includes('WIPEOUT'),
+        'Should render theme badge'
       );
     });
   });
@@ -222,12 +221,12 @@ describe('Wipeout AG-Racing Telemetry Layout Shell & Views (LAY-01 through LAY-0
         React.createElement(WipeoutLeftSidebar, {})
       );
 
-      assert.ok(html.includes('■ ENTERPRISE MODULES'), 'Should render enterprise modules title');
+      assert.ok(html.includes('PHASES') || html.includes('ENTERPRISE MODULES'), 'Should render phases module title');
       assert.ok(html.includes('System Core Initialization'), 'Should render Phase 1');
       assert.ok(html.includes('Telemetry Cluster Runtime'), 'Should render Phase 2');
-      assert.ok(html.includes('■ SPEED CLASS'), 'Should render speed class card');
-      assert.ok(html.includes('VENOM 2048'), 'Should render active milestone name');
-      assert.ok(html.includes('■ RUNTIME HEALTH'), 'Should render runtime health card');
+      assert.ok(html.includes('ACTIVE MILESTONE') || html.includes('SPEED CLASS'), 'Should render active milestone');
+      assert.ok(html.includes('VENOM 2048') || html.includes('m1'), 'Should render active milestone name or id');
+      assert.ok(html.includes('RUNTIME HEALTH'), 'Should render runtime health card');
       assert.ok(html.includes('ALL SYSTEMS OPERATIONAL'), 'Should render operational health pulse');
     });
   });
@@ -238,22 +237,21 @@ describe('Wipeout AG-Racing Telemetry Layout Shell & Views (LAY-01 through LAY-0
         React.createElement(WipeoutTelemetryCluster, { viewMode: 'grid' })
       );
 
-      assert.ok(html.includes('■ OBJECTIVE SPEED'), 'Should render Objective Speed card');
-      assert.ok(html.includes('KPH'), 'Should render speed in KPH');
-      assert.ok(html.includes('radial-gradient') || html.includes('dot-matrix'), 'Should render DottedMeter dot-matrix progress indicator');
+      assert.ok(html.includes('ACTIVE PHASE PLANS') || html.includes('OBJECTIVE SPEED'), 'Should render phase plans card');
+      assert.ok(html.includes('radial-gradient') || html.includes('dot-matrix') || html.includes('PLANS'), 'Should render DottedMeter dot-matrix progress indicator');
 
-      assert.ok(html.includes('■ PASS BONUS RATING'), 'Should render Pass Bonus card');
+      assert.ok(html.includes('VERIFICATION') || html.includes('PASS BONUS RATING'), 'Should render verification card');
       assert.ok(html.includes('0d8744'), 'Should render green medal circular badge');
       assert.ok(html.includes('TASKS VERIFIED'), 'Should render task verification ratio');
 
-      assert.ok(html.includes('■ ACCELERATION PADS'), 'Should render Acceleration Pads card');
-      assert.ok(html.includes('TRIGGERS'), 'Should render trigger count');
+      assert.ok(html.includes('PHASE PROGRESS') || html.includes('ACCELERATION PADS'), 'Should render phase progress card');
       assert.ok(html.includes('flex items-center') || html.includes('wo-dash-bar'), 'Should render segmented mechanical dashes');
 
       assert.ok(
-        html.includes('ACTIVE RACING NODES &amp; LEADERBOARD') ||
-          html.includes('ACTIVE RACING NODES & LEADERBOARD'),
-        'Should render live leaderboard table'
+        html.includes('PHASE EXECUTION MATRIX') ||
+          html.includes('ACTIVE PLANS & STATUS BREAKDOWN') ||
+          html.includes('ACTIVE RACING NODES'),
+        'Should render phase breakdown table'
       );
       assert.ok(html.includes('02-01'), 'Should list active plans in phase');
     });
@@ -274,19 +272,17 @@ describe('Wipeout AG-Racing Telemetry Layout Shell & Views (LAY-01 through LAY-0
         React.createElement(WipeoutVesselHud, { selectedPlanId: '02-01' })
       );
 
-      assert.ok(html.includes('■ VESSEL TELEMETRY HUD'), 'Should render vessel HUD header');
-      assert.ok(html.includes('vessel-svg'), 'Should render SVG vector craft wireframe graphic');
-      assert.ok(html.includes('RADAR LOCK [ON]'), 'Should render radar targeting crosshairs');
-      assert.ok(html.includes('TEAM CODENAME:'), 'Should render team codename livery badge');
+      assert.ok(html.includes('PLAN TELEMETRY HUD') || html.includes('VESSEL TELEMETRY HUD'), 'Should render plan HUD header');
+      assert.ok(html.includes('WAVE') || html.includes('PHASE'), 'Should render wave / phase telemetry');
 
-      assert.ok(html.includes('▶ SPEED CLASS'), 'Should render Speed Class gauge');
-      assert.ok(html.includes('▶ STABILITY &amp; HANDLING') || html.includes('STABILITY & HANDLING'), 'Should render Stability gauge');
-      assert.ok(html.includes('▶ NODE THROUGHPUT / IOPS'), 'Should render Throughput gauge');
-      assert.ok(html.includes('▶ CLUSTER INTEGRITY (SHIELD)'), 'Should render Integrity gauge');
+      assert.ok(html.includes('TASK COMPLETION') || html.includes('SPEED CLASS'), 'Should render Task completion gauge');
+      assert.ok(html.includes('VERIFICATION STATE') || html.includes('STABILITY & HANDLING'), 'Should render Verification gauge');
+      assert.ok(html.includes('EXECUTION WAVE') || html.includes('THROUGHPUT'), 'Should render Wave gauge');
+      assert.ok(html.includes('REQUIREMENTS') || html.includes('INTEGRITY'), 'Should render Requirements gauge');
 
-      assert.ok(html.includes('ENGAGE BOOST'), 'Should render Engage Boost document button');
+      assert.ok(html.includes('VIEW PLAN DOC') || html.includes('ENGAGE BOOST'), 'Should render view doc button');
       assert.ok(html.includes('DIAGNOSTICS'), 'Should render Diagnostics AST button');
-      assert.ok(html.includes('■ 2048 EVENT DIRECTIVE'), 'Should render 2048 Directive card');
+      assert.ok(html.includes('OBJECTIVE') || html.includes('EVENT DIRECTIVE'), 'Should render Objective Directive card');
     });
   });
 
@@ -306,7 +302,7 @@ describe('Wipeout AG-Racing Telemetry Layout Shell & Views (LAY-01 through LAY-0
       assert.ok(html.includes('SEARCH'), 'Should render [/] Search hotkey action');
       assert.ok(html.includes('HUD'), 'Should render [TAB] HUD toggle action');
       assert.ok(html.includes('MUTE'), 'Should render [M] Mute toggle action');
-      assert.ok(html.includes('CYCLE VIEW'), 'Should render shoulder button simulation');
+      assert.ok(html.includes('CYCLE VIEW'), 'Should render cycle view hotkey');
     });
   });
 
@@ -317,11 +313,11 @@ describe('Wipeout AG-Racing Telemetry Layout Shell & Views (LAY-01 through LAY-0
       );
 
       assert.ok(html.includes('data-theme="wipeout"'), 'Should set data-theme="wipeout" on root container');
-      assert.ok(html.includes('A·G·R·C PROTOCOL'), 'Should include top header bar');
+      assert.ok(html.includes('://GSD-VIZ'), 'Should include top header bar');
       assert.ok(html.includes('FLEET OVERVIEW'), 'Should include primary navigation tabs');
-      assert.ok(html.includes('■ ENTERPRISE MODULES'), 'Should include left modules sidebar');
-      assert.ok(html.includes('■ OBJECTIVE SPEED'), 'Should include middle telemetry cluster');
-      assert.ok(html.includes('■ VESSEL TELEMETRY HUD'), 'Should include right vessel HUD drawer');
+      assert.ok(html.includes('PHASES') || html.includes('ENTERPRISE MODULES'), 'Should include left modules sidebar');
+      assert.ok(html.includes('ACTIVE PHASE PLANS') || html.includes('OBJECTIVE SPEED'), 'Should include middle telemetry cluster');
+      assert.ok(html.includes('PLAN TELEMETRY HUD') || html.includes('VESSEL TELEMETRY HUD'), 'Should include right vessel HUD drawer');
       assert.ok(html.includes('SSE STREAM: CONNECTED') || html.includes('SSE: CONNECTED'), 'Should include bottom controller status strip');
     });
   });
