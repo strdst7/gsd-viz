@@ -24,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-11-24)
 
 ## Current Position
 
-Phase: Phase 16 — Master Shell Unification & Functional Parity (Not started)
+Phase: Phase 17 — Architectural Blueprint CAD Geometric Theme (Next)
 Plan: —
-Status: Ready to plan / execute Phase 16
-Last activity: 2026-11-24 — Milestone v1.2 initialized with 4 phases (Phases 16–19)
+Status: Phase 16 complete (verified). Ready for Phase 17.
+Last activity: 2026-11-24 — Phase 16 executed and verified (Master shell unified across all themes)
 
 ## Quick Tasks Completed
 

@@ -13,12 +13,10 @@
 ### Phase 16: Master Shell Unification & Functional Parity
 **Goal:** Consolidate `App.tsx` layout branches into a unified master shell architecture so all views (Fleet Overview, 2D Graph, 3D Cosmos, Macro DAG, Kanban, Gantt, Workload, Tree, List), the Plan/Vessel HUD inspector drawer, and the bottom telemetry strip are available across all themes.
 **Requirements:** `SHL-01`, `SHL-02`, `SHL-03`, `SHL-04`, `SHL-05`
-**Deliverables:**
-- Unified `App.tsx` root layout component replacing bifurcated theme branches.
-- Shared `MasterLayout.tsx` orchestrating header/top bar, left phase navigation, central viewport, right HUD drawer, and bottom telemetry status.
-- Harmonized view mode tabs supporting Fleet Overview alongside existing graph/temporal/list modes in all themes.
-- Plan/Task Inspector HUD drawer accessible in all themes with theme-adaptive styling.
-- Verification tests for layout switching and view parity.
+**Plans:** 2/2 plans executed and verified
+- [x] 16-01: Universal Viewport Navigation and Plan Inspector Drawer
+- [x] 16-02: Unify Master Shell Architecture in App.tsx and MasterLayout
+**Status:** Completed (Verified)
 
 ### Phase 17: Architectural Blueprint CAD Geometric Theme
 **Goal:** Design and integrate the Architectural Blueprint CAD theme with drafting grid aesthetics, CAD brackets, crosshair markings, technical precision styling, and WCAG contrast compliance.
