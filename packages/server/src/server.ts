@@ -153,6 +153,13 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceManager,
   });
 
+  // Register Provenance & Flight Recorder API routes (REQ-PROV-01)
+  const { provenanceApiRoutes } = await import('./routes/provenance-api.js');
+  await server.register(provenanceApiRoutes, {
+    workspaceRoot,
+    workspaceManager,
+  });
+
   // Static asset serving and SPA fallback for production / unified deployment
   if (shouldServeStatic) {
     let clientDistPath = options.staticClientPath;
