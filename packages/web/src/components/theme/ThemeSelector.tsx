@@ -8,13 +8,16 @@ import { GeometryPreviewStation } from './GeometryPreviewStation.tsx';
 export interface ThemeSelectorProps {
   variant?: 'standard' | 'wipeout';
   className?: string;
+  activeTheme?: AppTheme;
 }
 
 export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
   variant = 'standard',
   className = '',
+  activeTheme: propActiveTheme,
 }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const storeActiveTheme = useProjectStore((s) => s.activeTheme);
+  const activeTheme = propActiveTheme ?? storeActiveTheme;
   const setTheme = useProjectStore((s) => s.setTheme);
   const [isOpen, setIsOpen] = useState(false);
   const [isStationOpen, setIsStationOpen] = useState(false);

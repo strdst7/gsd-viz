@@ -11,7 +11,11 @@ describe('Layout Invariance & Zero Cumulative Layout Shift (REQ-GEO-03, D-03)', 
     assert.ok(content.includes('h-14'), 'Header must include h-14');
     assert.ok(content.includes('min-h-[3.5rem]'), 'Header must include min-h-[3.5rem]');
     assert.ok(content.includes('max-h-14'), 'Header must include max-h-14');
-    assert.ok(content.includes('overflow-hidden'), 'Header must clip overflow to avoid metric bleeds');
+    assert.ok(content.includes('overflow-hidden'), 'Header internal container must clip overflow to avoid metric bleeds');
+    assert.ok(
+      !content.match(/<header[^>]*overflow-hidden/),
+      'Header root element must not have overflow-hidden so that ThemeSelector and AlertsCenter dropdowns are not clipped (F-01)'
+    );
   });
 
   it('REQ-GEO-03: MasterLayout navigation tab container enforces h-10 min-h-[40px] envelope', () => {
