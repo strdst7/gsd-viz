@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
-import { WipeoutCutBox } from '../wipeout/WipeoutCutBox.tsx';
 import {
   FolderSearch,
   Radar,
@@ -81,15 +80,16 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
     }
   };
 
-  const displayedProjects = lastScannedProjects ?? (discoveredProjects.length > 0 ? discoveredProjects : []);
-
+  // Normalized path comparison helper
   const isCurrentActive = (projectPath: string) => {
-    if (!activeProjectRoot) return false;
-    return (
-      activeProjectRoot.replace(/\\/g, '/').toLowerCase().replace(/\/+$/, '') ===
-      projectPath.replace(/\\/g, '/').toLowerCase().replace(/\/+$/, '')
-    );
+    if (!projectPath || !activeProjectRoot) return false;
+    const normA = projectPath.replace(/\\/g, '/').toLowerCase().replace(/\/+$/, '');
+    const normB = activeProjectRoot.replace(/\\/g, '/').toLowerCase().replace(/\/+$/, '');
+    return normA === normB;
   };
+
+  // Projects to display in the modal list
+  const displayedProjects = lastScannedProjects || discoveredProjects;
 
   return (
     <div
@@ -98,32 +98,26 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
       aria-modal="true"
       aria-labelledby="scanner-modal-title"
     >
-      {/* Wipeout Cut Corner Modal Container */}
-      <WipeoutCutBox
-        variant="default"
-        cutCorner="bottom-right"
-        cutSize={18}
-        className="w-full max-w-3xl bg-[#0b0c10] border-2 border-white/20 text-white shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
-      >
+      <div className="w-full max-w-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden rounded-[var(--theme-corner-radius,0.5rem)]">
         {/* Header HUD Bar */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#14161d] border-b border-white/10 select-none">
+        <div className="flex items-center justify-between px-6 py-4 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] select-none">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-[#ff001e] text-white">
+            <div className="p-2 bg-[var(--accent-primary)] text-[var(--bg-canvas)] rounded">
               <Radar className={`w-5 h-5 ${isScanning ? 'animate-spin' : ''}`} />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-mono tracking-widest text-[#ff001e] font-bold">
+                <span className="text-[10px] font-mono tracking-widest text-[var(--accent-primary)] font-bold">
                   SYS//RECON_V2
                 </span>
-                <span className="text-[10px] font-mono tracking-widest text-white/40">|</span>
-                <span className="text-[10px] font-mono tracking-widest text-[#00f0ff]">
+                <span className="text-[10px] font-mono tracking-widest text-[var(--text-muted)]">|</span>
+                <span className="text-[10px] font-mono tracking-widest text-[var(--text-muted)]">
                   SECTOR DISCOVERY
                 </span>
               </div>
               <h2
                 id="scanner-modal-title"
-                className="text-lg font-black tracking-wider uppercase font-mono text-white"
+                className="text-lg font-black tracking-wider uppercase font-mono text-[var(--text-primary)]"
               >
                 SECTOR SCANNER // WORKSPACE RECON
               </h2>
@@ -133,7 +127,7 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors rounded"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -143,7 +137,7 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
           {errorMessage && (
-            <div className="p-3 bg-[#ff001e]/10 border-l-4 border-[#ff001e] flex items-center space-x-3 text-sm text-[#ff6677]">
+            <div className="p-3 bg-rose-950/40 border-l-4 border-rose-500 flex items-center space-x-3 text-sm text-rose-300 rounded">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span className="font-mono">{errorMessage}</span>
             </div>
@@ -154,13 +148,13 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
             <div>
               <label
                 htmlFor="workspace-root-input"
-                className="block text-xs font-mono font-bold tracking-widest uppercase text-white/70 mb-2 flex items-center justify-between"
+                className="block text-xs font-mono font-bold tracking-widest uppercase text-[var(--text-muted)] mb-2 flex items-center justify-between"
               >
                 <span className="flex items-center space-x-2">
-                  <FolderSearch className="w-3.5 h-3.5 text-[#00f0ff]" />
+                  <FolderSearch className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                   <span>WORKSPACE ROOT SECTOR PATH</span>
                 </span>
-                <span className="text-[10px] text-white/40 font-normal">
+                <span className="text-[10px] text-[var(--text-muted)] font-normal">
                   LEAVE EMPTY FOR DEFAULT DISCOVERY ROOT
                 </span>
               </label>
@@ -173,7 +167,7 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
                   onChange={(e) => setScanPath(e.target.value)}
                   placeholder="e.g. C:\Users\... or /Users/name/projects (optional)"
                   disabled={isScanning}
-                  className="w-full bg-[#181a20] border border-white/20 px-4 py-2.5 text-sm font-mono text-white placeholder-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] transition-all"
+                  className="w-full bg-[var(--bg-muted)] border border-[var(--border-subtle)] px-4 py-2.5 text-sm font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all rounded"
                 />
               </div>
             </div>
@@ -181,8 +175,8 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
             {/* Quick-Select Recent Roots */}
             {recentWorkspaceRoots.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[10px] font-mono tracking-wider text-white/50 flex items-center space-x-1.5 uppercase">
-                  <History className="w-3 h-3 text-[#ff001e]" />
+                <div className="text-[10px] font-mono tracking-wider text-[var(--text-muted)] flex items-center space-x-1.5 uppercase">
+                  <History className="w-3 h-3 text-[var(--accent-primary)]" />
                   <span>RECENT TARGET SECTORS:</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
@@ -193,10 +187,10 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
                       onClick={() => handleSelectRecentRoot(root)}
                       disabled={isScanning}
                       title={root}
-                      className={`text-xs font-mono px-2.5 py-1 transition-all truncate max-w-xs border ${
+                      className={`text-xs font-mono px-2.5 py-1 transition-all truncate max-w-xs border rounded ${
                         scanPath === root
-                          ? 'bg-[#00f0ff]/20 text-[#00f0ff] border-[#00f0ff]'
-                          : 'bg-[#181a20] text-white/80 border-white/10 hover:border-white/30 hover:text-white'
+                          ? 'bg-[var(--accent-glow)] text-[var(--accent-primary)] border-[var(--accent-primary)]'
+                          : 'bg-[var(--bg-muted)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {root}
@@ -208,13 +202,13 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
 
             {/* Scan Depth Slider & Action Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end pt-2">
-              <div className="bg-[#14161d] p-3 border border-white/10 space-y-2">
+              <div className="bg-[var(--bg-muted)] p-3 border border-[var(--border-subtle)] space-y-2 rounded">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-white/70 flex items-center space-x-1.5 uppercase">
-                    <Sliders className="w-3.5 h-3.5 text-[#00f0ff]" />
+                  <span className="text-[var(--text-muted)] flex items-center space-x-1.5 uppercase">
+                    <Sliders className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                     <span>SCAN DEPTH</span>
                   </span>
-                  <span className="text-white font-bold px-2 py-0.5 bg-[#00f0ff]/20 text-[#00f0ff]">
+                  <span className="font-bold px-2 py-0.5 bg-[var(--accent-glow)] text-[var(--accent-primary)] rounded">
                     LEVEL {scanDepth}
                   </span>
                 </div>
@@ -226,9 +220,9 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
                   value={scanDepth}
                   onChange={(e) => setScanDepth(Number(e.target.value))}
                   disabled={isScanning}
-                  className="w-full accent-[#00f0ff] cursor-pointer"
+                  className="w-full accent-[var(--accent-primary)] cursor-pointer"
                 />
-                <div className="flex justify-between text-[9px] font-mono text-white/40">
+                <div className="flex justify-between text-[9px] font-mono text-[var(--text-muted)]">
                   <span>1 (SHALLOW)</span>
                   <span>3 (STANDARD)</span>
                   <span>5 (DEEP)</span>
@@ -236,18 +230,14 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
               </div>
 
               <div>
-                <WipeoutCutBox
-                  as="button"
+                <button
                   type="submit"
-                  variant={isScanning ? 'default' : 'red'}
-                  cutCorner="bottom-right"
-                  cutSize={12}
                   disabled={isScanning}
-                  className="w-full py-3.5 px-4 flex items-center justify-center space-x-2 font-mono font-bold tracking-widest text-sm uppercase transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3.5 px-4 flex items-center justify-center space-x-2 font-mono font-bold tracking-widest text-sm uppercase transition-all rounded bg-[var(--accent-primary)] text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
                 >
                   {isScanning ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#00f0ff]" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       <span>PROBING SECTOR...</span>
                     </>
                   ) : (
@@ -256,29 +246,29 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
                       <span>INITIATE SECTOR SCAN</span>
                     </>
                   )}
-                </WipeoutCutBox>
+                </button>
               </div>
             </div>
           </form>
 
           {/* Discovered Repositories Section */}
-          <div className="border-t border-white/10 pt-4 space-y-3">
+          <div className="border-t border-[var(--border-subtle)] pt-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-xs font-mono tracking-wider uppercase text-white/70">
-                <FolderGit2 className="w-4 h-4 text-[#00f0ff]" />
+              <div className="flex items-center space-x-2 text-xs font-mono tracking-wider uppercase text-[var(--text-muted)]">
+                <FolderGit2 className="w-4 h-4 text-[var(--accent-primary)]" />
                 <span>DISCOVERED GSD REPOSITORIES ({displayedProjects.length})</span>
               </div>
               {displayedProjects.length > 0 && (
-                <span className="text-[10px] font-mono text-white/40">
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">
                   READY FOR HOT SWITCH
                 </span>
               )}
             </div>
 
             {displayedProjects.length === 0 ? (
-              <div className="py-8 text-center border border-dashed border-white/10 bg-[#14161d]/50 space-y-2">
-                <Radar className="w-8 h-8 text-white/30 mx-auto" />
-                <p className="text-xs font-mono text-white/50 tracking-wider">
+              <div className="py-8 text-center border border-dashed border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 space-y-2 rounded">
+                <Radar className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
+                <p className="text-xs font-mono text-[var(--text-muted)] tracking-wider">
                   NO SECTORS DISCOVERED YET. ENTER A PATH OR CLICK SCAN TO PROBE.
                 </p>
               </div>
@@ -289,22 +279,22 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
                   return (
                     <div
                       key={project.id || project.path}
-                      className={`p-3 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors ${
+                      className={`p-3 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-colors rounded ${
                         active
-                          ? 'bg-[#00f0ff]/10 border-[#00f0ff]/50'
-                          : 'bg-[#14161d] border-white/10 hover:border-white/20'
+                          ? 'bg-[var(--accent-glow)] border-[var(--accent-primary)]'
+                          : 'bg-[var(--bg-muted)] border-[var(--border-subtle)] hover:border-[var(--text-muted)]'
                       }`}
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                          <span className="font-mono font-bold text-sm text-white tracking-wide truncate">
+                          <span className="font-mono font-bold text-sm text-[var(--text-primary)] tracking-wide truncate">
                             {project.name}
                           </span>
-                          <span className="px-1.5 py-0.2 text-[10px] font-mono bg-white/10 text-white/80 border border-white/10">
+                          <span className="px-1.5 py-0.2 text-[10px] font-mono bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] rounded">
                             {project.milestone || 'v1.0'}
                           </span>
                           {active && (
-                            <span className="px-1.5 py-0.2 text-[10px] font-mono bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/30 font-bold flex items-center space-x-1">
+                            <span className="px-1.5 py-0.2 text-[10px] font-mono bg-[var(--accent-primary)] text-[var(--bg-canvas)] font-bold flex items-center space-x-1 rounded">
                               <CheckCircle2 className="w-3 h-3" />
                               <span>ACTIVE SECTOR</span>
                             </span>
@@ -312,14 +302,14 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
                         </div>
 
                         <div
-                          className="text-xs font-mono text-white/40 truncate"
+                          className="text-xs font-mono text-[var(--text-muted)] truncate"
                           title={project.path}
                         >
                           {project.path}
                         </div>
 
                         {project.progress && (
-                          <div className="flex items-center space-x-3 text-[10px] font-mono text-white/60">
+                          <div className="flex items-center space-x-3 text-[10px] font-mono text-[var(--text-muted)]">
                             <span>PROGRESS: {Math.round(project.progress.percent || 0)}%</span>
                             <span>•</span>
                             <span>
@@ -337,31 +327,28 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
 
                       <div className="flex-shrink-0 w-full sm:w-auto">
                         {active ? (
-                          <div className="text-xs font-mono text-[#00f0ff] px-3 py-1.5 border border-[#00f0ff]/30 bg-[#00f0ff]/10 text-center tracking-wider uppercase">
+                          <div className="text-xs font-mono text-[var(--accent-primary)] px-3 py-1.5 border border-[var(--accent-primary)] bg-[var(--accent-glow)] text-center tracking-wider uppercase rounded font-bold">
                             CURRENT CONTEXT
                           </div>
                         ) : (
-                          <WipeoutCutBox
-                            as="button"
-                            variant="hud-blue"
-                            cutCorner="bottom-right"
-                            cutSize={8}
+                          <button
+                            type="button"
                             disabled={isSwitching}
                             onClick={() => handleSwitchProject(project.path)}
-                            className="w-full sm:w-auto px-4 py-2 font-mono text-xs font-bold tracking-wider uppercase flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                            className="w-full sm:w-auto px-4 py-2 font-mono text-xs font-bold tracking-wider uppercase flex items-center justify-center space-x-1.5 cursor-pointer rounded bg-[var(--accent-primary)] text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50 transition-opacity"
                           >
                             {isSwitching ? (
                               <>
-                                <Loader2 className="w-3 h-3 animate-spin text-white" />
+                                <Loader2 className="w-3 h-3 animate-spin" />
                                 <span>SWITCHING...</span>
                               </>
                             ) : (
                               <>
                                 <span>SWITCH TO PROJECT</span>
-                                <ArrowRight className="w-3.5 h-3.5 text-[#00f0ff]" />
+                                <ArrowRight className="w-3.5 h-3.5" />
                               </>
                             )}
-                          </WipeoutCutBox>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -373,11 +360,11 @@ export const WorkspaceScanModal: React.FC<WorkspaceScanModalProps> = ({
         </div>
 
         {/* Footer HUD info */}
-        <div className="px-6 py-2.5 bg-[#14161d] border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-white/40 select-none">
+        <div className="px-6 py-2.5 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)] select-none">
           <span>GSD FLEET CONTROLLER // PROTOCOL 14</span>
           <span>PERSISTENCE: LOCALSTORAGE [HUB-05]</span>
         </div>
-      </WipeoutCutBox>
+      </div>
     </div>
   );
 };

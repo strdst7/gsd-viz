@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { FleetProjectCard } from './FleetProjectCard.tsx';
 import { WorkspaceScanModal } from './WorkspaceScanModal.tsx';
-import { WipeoutCutBox } from '../wipeout/WipeoutCutBox.tsx';
 import { DashedProgressBar } from '../wipeout/DashedProgressBar.tsx';
 import { TechBorderCorners } from '../wipeout/TechBorderCorners.tsx';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
@@ -28,8 +27,6 @@ function normalizePath(p: string | null | undefined): string {
 }
 
 export const FleetOverview: React.FC<FleetOverviewProps> = ({ className = '' }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
-  const isDark = activeTheme === 'wipeout_dark';
   const discoveredProjects = useProjectStore((s) => s.discoveredProjects);
   const activeProjectRoot = useProjectStore((s) => s.activeProjectRoot);
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
@@ -113,101 +110,65 @@ export const FleetOverview: React.FC<FleetOverviewProps> = ({ className = '' }) 
       {/* Top HUD Metrics Bar */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 flex-shrink-0">
         {/* Metric 1: Monitored Workspaces */}
-        <div
-          className={`border-2 p-3.5 relative tech-border-corners shadow-sm ${
-            isDark
-              ? 'bg-[#12141a] border-white text-white'
-              : 'bg-white border-black text-black'
-          }`}
-        >
-          <TechBorderCorners />
-          <div
-            className={`flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
-              isDark ? 'text-gray-300' : 'text-neutral-800'
-            }`}
-          >
+        <div className="border border-[var(--border-subtle)] p-3.5 relative shadow-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--theme-corner-radius,0.5rem)]">
+          <TechBorderCorners cornerClass="text-[var(--border-subtle)] font-mono text-[14px]" />
+          <div className="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono text-[var(--text-muted)]">
             <span className="flex items-center space-x-1.5">
-              <Layers className={`w-3.5 h-3.5 ${isDark ? 'text-gray-300' : 'text-neutral-800'}`} />
+              <Layers className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
               <span>■ WORKSPACES</span>
             </span>
-            <span className={`font-mono-tech text-xs font-bold ${isDark ? 'text-white' : 'text-black'}`}>
+            <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
               TOTAL REPOSITORIES
             </span>
           </div>
           <div className="mt-1 flex items-baseline justify-between">
-            <div
-              className={`font-condensed font-black text-3xl tracking-tight ${
-                isDark ? 'text-white' : 'text-black'
-              }`}
-            >
+            <div className="font-bold text-3xl tracking-tight text-[var(--text-primary)]">
               {totalRepositoriesCount}{' '}
-              <span className={`text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-neutral-800'}`}>
+              <span className="text-sm font-semibold text-[var(--text-muted)]">
                 {totalRepositoriesCount === 1 ? 'REPOSITORY' : 'REPOSITORIES'}
               </span>
             </div>
-            <div className="text-xs font-bold text-emerald-500 font-mono-tech flex items-center space-x-1">
+            <div className="text-xs font-bold text-emerald-500 font-mono flex items-center space-x-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>ONLINE</span>
             </div>
           </div>
-          <div
-            className={`mt-2.5 border-t pt-1 flex justify-between text-[10px] font-mono-tech font-semibold ${
-              isDark ? 'border-neutral-700 text-gray-300' : 'border-neutral-300 text-neutral-800'
-            }`}
-          >
+          <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-1 flex justify-between text-[10px] font-mono text-[var(--text-muted)] font-semibold">
             <span>REGISTERED GSD WORKSPACES</span>
-            <span className={`font-bold ${isDark ? 'text-white' : 'text-black'}`}>
+            <span className="font-bold text-[var(--text-primary)]">
               {filteredProjects.length || totalRepositoriesCount} VISIBLE
             </span>
           </div>
         </div>
 
         {/* Metric 2: Active Workspace */}
-        <div
-          className={`border-2 p-3.5 relative tech-border-corners shadow-sm ${
-            isDark
-              ? 'bg-[#12141a] border-white text-white'
-              : 'bg-white border-black text-black'
-          }`}
-        >
-          <TechBorderCorners />
-          <div
-            className={`flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
-              isDark ? 'text-gray-300' : 'text-neutral-800'
-            }`}
-          >
+        <div className="border border-[var(--border-subtle)] p-3.5 relative shadow-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--theme-corner-radius,0.5rem)]">
+          <TechBorderCorners cornerClass="text-[var(--border-subtle)] font-mono text-[14px]" />
+          <div className="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono text-[var(--text-muted)]">
             <span className="flex items-center space-x-1.5">
-              <Activity className="w-3.5 h-3.5 text-[#ff001e]" />
+              <Activity className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
               <span>■ ACTIVE WORKSPACE</span>
             </span>
-            <span className="text-[#ff001e] font-mono-tech text-xs font-bold animate-pulse">
+            <span className="text-[var(--accent-primary)] font-mono text-xs font-bold animate-pulse">
               LIVE CONTEXT
             </span>
           </div>
           <div className="mt-1 flex items-baseline justify-between">
             <div
-              className={`font-condensed font-black text-2xl tracking-tight truncate max-w-[260px] ${
-                isDark ? 'text-white' : 'text-black'
-              }`}
+              className="font-bold text-2xl tracking-tight truncate max-w-[260px] text-[var(--text-primary)]"
               title={resolvedActiveName}
             >
               {resolvedActiveName}
             </div>
             <span
-              className={`text-xs font-mono-tech font-bold uppercase px-2 py-0.5 rounded truncate max-w-[110px] border ${
-                isDark
-                  ? 'bg-[#1a1d26] text-gray-200 border-neutral-700'
-                  : 'bg-neutral-100 text-black border-neutral-300'
-              }`}
+              className="text-xs font-mono font-bold uppercase px-2 py-0.5 rounded truncate max-w-[110px] border bg-[var(--bg-muted)] text-[var(--text-primary)] border-[var(--border-subtle)]"
               title={resolvedMilestone}
             >
               {resolvedMilestone}
             </span>
           </div>
           <div
-            className={`mt-2.5 border-t pt-1 truncate text-[10px] font-mono-tech font-semibold ${
-              isDark ? 'border-neutral-700 text-gray-300' : 'border-neutral-300 text-neutral-800'
-            }`}
+            className="mt-2.5 border-t border-[var(--border-subtle)] pt-1 truncate text-[10px] font-mono text-[var(--text-muted)] font-semibold"
             title={activeProjectRoot || activeProject?.path || ''}
           >
             ROOT: {activeProjectRoot || activeProject?.path || (projectSnapshot ? 'LOCAL REPO' : 'DISCOVERING...')}
@@ -215,51 +176,35 @@ export const FleetOverview: React.FC<FleetOverviewProps> = ({ className = '' }) 
         </div>
 
         {/* Metric 3: Fleet Overall Progress */}
-        <div
-          className={`border-2 p-3.5 relative tech-border-corners shadow-sm ${
-            isDark
-              ? 'bg-[#12141a] border-white text-white'
-              : 'bg-white border-black text-black'
-          }`}
-        >
-          <TechBorderCorners />
-          <div
-            className={`flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono-tech ${
-              isDark ? 'text-gray-300' : 'text-neutral-800'
-            }`}
-          >
+        <div className="border border-[var(--border-subtle)] p-3.5 relative shadow-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--theme-corner-radius,0.5rem)]">
+          <TechBorderCorners cornerClass="text-[var(--border-subtle)] font-mono text-[14px]" />
+          <div className="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase font-mono text-[var(--text-muted)]">
             <span className="flex items-center space-x-1.5">
-              <Radar className={`w-3.5 h-3.5 ${isDark ? 'text-gray-300' : 'text-neutral-800'}`} />
+              <Radar className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
               <span>■ OVERALL PROGRESS</span>
             </span>
-            <span className={`font-mono-tech text-xs font-bold ${isDark ? 'text-white' : 'text-black'}`}>
+            <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">
               {averageProgress}% AVG
             </span>
           </div>
           <div className="mt-1 flex items-baseline justify-between">
-            <div
-              className={`font-condensed font-black text-3xl tracking-tight ${
-                isDark ? 'text-white' : 'text-black'
-              }`}
-            >
+            <div className="font-bold text-3xl tracking-tight text-[var(--text-primary)]">
               {averageProgress}%{' '}
-              <span className={`text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-neutral-800'}`}>
+              <span className="text-sm font-semibold text-[var(--text-muted)]">
                 AVERAGE
               </span>
             </div>
-            <div className={`text-xs font-bold font-mono-tech ${isDark ? 'text-white' : 'text-black'}`}>
+            <div className="text-xs font-bold font-mono text-[var(--text-muted)]">
               OVERALL COMPLETION
             </div>
           </div>
-          <div
-            className={`mt-2.5 border-t pt-1.5 ${
-              isDark ? 'border-neutral-700' : 'border-neutral-300'
-            }`}
-          >
+          <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-1.5">
             <DashedProgressBar
               percentage={averageProgress}
               segments={12}
               height={8}
+              activeColor="var(--accent-primary)"
+              inactiveColor="var(--bg-muted)"
               className="w-full"
             />
           </div>
@@ -267,20 +212,10 @@ export const FleetOverview: React.FC<FleetOverviewProps> = ({ className = '' }) 
       </div>
 
       {/* Control Bar: Filters, Search, Scan Sector Action */}
-      <div
-        className={`border-2 p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-sm flex-shrink-0 ${
-          isDark
-            ? 'bg-[#12141a] border-white text-white'
-            : 'bg-white border-black text-black'
-        }`}
-      >
+      <div className="border border-[var(--border-subtle)] p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-sm flex-shrink-0 bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--theme-corner-radius,0.5rem)]">
         {/* Status Filter Pills */}
         <div className="flex items-center space-x-1.5">
-          <span
-            className={`text-[10px] font-mono-tech font-bold uppercase mr-1 hidden lg:inline ${
-              isDark ? 'text-gray-400' : 'text-neutral-500'
-            }`}
-          >
+          <span className="text-[10px] font-mono font-bold uppercase mr-1 hidden lg:inline text-[var(--text-muted)]">
             <Filter className="w-3.5 h-3.5 inline mr-1" />
             FILTER:
           </span>
@@ -292,14 +227,10 @@ export const FleetOverview: React.FC<FleetOverviewProps> = ({ className = '' }) 
                 playTelemetrySound('click');
                 setStatusFilter(opt);
               }}
-              className={`px-3 py-1 text-xs font-mono-tech font-bold uppercase tracking-wider transition-colors border ${
+              className={`px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider transition-colors border rounded ${
                 statusFilter === opt
-                  ? isDark
-                    ? 'bg-white text-black font-extrabold border-white'
-                    : 'bg-black text-white border-black'
-                  : isDark
-                    ? 'bg-[#1a1d26] text-gray-300 hover:bg-neutral-800 border-neutral-700'
-                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border-neutral-300'
+                  ? 'bg-[var(--accent-primary)] text-[var(--bg-canvas)] border-[var(--accent-primary)] font-extrabold'
+                  : 'bg-[var(--bg-muted)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border-[var(--border-subtle)]'
               }`}
             >
               {opt}
@@ -315,73 +246,45 @@ export const FleetOverview: React.FC<FleetOverviewProps> = ({ className = '' }) 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="SEARCH FLEET (NAME, PATH)..."
-              className={`w-full border text-xs font-mono-tech px-2.5 py-1.5 pr-8 rounded focus:outline-none uppercase font-bold ${
-                isDark
-                  ? 'bg-[#1a1d26] border-neutral-700 text-white placeholder-gray-400 focus:border-white'
-                  : 'bg-neutral-100 border-neutral-400 text-black placeholder-neutral-500 focus:border-black'
-              }`}
+              className="w-full border border-[var(--border-subtle)] text-xs font-mono px-2.5 py-1.5 pr-8 rounded focus:outline-none uppercase font-bold bg-[var(--bg-muted)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent-primary)] transition-colors"
             />
-            <Search className="w-3.5 h-3.5 absolute right-2.5 top-2.5 text-neutral-400 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 absolute right-2.5 top-2.5 text-[var(--text-muted)] pointer-events-none" />
           </div>
 
-          <WipeoutCutBox
-            as="button"
-            variant="default"
-            cutSize={8}
+          <button
+            type="button"
             onClick={handleOpenScanner}
-            className="px-4 py-1.5 text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center space-x-2 shrink-0 cursor-pointer"
+            className="px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center space-x-2 shrink-0 cursor-pointer rounded bg-[var(--accent-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
           >
-            <FolderSearch className="w-4 h-4 text-[#ff001e]" />
+            <FolderSearch className="w-4 h-4" />
             <span>SCAN SECTORS</span>
-          </WipeoutCutBox>
+          </button>
         </div>
       </div>
 
       {/* Fleet Grid */}
       <div className="flex-1 min-h-[300px]">
         {filteredProjects.length === 0 ? (
-          <div
-            className={`border-2 p-12 text-center flex flex-col items-center justify-center space-y-4 shadow-sm ${
-              isDark
-                ? 'bg-[#12141a] border-white text-white'
-                : 'bg-white border-black text-black'
-            }`}
-          >
-            <div
-              className={`w-16 h-16 rounded-full border-2 flex items-center justify-center ${
-                isDark
-                  ? 'bg-[#1a1d26] border-neutral-700 text-gray-400'
-                  : 'bg-neutral-100 border-neutral-300 text-neutral-400'
-              }`}
-            >
+          <div className="border border-[var(--border-subtle)] p-12 text-center flex flex-col items-center justify-center space-y-4 shadow-sm bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--theme-corner-radius,0.5rem)]">
+            <div className="w-16 h-16 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] flex items-center justify-center text-[var(--accent-primary)]">
               <Radar className="w-8 h-8 animate-spin" style={{ animationDuration: '6s' }} />
             </div>
             <div>
-              <h4
-                className={`font-condensed font-black text-xl uppercase tracking-wider ${
-                  isDark ? 'text-white' : 'text-black'
-                }`}
-              >
+              <h4 className="font-bold text-xl uppercase tracking-wider text-[var(--text-primary)]">
                 NO SECTORS DISCOVERED
               </h4>
-              <p
-                className={`text-xs font-mono-tech mt-1 max-w-md ${
-                  isDark ? 'text-gray-300' : 'text-neutral-500'
-                }`}
-              >
+              <p className="text-xs font-mono mt-1 max-w-md text-[var(--text-muted)]">
                 No GSD projects match your search criteria or the fleet register is unindexed. Initiate a workspace scan to index repositories.
               </p>
             </div>
-            <WipeoutCutBox
-              as="button"
-              variant="default"
-              cutSize={8}
+            <button
+              type="button"
               onClick={handleOpenScanner}
-              className="px-5 py-2 text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center space-x-2 cursor-pointer"
+              className="px-5 py-2 text-xs font-mono font-bold uppercase tracking-wider flex items-center space-x-2 cursor-pointer rounded bg-[var(--accent-primary)] text-[var(--bg-canvas)] hover:opacity-90 transition-opacity"
             >
-              <FolderSearch className="w-4 h-4 text-[#ff001e]" />
+              <FolderSearch className="w-4 h-4" />
               <span>INITIATE WORKSPACE SCAN</span>
-            </WipeoutCutBox>
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

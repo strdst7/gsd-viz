@@ -1,7 +1,6 @@
 import React from 'react';
 import type { DiscoveredProject } from '@gsd-viz/shared';
 import { useProjectStore } from '../../store/project-store.ts';
-import { WipeoutCutBox } from '../wipeout/WipeoutCutBox.tsx';
 import { DashedProgressBar } from '../wipeout/DashedProgressBar.tsx';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 import { FolderGit2, CheckCircle2, ArrowRight, Activity, Clock } from 'lucide-react';
@@ -40,7 +39,11 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
   className = '',
 }) => {
   const activeTheme = useProjectStore((s) => s.activeTheme);
-  const isDark = activeTheme === 'wipeout_dark';
+  const isChamfered =
+    activeTheme === 'wipeout' ||
+    activeTheme === 'wipeout_light' ||
+    activeTheme === 'wipeout_dark';
+
   const activeProjectRoot = useProjectStore((s) => s.activeProjectRoot);
   const isSwitching = useProjectStore((s) => s.isSwitching);
   const switchActiveProject = useProjectStore((s) => s.switchActiveProject);
@@ -56,43 +59,43 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
 
   return (
     <div
-      className={`relative transition-all duration-200 border-2 ${
+      className={`relative transition-all duration-200 border ${
         isActive
-          ? 'border-[#ff001e] shadow-[0_4px_16px_rgba(255,0,30,0.25)]'
-          : isDark
-            ? 'border-white hover:border-neutral-300'
-            : 'border-black hover:border-neutral-800 hover:shadow-md'
-      } ${
-        isDark ? 'bg-[#12141a] text-white' : 'bg-white text-black'
-      } p-4 flex flex-col justify-between ${className}`}
-      style={{
-        clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)',
-      }}
+          ? 'border-[var(--accent-primary)] shadow-md shadow-[var(--accent-glow)]'
+          : 'border-[var(--border-subtle)] hover:border-[var(--text-muted)] hover:shadow-md'
+      } bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[var(--theme-corner-radius,0.5rem)] p-4 flex flex-col justify-between ${className}`}
+      style={
+        isChamfered
+          ? {
+              clipPath:
+                'polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)',
+            }
+          : undefined
+      }
     >
       {/* Top Banner & Status Chips */}
       <div>
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="flex items-center space-x-2 min-w-0">
             <div
-              className={`w-7 h-7 flex items-center justify-center font-bold text-xs shrink-0 ${
+              className={`w-7 h-7 flex items-center justify-center font-bold text-xs shrink-0 rounded ${
                 isActive
-                  ? 'bg-[#ff001e] text-white'
-                  : isDark
-                    ? 'bg-white text-black'
-                    : 'bg-black text-white'
+                  ? 'bg-[var(--accent-primary)] text-[var(--bg-canvas)]'
+                  : 'bg-[var(--bg-muted)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
               }`}
-              style={{
-                clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%)',
-              }}
+              style={
+                isChamfered
+                  ? {
+                      clipPath:
+                        'polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%)',
+                    }
+                  : undefined
+              }
             >
               <FolderGit2 className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0">
-              <h3
-                className={`font-condensed font-black text-lg md:text-xl uppercase tracking-wider truncate leading-tight ${
-                  isDark ? 'text-white' : 'text-black'
-                }`}
-              >
+              <h3 className="font-bold text-base md:text-lg uppercase tracking-wide truncate leading-tight text-[var(--text-primary)]">
                 {project.name}
               </h3>
             </div>
@@ -100,29 +103,17 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
 
           <div className="flex items-center space-x-1.5 shrink-0">
             {/* Milestone Chip */}
-            <span
-              className={`text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold uppercase border ${
-                isDark
-                  ? 'bg-[#1a1d26] text-gray-200 border-neutral-700'
-                  : 'bg-neutral-100 text-neutral-800 border-neutral-300'
-              }`}
-            >
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase border bg-[var(--bg-muted)] text-[var(--text-muted)] border-[var(--border-subtle)]">
               {project.milestone || 'v1.0'}
             </span>
             {/* Status Chip */}
             <span
-              className={`text-[10px] font-mono-tech px-2 py-0.5 rounded font-bold uppercase ${
+              className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase border ${
                 project.status === 'complete' || project.status === 'completed'
-                  ? isDark
-                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-500'
-                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/60'
                   : project.status === 'executing' || project.status === 'in-progress'
-                  ? isDark
-                    ? 'bg-red-950 text-[#ff001e] border border-red-500'
-                    : 'bg-red-100 text-[#ff001e] border border-red-300'
-                  : isDark
-                    ? 'bg-neutral-800 text-gray-300 border border-neutral-700'
-                    : 'bg-neutral-200 text-neutral-700 border border-neutral-400'
+                  ? 'bg-cyan-950/60 text-cyan-400 border-cyan-800/60'
+                  : 'bg-[var(--bg-muted)] text-[var(--text-muted)] border-[var(--border-subtle)]'
               }`}
             >
               {project.status || 'ACTIVE'}
@@ -132,65 +123,48 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
 
         {/* Active Indicator Pulse */}
         {isActive && (
-          <div className="mb-2.5 flex items-center space-x-1.5 text-[10px] font-mono-tech font-bold text-[#ff001e] tracking-widest uppercase">
-            <span className="w-2 h-2 rounded-full bg-[#ff001e] animate-pulse" />
+          <div className="mb-2.5 flex items-center space-x-1.5 text-[10px] font-mono font-bold text-[var(--accent-primary)] tracking-widest uppercase">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)] animate-pulse" />
             <span>ACTIVE PROTOCOL VESSEL</span>
           </div>
         )}
 
         {/* Core Value Tagline */}
         {project.coreValue && (
-          <p
-            className={`text-xs line-clamp-2 mb-2 italic ${
-              isDark ? 'text-gray-300' : 'text-neutral-600'
-            }`}
-          >
+          <p className="text-xs line-clamp-2 mb-2 italic text-[var(--text-muted)]">
             "{project.coreValue}"
           </p>
         )}
 
         {/* Truncated Filesystem Path */}
         <div
-          className={`border px-2.5 py-1 text-[11px] font-mono-tech truncate mb-3 select-all ${
-            isDark
-              ? 'bg-[#1a1d26] border-neutral-700 text-gray-300'
-              : 'bg-neutral-100 border-neutral-300 text-neutral-600'
-          }`}
+          className="border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-mono truncate mb-3 select-all bg-[var(--bg-muted)] text-[var(--text-muted)] rounded"
           title={project.path}
         >
           {project.path}
         </div>
 
         {/* Progress Meters */}
-        <div
-          className={`space-y-1.5 mb-3 p-2.5 border ${
-            isDark
-              ? 'bg-[#1a1d26] border-neutral-700'
-              : 'bg-neutral-50 border-neutral-200'
-          }`}
-        >
-          <div
-            className={`flex justify-between items-center text-[10px] font-mono-tech font-bold uppercase ${
-              isDark ? 'text-gray-400' : 'text-neutral-500'
-            }`}
-          >
+        <div className="space-y-1.5 mb-3 p-2.5 border border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 rounded">
+          <div className="flex justify-between items-center text-[10px] font-mono font-bold uppercase text-[var(--text-muted)]">
             <span>SECTOR COMPLETION</span>
-            <span className={`font-extrabold ${isDark ? 'text-white' : 'text-black'}`}>{percent}%</span>
+            <span className="font-extrabold text-[var(--text-primary)]">{percent}%</span>
           </div>
-          <DashedProgressBar percentage={percent} segments={12} height={8} className="w-full" />
-          <div
-            className={`flex justify-between items-center text-[10px] font-mono-tech pt-1 border-t ${
-              isDark
-                ? 'text-gray-300 border-neutral-700'
-                : 'text-neutral-600 border-neutral-200'
-            }`}
-          >
+          <DashedProgressBar
+            percentage={percent}
+            segments={12}
+            height={8}
+            activeColor="var(--accent-primary)"
+            inactiveColor="var(--bg-muted)"
+            className="w-full"
+          />
+          <div className="flex justify-between items-center text-[10px] font-mono pt-1 border-t border-[var(--border-subtle)] text-[var(--text-muted)]">
             <span>
-              PHASES: <strong>{project.progress?.completedPhases || 0}</strong> /{' '}
+              PHASES: <strong className="text-[var(--text-primary)]">{project.progress?.completedPhases || 0}</strong> /{' '}
               {project.progress?.phases || 0}
             </span>
             <span>
-              PLANS: <strong>{project.progress?.completedPlans || 0}</strong> /{' '}
+              PLANS: <strong className="text-[var(--text-primary)]">{project.progress?.completedPlans || 0}</strong> /{' '}
               {project.progress?.plans || 0}
             </span>
           </div>
@@ -198,50 +172,36 @@ export const FleetProjectCard: React.FC<FleetProjectCardProps> = ({
       </div>
 
       {/* Telemetry Footer & Action Button */}
-      <div
-        className={`pt-2 border-t mt-2 ${
-          isDark ? 'border-neutral-700' : 'border-neutral-200'
-        }`}
-      >
-        <div
-          className={`flex items-center justify-between text-[10px] font-mono-tech mb-2.5 ${
-            isDark ? 'text-gray-400' : 'text-neutral-500'
-          }`}
-        >
+      <div className="pt-2 border-t border-[var(--border-subtle)] mt-2">
+        <div className="flex items-center justify-between text-[10px] font-mono mb-2.5 text-[var(--text-muted)]">
           <div className="flex items-center space-x-1 truncate" title={project.currentPhase}>
-            <Activity className="w-3 h-3 text-[#ff001e] shrink-0" />
+            <Activity className="w-3 h-3 text-[var(--accent-primary)] shrink-0" />
             <span className="truncate">
               {project.currentPhase ? `PHASE: ${project.currentPhase}` : 'SECTOR STABLE'}
             </span>
           </div>
-          <div className="flex items-center space-x-1 shrink-0">
-            <Clock className={`w-3 h-3 ${isDark ? 'text-gray-400' : 'text-neutral-400'}`} />
+          <div className="flex items-center space-x-1 shrink-0 text-[var(--text-muted)]">
+            <Clock className="w-3 h-3" />
             <span>{formatRelativeTime(project.lastActivity)}</span>
           </div>
         </div>
 
         {/* Action Button */}
         {isActive ? (
-          <div
-            className={`w-full py-2 px-3 text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center space-x-1.5 cursor-not-allowed ${
-              isDark ? 'bg-neutral-800 text-gray-300' : 'bg-neutral-200 text-neutral-600'
-            }`}
-          >
+          <div className="w-full py-2 px-3 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center space-x-1.5 cursor-not-allowed bg-[var(--bg-muted)] text-[var(--text-muted)] border border-[var(--border-subtle)] rounded">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             <span>ACTIVE REPO</span>
           </div>
         ) : (
-          <WipeoutCutBox
-            as="button"
-            variant="default"
-            cutSize={8}
+          <button
+            type="button"
             onClick={handleActivate}
             disabled={isSwitching}
-            className="w-full py-2 px-3 text-xs font-mono-tech font-bold uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer disabled:opacity-50"
+            className="w-full py-2 px-3 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer rounded bg-[var(--accent-primary)] text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50"
           >
             <span>DEPLOY / ACTIVATE</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </WipeoutCutBox>
+          </button>
         )}
       </div>
     </div>

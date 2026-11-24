@@ -250,4 +250,27 @@ describe('Fleet Overview & Project Hub Tests (HUB-04, HUB-05)', () => {
     assert.equal(activeCall.body?.path, 'C:/Users/Dev/araharah');
     assert.equal(useProjectStore.getState().activeProjectRoot, 'C:/Users/Dev/araharah');
   });
+
+  it('Test 6: FleetOverview and FleetProjectCard inherit active theme CSS variables and do not force Wipeout styling', () => {
+    // Set activeTheme to non-wipeout theme (cyberpunk)
+    useProjectStore.setState({ activeTheme: 'cyberpunk' });
+
+    const cardHtml = renderToStaticMarkup(
+      React.createElement(FleetProjectCard, { project: sampleProjects[0] })
+    );
+
+    // Verify card uses theme variables and not hardcoded wipeout colors
+    assert.ok(cardHtml.includes('var(--bg-surface)'), 'Card uses --bg-surface variable');
+    assert.ok(cardHtml.includes('var(--text-primary)'), 'Card uses --text-primary variable');
+    assert.ok(cardHtml.includes('var(--accent-primary)'), 'Card uses --accent-primary variable');
+    assert.ok(!cardHtml.includes('border-[#ff001e]'), 'Card does not hardcode wipeout red border in cyberpunk');
+    assert.ok(!cardHtml.includes('font-mono-tech'), 'Card does not hardcode wipeout font-mono-tech');
+
+    const overviewHtml = renderToStaticMarkup(
+      React.createElement(FleetOverview, {})
+    );
+    assert.ok(overviewHtml.includes('var(--bg-surface)'), 'Overview uses --bg-surface variable');
+    assert.ok(overviewHtml.includes('var(--border-subtle)'), 'Overview uses --border-subtle variable');
+    assert.ok(!overviewHtml.includes('bg-[#12141a] border-white'), 'Overview does not hardcode wipeout dark colors');
+  });
 });
