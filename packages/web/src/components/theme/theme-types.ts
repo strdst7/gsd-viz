@@ -10,7 +10,13 @@ export type AppTheme =
   | 'wipeout_dark'
   | 'tokyo_shinjuku'
   | 'tokyo_akihabara'
-  | 'tokyo_ginza';
+  | 'tokyo_ginza'
+  | 'imperial_bridge'
+  | 'sgi_irix'
+  | 'dieter_rams'
+  | 'scada_defense'
+  | 'analog_audio'
+  | 'plc_factory';
 
 export type ThemeGeometryType =
   | 'standard'
@@ -182,6 +188,84 @@ export const THEMES: ThemeDefinition[] = [
     fontBody: 'Rajdhani',
     fontMono: 'Share Tech Mono',
   },
+  {
+    id: 'imperial_bridge',
+    name: 'Imperial Bridge Tactical Console',
+    description: 'First order command bridge with monolithic asymmetric chamfers, blood red tracks, and Orbitron typography',
+    previewColor: '#08090b',
+    accentColor: '#ff1e38',
+    surfaceColor: '#12141a',
+    isDark: true,
+    geometry: 'monolithic',
+    fontHeadline: 'Orbitron',
+    fontBody: 'Rajdhani',
+    fontMono: 'Share Tech Mono',
+  },
+  {
+    id: 'sgi_irix',
+    name: 'SGI IRIX 6.5 4Dwm',
+    description: 'Classic 90s Silicon Graphics Unix workstation with Motif 3D beveled borders and amber/cyan telemetry',
+    previewColor: '#2d4852',
+    accentColor: '#f8cf48',
+    surfaceColor: '#4a6874',
+    isDark: true,
+    geometry: 'motif',
+    fontHeadline: 'IBM Plex Sans',
+    fontBody: 'IBM Plex Sans',
+    fontMono: 'Chivo Mono',
+  },
+  {
+    id: 'dieter_rams',
+    name: 'Braun / Dieter Rams Appliance',
+    description: 'Less but better — soft matte beige and off-white surfaces with signal orange physical controls and clean typography',
+    previewColor: '#e8e4dc',
+    accentColor: '#eb8008',
+    surfaceColor: '#f4f1ea',
+    isDark: false,
+    geometry: 'tactile',
+    fontHeadline: 'Plus Jakarta Sans',
+    fontBody: 'Plus Jakarta Sans',
+    fontMono: 'Chivo Mono',
+  },
+  {
+    id: 'scada_defense',
+    name: 'Strategic Defense SCADA Telemetry',
+    description: 'NORAD military bunker command console with radar cyan optics, DEFCON alerts, and technical telemetry',
+    previewColor: '#05080c',
+    accentColor: '#00e5ff',
+    surfaceColor: '#0c1219',
+    isDark: true,
+    geometry: 'technical',
+    fontHeadline: 'Chakra Petch',
+    fontBody: 'Orbitron',
+    fontMono: 'Share Tech Mono',
+  },
+  {
+    id: 'analog_audio',
+    name: 'Studer Analog Audio Tape Deck',
+    description: 'Vintage mastering console with gunmetal faceplate, warm glowing amber bulb backlights, and serif typography',
+    previewColor: '#121215',
+    accentColor: '#ffaa00',
+    surfaceColor: '#1b1b22',
+    isDark: true,
+    geometry: 'tactile',
+    fontHeadline: 'Playfair Display',
+    fontBody: 'Space Grotesk',
+    fontMono: 'Chivo Mono',
+  },
+  {
+    id: 'plc_factory',
+    name: 'Omron Sysmac PLC Factory HMI',
+    description: 'Japanese industrial factory controller with grey chassis, caution yellow warning stripes, and Teko typography',
+    previewColor: '#2b2d30',
+    accentColor: '#ffcc00',
+    surfaceColor: '#383b40',
+    isDark: true,
+    geometry: 'tactile',
+    fontHeadline: 'Teko',
+    fontBody: 'Noto Sans JP',
+    fontMono: 'Share Tech Mono',
+  },
 ];
 
 export const VALID_THEMES: ReadonlySet<string> = new Set<string>([
@@ -197,7 +281,42 @@ export const VALID_THEMES: ReadonlySet<string> = new Set<string>([
   'tokyo_shinjuku',
   'tokyo_akihabara',
   'tokyo_ginza',
+  'imperial_bridge',
+  'sgi_irix',
+  'dieter_rams',
+  'scada_defense',
+  'analog_audio',
+  'plc_factory',
 ]);
+
+export interface ThemeCategory {
+  id: string;
+  label: string;
+  themeIds: AppTheme[];
+}
+
+export const THEME_CATEGORIES: ThemeCategory[] = [
+  {
+    id: 'scifi_terminal',
+    label: 'Sci-Fi & Terminal',
+    themeIds: ['cyberpunk', 'terminal', 'imperial_bridge', 'scada_defense'],
+  },
+  {
+    id: 'tactile_hardware',
+    label: 'Tactile & Hardware',
+    themeIds: ['obsidian', 'dieter_rams', 'sgi_irix', 'analog_audio', 'plc_factory'],
+  },
+  {
+    id: 'drafting_print',
+    label: 'Drafting & Print',
+    themeIds: ['paper', 'blueprint', 'blueprint_cad'],
+  },
+  {
+    id: 'racing_tokyo',
+    label: 'Racing & Neo-Tokyo',
+    themeIds: ['wipeout_light', 'wipeout_dark', 'tokyo_shinjuku', 'tokyo_akihabara', 'tokyo_ginza'],
+  },
+];
 
 export function isValidTheme(theme: unknown): theme is AppTheme {
   return typeof theme === 'string' && VALID_THEMES.has(theme);
