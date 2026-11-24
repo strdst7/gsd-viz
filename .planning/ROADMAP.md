@@ -21,11 +21,9 @@
 ### Phase 17: Architectural Blueprint CAD Geometric Theme
 **Goal:** Design and integrate the Architectural Blueprint CAD theme with drafting grid aesthetics, CAD brackets, crosshair markings, technical precision styling, and WCAG contrast compliance.
 **Requirements:** `THM-01`, `THM-02`, `THM-05`, `VER-02`
-**Deliverables:**
-- Register `blueprint_cad` in `theme-types.ts` and `THEMES`.
-- CSS custom properties in `index.css` for drafting navy canvas (`#081220`), drafting cyan grids, accent lines, and border styles.
-- CAD-style UI decorators: crosshairs, coordinate stamps, and dimension brackets.
-- Contrast verification adhering to `THEME_GUIDELINE.md`.
+**Plans:** 1/1 plan executed and verified
+- [x] 17-01: Implement Blueprint CAD Theme Tokens, Grid Styling, and Decorator Primitives
+**Status:** Completed (Verified)
 
 ### Phase 18: Neon Tokyo Geometric Theme
 **Goal:** Design and integrate the Neon Tokyo theme with Shinjuku midnight surfaces, vibrant cyber-magenta/cyan/amber glow, geometric chamfers, and Japanese telemetry accents.
