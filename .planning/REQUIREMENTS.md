@@ -9,9 +9,9 @@ Transform the visual appearance and structural component geometries across `gsd-
 ## Requirements
 
 ### 1. Morphological Geometry Engine Expansion (MORPH)
-- [ ] **REQ-MORPH-01**: Expand `ThemeGeometryType` in `theme-types.ts` and root `data-geometry` cascade in `index.css` to support new morphology profiles (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`).
-- [ ] **REQ-MORPH-02**: Define CSS custom properties for custom clip-paths, borders, CRT scanlines, screen curvature, and accent tickers (`--geo-clip-card`, `--geo-radius`, `--geo-border-style`, `--geo-shadow`, `--geo-scanlines`, `--geo-accent-ticker`) in `index.css`.
-- [ ] **REQ-MORPH-03**: Upgrade polymorphic primitives (`ChamferCard`, `PolygonTab`, `HudFrame`) to render expanded morphology geometries (dual-angle notches, 3D beveled borders, CRT frames, asymmetric monolith chamfers) seamlessly without layout shift (CLS = 0).
+- [x] **REQ-MORPH-01**: Expand `ThemeGeometryType` in `theme-types.ts` and root `data-geometry` cascade in `index.css` to support new morphology profiles (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`).
+- [x] **REQ-MORPH-02**: Define CSS custom properties for custom clip-paths, borders, CRT scanlines, screen curvature, and accent tickers (`--geo-clip-card`, `--geo-radius`, `--geo-border-style`, `--geo-shadow`, `--geo-scanlines`, `--geo-accent-ticker`) in `index.css`.
+- [x] **REQ-MORPH-03**: Upgrade polymorphic primitives (`ChamferCard`, `PolygonTab`, `HudFrame`) to render expanded morphology geometries (dual-angle notches, 3D beveled borders, CRT frames, asymmetric monolith chamfers) seamlessly without layout shift (CLS = 0).
 
 ### 2. Authentic Thematic Refactoring of Existing Themes (STYLE)
 - [ ] **REQ-STYLE-01**: Refactor `cyberpunk` with dual-angle 45° notch slots, neon cyan/magenta tier frames, cyber grid overlays, and `JetBrains Mono` / `Space Mono` typography.

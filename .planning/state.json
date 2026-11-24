@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.5",
+  "milestone": "v1.5 — Authentic Thematic Morphologies & Expanded UI Style Engine",
   "phases": [
     {
       "number": "24",
@@ -27,12 +27,37 @@
       "number": "28",
       "name": "Geometry Preview Station & Comprehensive Verification",
       "status": "pending"
+    },
+    {
+      "number": "29",
+      "name": "Morphological Geometry Engine Expansion & Primitive Upgrades",
+      "status": "complete"
+    },
+    {
+      "number": "30",
+      "name": "Authentic Thematic Refactoring of Existing Themes",
+      "status": "pending"
+    },
+    {
+      "number": "31",
+      "name": "Fleet Expansion — Six New Authentic Themes from Sample Themes",
+      "status": "pending"
+    },
+    {
+      "number": "32",
+      "name": "Bespoke Themed UI Controls & Tactile Elements",
+      "status": "pending"
+    },
+    {
+      "number": "33",
+      "name": "Geometry Preview Station Upgrade, Contrast & Comprehensive Verification",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (plan phase 30)",
+    "reason": "Phase 2 of 5 — needs a plan"
   },
-  "updated_at": "2026-11-24T17:13:07.931Z"
+  "updated_at": "2026-11-24T17:55:02.752Z"
 }

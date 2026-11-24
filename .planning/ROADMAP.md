@@ -88,7 +88,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 
 **Milestone Goal:** Transform the visual appearance and structural component geometries across `gsd-viz` so every theme authentically embodies its namesake and origin from `sample_themes`. Expand the morphological token engine with new geometry profiles, refactor existing themes to match their true visual signatures (CRT scanlines, cyberpunk notches, editorial serif stamps, CAD precision drafting), integrate 6 new authentic themes directly inspired by `sample_themes`, introduce bespoke themed UI controls (VU meters, audit stamps, chevron tickers, rocker switches), and upgrade the Theme Preview Station with comprehensive accessibility and contrast verification.
 
-- [ ] **Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades** - Support expanded ThemeGeometryTypes (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), custom clip-paths, borders, scanlines, and zero-CLS primitive upgrades.
+- [x] **Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades** - Support expanded ThemeGeometryTypes (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), custom clip-paths, borders, scanlines, and zero-CLS primitive upgrades. (completed 2026-11-25)
 - [ ] **Phase 30: Authentic Thematic Refactoring of Existing Themes** - Overhaul `cyberpunk`, `terminal`, `paper`, `blueprint_cad`, `wipeout_light`, `wipeout_dark`, and `tokyo_*` to match their exact sample origins.
 - [ ] **Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes** - Implement and register `imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, and `plc_factory`.
 - [ ] **Phase 32: Bespoke Themed UI Controls & Tactile Elements** - Build specialized interactive themed controls (`VuMeter`, `AuditStampBadge`, `ChevronTicker`, `SpeakerGrille`, `RockerSwitch`).
@@ -106,7 +106,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
   1. `ThemeGeometryType` includes the full morphology palette, and root `data-geometry` accurately cascades to `<html>`.
   2. CSS variables for custom clip-paths, borders, CRT scanlines, and screen curvature resolve dynamically under each `data-geometry` scope in `index.css`.
   3. `ChamferCard`, `PolygonTab`, and `HudFrame` seamlessly adapt their internal rendering (3D bevels, notches, CRT frames, asymmetric monolith chamfers) without layout shifts or text clipping.
-**Plans**: 2 plans
+**Plans**: 2/2 plans complete
 **UI hint**: yes
 
 ### Phase 30: Authentic Thematic Refactoring of Existing Themes
@@ -167,7 +167,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 | 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 3/3 | Completed | Nov 24, 2026 |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |
-| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 0/2 | Not Started | — |
+| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete    | 2026-11-25 |
 | 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 0/3 | Not Started | — |
 | 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 0/3 | Not Started | — |
 | 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 0/2 | Not Started | — |
