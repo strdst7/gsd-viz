@@ -14,11 +14,11 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 - [x] **REQ-GEO-03**: Spatial layout bounding envelopes (`h-14`, `h-10`) to guarantee zero Cumulative Layout Shift (CLS) when switching between disparate theme geometries.
 
 ### 2. Polymorphic Component Primitives Suite (PRIM)
-- [ ] **REQ-PRIM-01**: Implement `PolygonTab` with asymmetric 45° cut angles, status notches, indicator pips, and responsive wrapping in `packages/web/src/components/ui/morph/`.
-- [ ] **REQ-PRIM-02**: Implement `ChamferCard` using twin-layer nested `clip-path` inset rendering for razor-sharp continuous 1px/2px borders across arbitrary aspect ratios.
-- [ ] **REQ-PRIM-03**: Implement `MechanicalToggle` (Operate/Read mode switch & audio toggle) with 3D skeuomorphic bevels, knurled grip, LED jewel lamp, and tactile press displacement.
-- [ ] **REQ-PRIM-04**: Implement `HudFrame` & `CadCrosshairs` with precision corner brackets (`┌ ┘`), crosshair calipers, and dimension ticks for Technical and CAD themes.
-- [ ] **REQ-PRIM-05**: Implement `DiagnosticCallout` with 45° angled leader lines and micro-telemetry status badges.
+- [x] **REQ-PRIM-01**: Implement `PolygonTab` with asymmetric 45° cut angles, status notches, indicator pips, and responsive wrapping in `packages/web/src/components/ui/morph/`.
+- [x] **REQ-PRIM-02**: Implement `ChamferCard` using twin-layer nested `clip-path` inset rendering for razor-sharp continuous 1px/2px borders across arbitrary aspect ratios.
+- [x] **REQ-PRIM-03**: Implement `MechanicalToggle` (Operate/Read mode switch & audio toggle) with 3D skeuomorphic bevels, knurled grip, LED jewel lamp, and tactile press displacement.
+- [x] **REQ-PRIM-04**: Implement `HudFrame` & `CadCrosshairs` with precision corner brackets (`┌ ┘`), crosshair calipers, and dimension ticks for Technical and CAD themes.
+- [x] **REQ-PRIM-05**: Implement `DiagnosticCallout` with 45° angled leader lines and micro-telemetry status badges.
 
 ### 3. Telemetry Audio Engine Hardening (AUD)
 - [ ] **REQ-AUD-01**: 60ms hover debounce and 4-voice concurrency limiter in `telemetry-sound.ts` to prevent audio crackle and GC pauses during rapid interaction.
@@ -58,11 +58,11 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 | REQ-GEO-01 | Phase 24 | Completed |
 | REQ-GEO-02 | Phase 24 | Completed |
 | REQ-GEO-03 | Phase 24 | Completed |
-| REQ-PRIM-01 | Phase 25 | Pending |
-| REQ-PRIM-02 | Phase 25 | Pending |
-| REQ-PRIM-03 | Phase 25 | Pending |
-| REQ-PRIM-04 | Phase 25 | Pending |
-| REQ-PRIM-05 | Phase 25 | Pending |
+| REQ-PRIM-01 | Phase 25 | Completed |
+| REQ-PRIM-02 | Phase 25 | Completed |
+| REQ-PRIM-03 | Phase 25 | Completed |
+| REQ-PRIM-04 | Phase 25 | Completed |
+| REQ-PRIM-05 | Phase 25 | Completed |
 | REQ-AUD-01 | Phase 26 | Pending |
 | REQ-AUD-02 | Phase 26 | Pending |
 | REQ-SHL-01 | Phase 27 | Pending |
