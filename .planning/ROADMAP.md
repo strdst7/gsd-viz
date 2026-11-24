@@ -90,7 +90,10 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
   1. Switching between any of the 11 themes immediately updates the `data-geometry` attribute on `<html>` to its mapped profile (`standard`, `chamfered`, `technical`, or `cad`).
   2. CSS variables for polygon cuts (`--theme-clip-cut`), border widths, safe padding slots, and corner bracket display resolve dynamically under each `data-geometry` scope in `index.css`.
   3. Rapidly toggling between themes with contrasting geometries causes zero Cumulative Layout Shift (CLS) on top-level navigation and layout headers, preserving invariant height envelopes (`h-14`, `h-10`).
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 24-01-PLAN.md — Morphological Token Engine & Dynamic Root Cascade
+- [ ] 24-02-PLAN.md — Spatial Layout Bounding Envelopes & Zero-CLS Stabilization
 **UI hint**: yes
 
 ### Phase 25: Polymorphic Structural Primitives Suite
@@ -145,7 +148,7 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |---|---|---|---|---|
-| 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 0/TBD | Not started | - |
+| 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 0/2 | In progress | - |
 | 25. Polymorphic Structural Primitives Suite | v1.4 | 0/TBD | Not started | - |
 | 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 0/TBD | Not started | - |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 0/TBD | Not started | - |
