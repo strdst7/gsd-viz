@@ -11,46 +11,34 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 ## Current State
 
 - **Latest Shipped Version:** v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine (Shipped 2026-11-24)
-- **Active Milestone:** None (Milestone v1.2 archived; ready for `/gsd-new-milestone`)
+- **Active Milestone:** v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge (In Planning)
 
-<details>
-<summary>Shipped Milestone Details</summary>
+## Milestone v1.3: Poly-Harness Command Center, Health Station & Workflow Bridge
 
-### Milestone v1.0: Baseline Visual Management Station
-- Fastify + TypeScript backend watching local `.planning/` directories via `chokidar` with real-time SSE updates.
-- Robust markdown & frontmatter AST parser engine extracting roadmap phases, plans, requirements, and state metrics into strongly typed JSON structures.
-- Multi-view presentation suite (Kanban, CPM Gantt, Workload matrix, Tree & List views, 2D React Flow DAG, 3D Three.js Spatial Universe).
-- Swappable visual themes (Cyberpunk, Blueprint, Obsidian Dark, Crisp Paper, Terminal HUD) adhering to Operate & Read standards.
-- Contextual graph analytics & anomaly detection (cycles, bottlenecks, drift) with consolidated alerts.
-- Sidecar SQLite database for non-destructive team collaboration (comments, annotations).
-- Containerized deployment with multi-stage `Dockerfile` and `docker-compose.yml`.
+### Goal
+Empower developers working across heterogeneous AI harnesses (Antigravity, Claude Code, OpenCode, Pi, Ilmucode, etc.) to monitor health, audit agent provenance, run deterministic GSD lifecycle operations, and seamlessly copy ready-to-execute workflow payloads without violating desktop agent sandboxes or risking account restrictions.
 
-### Milestone v1.1: Multi-Repo Hub & Wipeout Geometry Theme Engine
-- Multi-Project Root Scanner API: Backend recursive discovery of valid `.planning/` directories across host directories.
-- Dynamic Workspace Manager: Hot-swapping active monitored repository and re-anchoring chokidar watchers/SQLite sidecars without server restarts.
-- Fleet Overview Dashboard: High-level command center showing all discovered projects, milestone progress, active phase, and health chips.
-- Geometric Theme Engine: Structural styling tokens (`clip-path` chamfers, HUD brackets, corner ticks, dot-matrix and dashed acceleration meters).
-- Wipeout AG-Racing Design System: Bespoke components (`WipeoutCutBox`, `HudBrackets`, `TechBorderCorners`, `DottedMeter`, `DashedProgressBar`, and web audio sound feedback).
-- Wipeout Telemetry Shell: Complete AG-racing layout (Top Bar, Nav Bars, Left Sidebar, Middle Telemetry Cluster, Right Vessel HUD drawer, Bottom Status Bar).
-- Dual-Mode Wipeout: High-contrast `wipeout_light` and pitch-black `wipeout_dark` (`#0b0c10` / `#ffffff`) adhering strictly to `THEME_GUIDELINE.md`.
+### Scope & Core Capabilities
+1. **GSD Health Station & Diagnostics (Powered by `gsd-tools check`)**:
+   - Dedicated integrity panel running deterministic checks (schema drift, codebase/context drift, gap analysis, orphan plan detection).
+   - Real-time Health Index scoring and 1-click deterministic repairs.
+2. **Contextual Action Palette & 1-Click Payload Bridge**:
+   - Context-aware action recommendations based on `gsd-tools smart-entry` and live phase state.
+   - Interactive command launcher that prepares exact slash commands and prompt payloads with 1-click clipboard copy and audio-visual confirmation.
+3. **Multi-Harness Flight Recorder & Git Provenance**:
+   - Inspects git history and phase metadata to identify and display which agent harness (Antigravity, OpenCode, Pi, etc.) executed which commits, plans, and phases.
+   - Chronological agent flight log integrated into the UI.
+4. **Visual Phase & Milestone Workbench**:
+   - Deterministic phase management UI (add, insert, complete, renumber) calling `gsd-tools` backend APIs with instant live SSE reflection.
 
-### Milestone v1.2: Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine
-- Master Shell Architecture: Consolidated `App.tsx` layout branches into a unified `MasterLayout` ensuring functional parity across all themes.
-- Universal View Navigation: All 10 views (Fleet Overview, 2D Graph, 3D Cosmos, Macro DAG, Kanban, Gantt, Workload, Tree, List) accessible everywhere.
-- Universal Plan Inspector Drawer: Slide-out HUD drawer toggleable via `[Tab]` or header action across all themes.
-- Bottom Telemetry Strip: Real-time telemetry indicators and status stream across all visual modes.
-- Architectural Blueprint CAD Theme: Technical drafting CAD aesthetic with drafting cyan grid, monospace/architectural font styling, drafting crosshairs, CAD dimension lines, and precision corner brackets.
-- Tokyo Cyberpunk Trilogy Themes: Shinjuku Midnight, Akihabara High-Voltage, and Neo-Ginza Noir with vibrant neon palettes, Japanese telemetry badges, and high-contrast dark surfaces.
-- Analog Synthwave Web Audio Engine: Detuned dual-oscillator synthesizer with biquad lowpass filter sweeps, contextual cues (`click`, `nav`, `phase`, `victory`, `alert`), and volume persistence.
+---
 
-</details>
+## Future Milestone Considerations (v1.4 Candidate Ideas)
 
-## Next Milestone Goals (v1.3 Candidate Ideas)
-
-1. **Interactive Workflow & Action Dispatcher**:
-   - Trigger GSD workflows, simulate tasks, or dispatch quick actions directly from the visual dashboard.
+1. **Morphological / Physical Geometric Theme Engine**:
+   - Advanced theme engine extending beyond CSS color tokens to physically alter element geometry and structural representation (e.g. customized button shapes, asymmetric polygon tabs, dynamic HUD brackets, chamfered cards, and mechanical switch controls across all themes similar to the Wipeout design system).
 2. **Real-time Team Collaboration Broadcast**:
-   - Multi-user presence, cursor indicators, and live broadcast of phase comments via WebSocket/SSE.
+   - Multi-user presence, remote cursor indicators, and live broadcast of phase comments/annotations via WebSocket/SSE.
 
 ## Context
 
