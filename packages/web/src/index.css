@@ -404,6 +404,108 @@ html {
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
   }
+
+  /* 12. Imperial Bridge Tactical Console */
+  [data-theme="imperial_bridge"] {
+    --bg-canvas: #08090b;
+    --bg-surface: #12141a;
+    --bg-muted: #090a0d;
+    --border-subtle: #222632;
+    --border-glow: #ff1e38;
+    --text-primary: #e6ebf0;
+    --text-muted: #8b92a5;
+    --accent-primary: #ff1e38;
+    --accent-secondary: #3fe0d0;
+    --accent-glow: rgba(255, 30, 56, 0.55);
+    --theme-font-headline: 'Orbitron', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 13. SGI IRIX 6.5 4Dwm Unix Workstation */
+  [data-theme="sgi_irix"] {
+    --bg-canvas: #2d4852;
+    --bg-surface: #4a6874;
+    --bg-muted: #38515c;
+    --border-subtle: #8ea8b3;
+    --border-glow: #f8cf48;
+    --text-primary: #ffffff;
+    --text-muted: #c2d6de;
+    --accent-primary: #f8cf48;
+    --accent-secondary: #3fe0d0;
+    --accent-glow: rgba(248, 207, 72, 0.4);
+    --theme-font-headline: 'IBM Plex Sans', sans-serif;
+    --theme-font-body: 'IBM Plex Sans', sans-serif;
+    --theme-font-mono: 'Chivo Mono', monospace;
+  }
+
+  /* 14. Neo-Brutalist Dieter Rams Appliance */
+  [data-theme="dieter_rams"] {
+    --bg-canvas: #e8e4dc;
+    --bg-surface: #f4f1ea;
+    --bg-muted: #d8d4cb;
+    --border-subtle: #c4c0b6;
+    --border-glow: #eb8008;
+    --text-primary: #1a1a1a;
+    --text-muted: #5c5850;
+    --accent-primary: #eb8008;
+    --accent-secondary: #1a1a1a;
+    --accent-glow: rgba(235, 128, 8, 0.3);
+    --theme-font-headline: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-mono: 'Chivo Mono', monospace;
+  }
+
+  /* 15. Strategic Defense SCADA Telemetry Console */
+  [data-theme="scada_defense"] {
+    --bg-canvas: #05080c;
+    --bg-surface: #0c1219;
+    --bg-muted: #141d27;
+    --border-subtle: #1a2c3d;
+    --border-glow: #00e5ff;
+    --text-primary: #d4e7f7;
+    --text-muted: #62819e;
+    --accent-primary: #00e5ff;
+    --accent-secondary: #ff1744;
+    --accent-glow: rgba(0, 229, 255, 0.4);
+    --theme-font-headline: 'Chakra Petch', sans-serif;
+    --theme-font-body: 'Orbitron', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 16. Studer Analog Audio Tape Deck */
+  [data-theme="analog_audio"] {
+    --bg-canvas: #121215;
+    --bg-surface: #1b1b22;
+    --bg-muted: #252530;
+    --border-subtle: #363645;
+    --border-glow: #ffaa00;
+    --text-primary: #ede8dc;
+    --text-muted: #9c9789;
+    --accent-primary: #ffaa00;
+    --accent-secondary: #ff3344;
+    --accent-glow: rgba(255, 170, 0, 0.45);
+    --theme-font-headline: 'Playfair Display', serif;
+    --theme-font-body: 'Space Grotesk', sans-serif;
+    --theme-font-mono: 'Chivo Mono', monospace;
+  }
+
+  /* 17. Omron Sysmac PLC Factory HMI */
+  [data-theme="plc_factory"] {
+    --bg-canvas: #2b2d30;
+    --bg-surface: #383b40;
+    --bg-muted: #44484f;
+    --border-subtle: #555a63;
+    --border-glow: #ffcc00;
+    --text-primary: #f0f2f5;
+    --text-muted: #a2a8b3;
+    --accent-primary: #ffcc00;
+    --accent-secondary: #00e676;
+    --accent-glow: rgba(255, 204, 0, 0.4);
+    --theme-font-headline: 'Teko', sans-serif;
+    --theme-font-body: 'Noto Sans JP', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
 }
 
 body {
