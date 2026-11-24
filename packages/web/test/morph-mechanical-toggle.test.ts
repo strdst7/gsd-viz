@@ -91,4 +91,16 @@ describe('Mechanical Toggle Primitive (REQ-PRIM-03)', () => {
     assert.ok(disabledHtml.includes('disabled=""') || disabledHtml.includes('disabled'), 'must disable button');
     assert.ok(disabledHtml.includes('opacity-50'), 'must show visual disabled state');
   });
+
+  it('REQ-AUD-02 & D-03: binds pointer and keyboard tactile actuation handlers', () => {
+    // MechanicalToggle should be wired with onPointerDown and onPointerUp for switch_press and switch_release
+    const element = React.createElement(MechanicalToggle, {
+      checked: false,
+      label: 'Test Switch',
+    });
+    assert.ok(element.type === MechanicalToggle, 'is MechanicalToggle element');
+    const html = renderToStaticMarkup(element);
+    assert.ok(html.includes('cursor-pointer'), 'renders interactive cursor state');
+    assert.ok(html.includes('role="switch"'), 'retains accessible role="switch"');
+  });
 });

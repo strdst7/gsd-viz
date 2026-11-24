@@ -7,11 +7,14 @@ import {
   getSoundVolume,
   setSoundVolume,
   playTelemetrySound,
+  getActiveVoiceCount,
+  resetTelemetryAudioEngine,
   type TelemetrySoundType,
 } from '../src/components/wipeout/telemetry-sound.ts';
 
-describe('Analog Synthwave Telemetry Engine Tests (SNT-01 through SNT-04, VER-01, VER-03)', () => {
+describe('Analog Synthwave Telemetry Engine Tests (SNT-01 through SNT-04, REQ-AUD-01, REQ-AUD-02)', () => {
   beforeEach(() => {
+    resetTelemetryAudioEngine();
     setSoundEnabled(false);
     setSoundVolume(0.7);
   });
@@ -53,6 +56,8 @@ describe('Analog Synthwave Telemetry Engine Tests (SNT-01 through SNT-04, VER-01
       'alert',
       'pass',
       'error',
+      'switch_press',
+      'switch_release',
     ];
 
     for (const evt of soundEvents) {
@@ -62,14 +67,13 @@ describe('Analog Synthwave Telemetry Engine Tests (SNT-01 through SNT-04, VER-01
     }
   });
 
-  it('SNT-01: safely handles mock WebAudio API with dual oscillators and biquad filter', () => {
+  it('REQ-AUD-01 & D-01: caps active voices at 4 and steals oldest voice with exponential ramp', () => {
     setSoundEnabled(true);
 
     let createdOscillators = 0;
-    let createdFilters = 0;
-    let createdGains = 0;
+    const ramps: Array<{ value: number; time: number }> = [];
 
-    const mockOscillator = {
+    const mockOscillator = () => ({
       type: 'sawtooth',
       frequency: { setValueAtTime: () => {} },
       detune: { setValueAtTime: () => {} },
@@ -77,48 +81,44 @@ describe('Analog Synthwave Telemetry Engine Tests (SNT-01 through SNT-04, VER-01
       disconnect: () => {},
       start: () => {},
       stop: () => {},
-    };
+      onended: null as (() => void) | null,
+    });
 
-    const mockFilter = {
-      type: 'lowpass',
-      Q: { setValueAtTime: () => {} },
-      frequency: {
-        setValueAtTime: () => {},
-        exponentialRampToValueAtTime: () => {},
-      },
-      connect: () => {},
-      disconnect: () => {},
-    };
-
-    const mockGain = {
+    const mockGain = () => ({
       gain: {
+        value: 0.3,
         setValueAtTime: () => {},
         linearRampToValueAtTime: () => {},
-        exponentialRampToValueAtTime: () => {},
+        exponentialRampToValueAtTime: (val: number, time: number) => {
+          ramps.push({ value: val, time });
+        },
+        cancelScheduledValues: () => {},
       },
       connect: () => {},
       disconnect: () => {},
-    };
+    });
 
     const mockContext = {
       currentTime: 100,
       state: 'running',
       createOscillator: () => {
         createdOscillators++;
-        return { ...mockOscillator };
+        return mockOscillator();
       },
-      createBiquadFilter: () => {
-        createdFilters++;
-        return { ...mockFilter };
-      },
-      createGain: () => {
-        createdGains++;
-        return { ...mockGain };
-      },
+      createBiquadFilter: () => ({
+        type: 'lowpass',
+        Q: { setValueAtTime: () => {} },
+        frequency: {
+          setValueAtTime: () => {},
+          exponentialRampToValueAtTime: () => {},
+        },
+        connect: () => {},
+        disconnect: () => {},
+      }),
+      createGain: () => mockGain(),
       destination: {},
     };
 
-    // Inject mock into global window
     const originalWindow = (globalThis as any).window;
     (globalThis as any).window = {
       AudioContext: function () {
@@ -131,10 +131,131 @@ describe('Analog Synthwave Telemetry Engine Tests (SNT-01 through SNT-04, VER-01
     };
 
     try {
-      playTelemetrySound('click');
-      assert.ok(createdOscillators >= 2, 'Should create at least 2 oscillators (dual-osc detune)');
-      assert.ok(createdFilters >= 1, 'Should create resonant biquad lowpass filter');
-      assert.ok(createdGains >= 2, 'Should create master and voice gain nodes');
+      // Trigger 6 sounds in rapid succession
+      for (let i = 0; i < 6; i++) {
+        playTelemetrySound('click');
+      }
+
+      // Polyphony must never exceed 4
+      assert.ok(getActiveVoiceCount() <= 4, `Active voices (${getActiveVoiceCount()}) must not exceed 4`);
+
+      // Verify that voice stealing triggered exponential ramps down to 0.0001
+      const stealRamps = ramps.filter((r) => Math.abs(r.value - 0.0001) < 0.00001);
+      assert.ok(stealRamps.length >= 2, 'Must steal oldest voices when cap exceeded');
+    } finally {
+      (globalThis as any).window = originalWindow;
+    }
+  });
+
+  it('REQ-AUD-01 & D-02: debounces hover triggers with 60ms sliding window', () => {
+    setSoundEnabled(true);
+
+    let hoverVoices = 0;
+    const mockContext = {
+      currentTime: 100,
+      state: 'running',
+      createOscillator: () => {
+        hoverVoices++;
+        return {
+          type: 'sine',
+          frequency: { setValueAtTime: () => {} },
+          detune: { setValueAtTime: () => {} },
+          connect: () => {},
+          disconnect: () => {},
+          start: () => {},
+          stop: () => {},
+          onended: null,
+        };
+      },
+      createBiquadFilter: () => ({
+        type: 'lowpass',
+        Q: { setValueAtTime: () => {} },
+        frequency: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+        connect: () => {},
+        disconnect: () => {},
+      }),
+      createGain: () => ({
+        gain: { setValueAtTime: () => {}, linearRampToValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+        connect: () => {},
+        disconnect: () => {},
+      }),
+      destination: {},
+    };
+
+    const originalWindow = (globalThis as any).window;
+    (globalThis as any).window = {
+      AudioContext: function () {
+        return mockContext;
+      },
+      localStorage: { getItem: () => null, setItem: () => {} },
+    };
+
+    try {
+      // Rapid hover triggers in same window
+      playTelemetrySound('hover');
+      playTelemetrySound('hover');
+      playTelemetrySound('hover');
+      playTelemetrySound('hover');
+
+      // Only the first hover should spawn oscillator nodes (2 oscillators per synth voice)
+      assert.equal(hoverVoices, 2, 'Subsequent hover calls within 60ms must be throttled');
+    } finally {
+      (globalThis as any).window = originalWindow;
+    }
+  });
+
+  it('REQ-AUD-02 & D-03: synthesizes switch_press and switch_release profiles with exact parameters', () => {
+    setSoundEnabled(true);
+
+    const freqs: number[] = [];
+    const mockContext = {
+      currentTime: 100,
+      state: 'running',
+      createOscillator: () => ({
+        type: 'sawtooth',
+        frequency: {
+          setValueAtTime: (val: number) => {
+            freqs.push(val);
+          },
+        },
+        detune: { setValueAtTime: () => {} },
+        connect: () => {},
+        disconnect: () => {},
+        start: () => {},
+        stop: () => {},
+        onended: null,
+      }),
+      createBiquadFilter: () => ({
+        type: 'lowpass',
+        Q: { setValueAtTime: () => {} },
+        frequency: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+        connect: () => {},
+        disconnect: () => {},
+      }),
+      createGain: () => ({
+        gain: { setValueAtTime: () => {}, linearRampToValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+        connect: () => {},
+        disconnect: () => {},
+      }),
+      destination: {},
+    };
+
+    const originalWindow = (globalThis as any).window;
+    (globalThis as any).window = {
+      AudioContext: function () {
+        return mockContext;
+      },
+      localStorage: { getItem: () => null, setItem: () => {} },
+    };
+
+    try {
+      playTelemetrySound('switch_press');
+      assert.ok(freqs.includes(800), 'switch_press must include 800Hz base oscillator');
+      assert.ok(freqs.includes(1200), 'switch_press must include 1200Hz metallic ping');
+
+      freqs.length = 0;
+      playTelemetrySound('switch_release');
+      assert.ok(freqs.includes(300), 'switch_release must include 300Hz latch frequency');
     } finally {
       (globalThis as any).window = originalWindow;
     }

@@ -49,7 +49,7 @@ export const MechanicalToggle: React.FC<MechanicalToggleProps> = ({
     setIsPressed(true);
     if (sound) {
       try {
-        playTelemetrySound('click');
+        playTelemetrySound('switch_press');
       } catch {
         // Safe fallback
       }
@@ -59,6 +59,13 @@ export const MechanicalToggle: React.FC<MechanicalToggleProps> = ({
   const handlePointerUp = () => {
     if (disabled || !isPressed) return;
     setIsPressed(false);
+    if (sound) {
+      try {
+        playTelemetrySound('switch_release');
+      } catch {
+        // Safe fallback
+      }
+    }
     toggle();
   };
 
@@ -74,7 +81,7 @@ export const MechanicalToggle: React.FC<MechanicalToggleProps> = ({
       e.preventDefault();
       if (sound) {
         try {
-          playTelemetrySound('click');
+          playTelemetrySound('switch_press');
         } catch {
           // Safe fallback
         }

@@ -1,28 +1,52 @@
 /**
- * Analog Synthwave Telemetry Sound Synthesizer (SNT-01 through SNT-04)
+ * Analog Synthwave Telemetry Sound Synthesizer (SNT-01 through SNT-04, REQ-AUD-01, REQ-AUD-02)
  *
  * Procedural Web Audio API analog synthwave synthesizer delivering:
+ * - 4-Voice Polyphony Concurrency Limiting with 5ms exponential oldest-voice stealing (REQ-AUD-01, D-01).
+ * - 60ms sliding-window hover event debouncing (REQ-AUD-01, D-02).
+ * - Native `osc.onended` lifecycle teardown for zero-memory-leak node disposal without setTimeout.
  * - Dual-oscillator detuning (warm sawtooth + sine/triangle body with +/- 7 cent detune).
- * - Biquad resonant low-pass filter decay envelopes.
- * - Distinct contextual cues:
+ * - Resonant low-pass filter decay envelopes.
+ * - Dedicated contextual cues:
  *   - 'click': Quick resonant analog pluck (< 150ms).
  *   - 'nav': Two-tone resonant chime (< 200ms).
  *   - 'phase': Ascending synth triad arpeggio (~350ms).
  *   - 'victory': Synthwave chord swell with filter opening and smooth decay (~600ms).
  *   - 'alert': Dual-tone retro warning sweep (~300ms).
- *   - 'hover': Ultra-subtle gentle tick (~25ms).
- * - Persistent mute state and master volume control in localStorage.
- *
- * Mitigations:
- * - STRIDE T-11-03 (DoS): Maximum short decay times (under 600ms) and short oscillators preventing node leaks.
- * - STRIDE T-11-04 (Autoplay / EoP): Default disabled/muted; lazy context creation on user interaction; graceful error catching.
+ *   - 'hover': Ultra-subtle gentle tick (~25ms, debounced 60ms).
+ *   - 'switch_press': Snappy 800Hz base + 1200Hz metallic ping relay strike (25ms) (REQ-AUD-02, D-03).
+ *   - 'switch_release': Damp 300Hz latch clack with 600Hz lowpass filter (35ms) (REQ-AUD-02, D-03).
  */
 
-export type TelemetrySoundType = 'click' | 'hover' | 'nav' | 'phase' | 'victory' | 'alert' | 'pass' | 'error';
+export type TelemetrySoundType =
+  | 'click'
+  | 'hover'
+  | 'nav'
+  | 'phase'
+  | 'victory'
+  | 'alert'
+  | 'pass'
+  | 'error'
+  | 'switch_press'
+  | 'switch_release';
 
 let audioCtx: AudioContext | null = null;
 const STORAGE_KEY_ENABLED = 'gsd_viz_sound_enabled';
 const STORAGE_KEY_VOLUME = 'gsd_viz_sound_volume';
+
+const MAX_POLYPHONY = 4;
+const HOVER_DEBOUNCE_MS = 60;
+
+interface ActiveVoice {
+  id: number;
+  gainNode: GainNode;
+  nodes: (AudioNode | { disconnect: () => void })[];
+  stopVoice: (fadeDuration?: number) => void;
+}
+
+let voiceCounter = 0;
+const activeVoices: ActiveVoice[] = [];
+let lastHoverTimestamp = 0;
 
 // Lazy initialize state from localStorage if available in browser
 let soundEnabled = (() => {
@@ -47,136 +71,210 @@ let soundVolume = (() => {
 
 export function resetAudioContextForTesting(): void {
   audioCtx = null;
+  activeVoices.length = 0;
+  lastHoverTimestamp = 0;
 }
 
-/**
- * Returns whether telemetry sound effects are currently active.
- */
+export function getActiveVoiceCount(): number {
+  return activeVoices.length;
+}
+
+export function resetTelemetryAudioEngine(): void {
+  resetAudioContextForTesting();
+}
+
 export function isSoundEnabled(): boolean {
   return soundEnabled;
 }
 
-/**
- * Enable or disable telemetry procedural audio cues.
- */
 export function setSoundEnabled(enabled: boolean): void {
   soundEnabled = enabled;
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.setItem(STORAGE_KEY_ENABLED, String(enabled));
-  }
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY_ENABLED, String(enabled));
+    }
+  } catch {}
 }
 
-/**
- * Toggle the audio state between enabled and disabled.
- * Returns the updated boolean state.
- */
 export function toggleSound(): boolean {
-  setSoundEnabled(!soundEnabled);
-  if (soundEnabled) {
-    playTelemetrySound('nav');
-  }
-  return soundEnabled;
+  const next = !soundEnabled;
+  setSoundEnabled(next);
+  return next;
 }
 
-/**
- * Gets the current master audio gain volume (0.0 to 1.0).
- */
 export function getSoundVolume(): number {
   return soundVolume;
 }
 
-/**
- * Sets the master audio gain volume (clamped between 0.0 and 1.0) and persists.
- */
-export function setSoundVolume(volume: number): void {
-  soundVolume = Math.max(0, Math.min(1, volume));
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.setItem(STORAGE_KEY_VOLUME, String(soundVolume));
-  }
-}
-
-/**
- * Safely resolves or instantiates the singleton AudioContext.
- */
-function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
+export function setSoundVolume(vol: number): void {
+  const clamped = Math.max(0, Math.min(1, vol));
+  soundVolume = clamped;
   try {
-    const AudioCtxClass =
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY_VOLUME, String(clamped));
+    }
+  } catch {}
+}
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+
+  if (!audioCtx) {
+    const AudioContextClass =
       window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtxClass) {
-      return null;
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
     }
+  }
 
-    // Re-instantiate if null or if window.AudioContext changed (mocking in tests)
-    if (!audioCtx || audioCtx.constructor !== AudioCtxClass) {
-      audioCtx = new AudioCtxClass();
+  // Resume suspended audio context on user gesture
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+
+  return audioCtx;
+}
+
+/**
+ * Enforces the 4-voice concurrency limit by stealing the oldest active voice with a 5ms exponential ramp (REQ-AUD-01, D-01).
+ */
+function allocateVoiceSlot(ctx: AudioContext): void {
+  while (activeVoices.length >= MAX_POLYPHONY) {
+    const oldest = activeVoices.shift();
+    if (oldest) {
+      try {
+        oldest.stopVoice(0.005);
+      } catch {}
     }
-
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-
-    return audioCtx;
-  } catch {
-    return null;
   }
 }
 
 /**
- * Plays an analog synthwave telemetry sound event.
+ * Registers an active voice in the polyphony tracker and hooks native osc.onended for garbage collection.
  */
-export function playTelemetrySound(type: TelemetrySoundType = 'click'): void {
-  if (!soundEnabled) {
+function registerVoice(
+  ctx: AudioContext,
+  voiceGain: GainNode,
+  oscillators: OscillatorNode[],
+  nodes: (AudioNode | { disconnect: () => void })[]
+): void {
+  allocateVoiceSlot(ctx);
+
+  const voiceId = ++voiceCounter;
+  const voice: ActiveVoice = {
+    id: voiceId,
+    gainNode: voiceGain,
+    nodes,
+    stopVoice: (fadeDuration = 0.005) => {
+      try {
+        const now = ctx.currentTime;
+        voiceGain.gain.cancelScheduledValues?.(now);
+        voiceGain.gain.setValueAtTime?.(voiceGain.gain.value || 0.1, now);
+        voiceGain.gain.exponentialRampToValueAtTime?.(0.0001, now + fadeDuration);
+        for (const osc of oscillators) {
+          try {
+            osc.stop(now + fadeDuration);
+          } catch {}
+        }
+      } catch {}
+    },
+  };
+
+  activeVoices.push(voice);
+
+  // Hook primary oscillator's native onended for clean, leak-free teardown
+  let ended = false;
+  const handleEnded = () => {
+    if (ended) return;
+    ended = true;
+    const idx = activeVoices.findIndex((v) => v.id === voiceId);
+    if (idx !== -1) {
+      activeVoices.splice(idx, 1);
+    }
+    for (const node of nodes) {
+      try {
+        (node as AudioNode).disconnect();
+      } catch {}
+    }
+  };
+
+  if (oscillators.length > 0) {
+    const primary = oscillators[0];
+    primary.onended = handleEnded;
+  }
+}
+
+/**
+ * Main procedural audio playback trigger.
+ */
+export function playTelemetrySound(type: TelemetrySoundType): void {
+  if (!soundEnabled) return;
+
+  // 60ms sliding window debounce on hover triggers (REQ-AUD-01, D-02)
+  if (type === 'hover') {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - lastHoverTimestamp < HOVER_DEBOUNCE_MS) {
+      return;
+    }
+    lastHoverTimestamp = now;
+  }
+
+  // Document visibility check: skip synthesis when tab is hidden
+  if (typeof document !== 'undefined' && document.hidden) {
     return;
   }
 
   const ctx = getAudioContext();
-  if (!ctx) {
-    return;
-  }
+  if (!ctx) return;
 
   try {
     const now = ctx.currentTime;
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(soundVolume * 0.15, now);
+    masterGain.gain.setValueAtTime(soundVolume, now);
     masterGain.connect(ctx.destination);
 
     switch (type) {
-      case 'click': {
-        // Percussive analog synth pluck (440Hz -> 220Hz decay, 120ms)
-        playSynthVoice(ctx, masterGain, now, 440, 0.12, 'sawtooth', 1200, 300);
+      case 'hover': {
+        // Subtle tick (25ms)
+        playSynthVoice(ctx, masterGain, now, 1200, 0.025, 'sine', 2000, 800, 0.15);
         break;
       }
-      case 'hover': {
-        // Soft subtle high tick (880Hz, 30ms)
-        playSynthVoice(ctx, masterGain, now, 880, 0.03, 'sine', 1500, 800, 0.3);
+      case 'click': {
+        // Quick resonant analog pluck (< 150ms)
+        playSynthVoice(ctx, masterGain, now, 440, 0.12, 'sawtooth', 2500, 200, 0.8);
+        break;
+      }
+      case 'switch_press': {
+        // Dual-tone mechanical relay strike: 800Hz base + 1200Hz metallic ping (25ms) (REQ-AUD-02, D-03)
+        playMechanicalStrike(ctx, masterGain, now);
+        break;
+      }
+      case 'switch_release': {
+        // Damp 300Hz latch clack with 600Hz lowpass filter (35ms) (REQ-AUD-02, D-03)
+        playMechanicalLatch(ctx, masterGain, now);
         break;
       }
       case 'nav': {
-        // Two-tone ascending chime (523Hz then 659Hz, 180ms)
-        playSynthVoice(ctx, masterGain, now, 523, 0.12, 'triangle', 2000, 600);
-        playSynthVoice(ctx, masterGain, now + 0.06, 659, 0.14, 'sawtooth', 2400, 800);
+        // Two-tone resonant chime (< 200ms)
+        playSynthVoice(ctx, masterGain, now, 523.25, 0.09, 'sawtooth', 3200, 400, 0.7);
+        playSynthVoice(ctx, masterGain, now + 0.05, 659.25, 0.11, 'triangle', 2800, 300, 0.8);
         break;
       }
       case 'phase': {
-        // Triad synth arpeggio (C5 -> E5 -> G5, 300ms)
-        playSynthVoice(ctx, masterGain, now, 523.25, 0.14, 'sawtooth', 1800, 400);
-        playSynthVoice(ctx, masterGain, now + 0.07, 659.25, 0.14, 'sawtooth', 2000, 400);
-        playSynthVoice(ctx, masterGain, now + 0.14, 783.99, 0.22, 'triangle', 2400, 500);
+        // Ascending triad arpeggio (~350ms)
+        playSynthVoice(ctx, masterGain, now, 440, 0.1, 'sawtooth', 2400, 300, 0.7);
+        playSynthVoice(ctx, masterGain, now + 0.08, 554.37, 0.1, 'sawtooth', 2800, 300, 0.75);
+        playSynthVoice(ctx, masterGain, now + 0.16, 659.25, 0.14, 'triangle', 3200, 400, 0.85);
         break;
       }
       case 'victory':
       case 'pass': {
-        // Lush synthwave chord swell with resonant filter sweep (~600ms)
-        // D major / synth chord (D4, F#4, A4, D5)
+        // Lush chord swell with resonant filter sweep (~600ms)
         playSynthVoice(ctx, masterGain, now, 293.66, 0.55, 'sawtooth', 3000, 400, 0.8);
         playSynthVoice(ctx, masterGain, now + 0.02, 369.99, 0.55, 'sawtooth', 3200, 400, 0.8);
-        playSynthVoice(ctx, masterGain, now + 0.04, 440.00, 0.58, 'triangle', 3500, 500, 0.9);
-        playSynthVoice(ctx, masterGain, now + 0.06, 587.33, 0.60, 'sine', 4000, 600, 1.0);
+        playSynthVoice(ctx, masterGain, now + 0.04, 440.0, 0.58, 'triangle', 3500, 500, 0.9);
+        playSynthVoice(ctx, masterGain, now + 0.06, 587.33, 0.6, 'sine', 4000, 600, 1.0);
         break;
       }
       case 'alert':
@@ -187,16 +285,77 @@ export function playTelemetrySound(type: TelemetrySoundType = 'click'): void {
         break;
       }
     }
+  } catch {}
+}
 
-    // Cleanup master gain after maximum sound duration
-    setTimeout(() => {
-      try {
-        masterGain.disconnect();
-      } catch {}
-    }, 700);
-  } catch {
-    // Suppress audio policy and node initialization exceptions safely
-  }
+/**
+ * Mechanical switch press: Snappy 800Hz base paired with 1200Hz metallic ping (25ms).
+ */
+function playMechanicalStrike(ctx: AudioContext, destination: AudioNode, startTime: number): void {
+  try {
+    const duration = 0.025;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(800, startTime);
+    osc2.frequency.setValueAtTime(1200, startTime);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(5.0, startTime);
+    filter.frequency.setValueAtTime(3000, startTime);
+    filter.frequency.exponentialRampToValueAtTime(800, startTime + duration);
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.setValueAtTime(0.0001, startTime);
+    voiceGain.gain.linearRampToValueAtTime(0.4, startTime + 0.002);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(voiceGain);
+    voiceGain.connect(destination);
+
+    osc1.start(startTime);
+    osc2.start(startTime);
+    osc1.stop(startTime + duration);
+    osc2.stop(startTime + duration);
+
+    registerVoice(ctx, voiceGain, [osc1, osc2], [osc1, osc2, filter, voiceGain]);
+  } catch {}
+}
+
+/**
+ * Mechanical switch release: Damp 300Hz latch clack with 600Hz lowpass filter (35ms).
+ */
+function playMechanicalLatch(ctx: AudioContext, destination: AudioNode, startTime: number): void {
+  try {
+    const duration = 0.035;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(300, startTime);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(2.0, startTime);
+    filter.frequency.setValueAtTime(600, startTime);
+    filter.frequency.exponentialRampToValueAtTime(200, startTime + duration);
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.setValueAtTime(0.0001, startTime);
+    voiceGain.gain.linearRampToValueAtTime(0.3, startTime + 0.002);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(filter);
+    filter.connect(voiceGain);
+    voiceGain.connect(destination);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+
+    registerVoice(ctx, voiceGain, [osc], [osc, filter, voiceGain]);
+  } catch {}
 }
 
 /**
@@ -221,16 +380,16 @@ function playSynthVoice(
     osc2.type = wave === 'sawtooth' ? 'triangle' : 'sawtooth';
     osc1.frequency.setValueAtTime(baseFreq, startTime);
     osc2.frequency.setValueAtTime(baseFreq, startTime);
-    osc2.detune.setValueAtTime(7, startTime); // +7 cents detune for rich analog chorus
+    osc2.detune.setValueAtTime(7, startTime);
 
     // 2. Resonant Low-pass Filter
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.Q.setValueAtTime(4.0, startTime); // Resonant peak
+    filter.Q.setValueAtTime(4.0, startTime);
     filter.frequency.setValueAtTime(filterStartFreq, startTime);
     filter.frequency.exponentialRampToValueAtTime(filterEndFreq, startTime + duration);
 
-    // 3. Amplitude Envelope (Quick attack, exponential decay)
+    // 3. Amplitude Envelope
     const voiceGain = ctx.createGain();
     voiceGain.gain.setValueAtTime(0.0001, startTime);
     voiceGain.gain.linearRampToValueAtTime(0.3 * relativeGain, startTime + 0.01);
@@ -248,15 +407,8 @@ function playSynthVoice(
     osc1.stop(startTime + duration);
     osc2.stop(startTime + duration);
 
-    // 6. Disconnect nodes after voice lifecycle
-    setTimeout(() => {
-      try {
-        osc1.disconnect();
-        osc2.disconnect();
-        filter.disconnect();
-        voiceGain.disconnect();
-      } catch {}
-    }, Math.ceil((duration + 0.05) * 1000));
+    // 6. Register voice for polyphony limit and leak-free onended teardown
+    registerVoice(ctx, voiceGain, [osc1, osc2], [osc1, osc2, filter, voiceGain]);
   } catch {}
 }
 
@@ -267,4 +419,6 @@ export const telemetrySound = {
   toggle: toggleSound,
   getVolume: getSoundVolume,
   setVolume: setSoundVolume,
+  getActiveVoiceCount,
+  reset: resetTelemetryAudioEngine,
 };

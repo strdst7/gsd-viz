@@ -63,8 +63,8 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 | REQ-PRIM-03 | Phase 25 | Completed |
 | REQ-PRIM-04 | Phase 25 | Completed |
 | REQ-PRIM-05 | Phase 25 | Completed |
-| REQ-AUD-01 | Phase 26 | Pending |
-| REQ-AUD-02 | Phase 26 | Pending |
+| REQ-AUD-01 | Phase 26 | Completed |
+| REQ-AUD-02 | Phase 26 | Completed |
 | REQ-SHL-01 | Phase 27 | Pending |
 | REQ-SHL-02 | Phase 27 | Pending |
 | REQ-SHL-03 | Phase 27 | Pending |

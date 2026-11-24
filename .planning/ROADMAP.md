@@ -74,7 +74,7 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
 
 - [x] **Phase 24: Morphological Token Engine & CSS Geometry Foundation** - Root data-geometry cascade, CSS custom properties, and zero-CLS spatial envelopes
 - [x] **Phase 25: Polymorphic Structural Primitives Suite** - Asymmetric cut tabs, twin-layer chamfer cards, 3D mechanical toggles, HUD frames, and callouts
-- [ ] **Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization** - Debounced Web Audio synthesis, 4-voice polyphony limit, and mechanical actuation synchronization
+- [x] **Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization** - Debounced Web Audio synthesis, 4-voice polyphony limit, and mechanical actuation synchronization
 - [ ] **Phase 27: Pervasive Shell & View-Mode Component Adoption** - Shell-wide primitive migration across header, drawers, telemetry bar, and modals with decoupled visual backgrounds
 - [ ] **Phase 28: Geometry Preview Station & Comprehensive Verification** - Live interactive geometry testbench in ThemeSelector, automated WCAG focus/contrast validation, and cross-browser audits
 
@@ -92,8 +92,8 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
   3. Rapidly toggling between themes with contrasting geometries causes zero Cumulative Layout Shift (CLS) on top-level navigation and layout headers, preserving invariant height envelopes (`h-14`, `h-10`).
 **Plans**: 2 plans
 Plans:
-- [ ] 24-01-PLAN.md — Morphological Token Engine & Dynamic Root Cascade
-- [ ] 24-02-PLAN.md — Spatial Layout Bounding Envelopes & Zero-CLS Stabilization
+- [x] 24-01-PLAN.md — Morphological Token Engine & Dynamic Root Cascade
+- [x] 24-02-PLAN.md — Spatial Layout Bounding Envelopes & Zero-CLS Stabilization
 **UI hint**: yes
 
 ### Phase 25: Polymorphic Structural Primitives Suite
@@ -108,9 +108,9 @@ Plans:
   5. `DiagnosticCallout` renders 45° angled leader lines connecting targeted UI anchors to floating telemetry status badges with formatted register addresses.
 **Plans**: 3 plans
 Plans:
-- [ ] 25-01-PLAN.md — ChamferCard & PolygonTab Structural Primitives
-- [ ] 25-02-PLAN.md — Skeuomorphic 3D Mechanical Rocker Toggle
-- [ ] 25-03-PLAN.md — HUD Framing, CAD Crosshairs & Diagnostic Callouts
+- [x] 25-01-PLAN.md — ChamferCard & PolygonTab Structural Primitives
+- [x] 25-02-PLAN.md — Skeuomorphic 3D Mechanical Rocker Toggle
+- [x] 25-03-PLAN.md — HUD Framing, CAD Crosshairs & Diagnostic Callouts
 **UI hint**: yes
 
 ### Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization
@@ -123,8 +123,8 @@ Plans:
   3. Pressing and releasing `MechanicalToggle` produces sub-16ms dual-tone acoustic feedback: an immediate mechanical relay strike on `pointerdown` and a distinct tactile latch release on `pointerup`.
 **Plans**: 2 plans
 Plans:
-- [ ] 26-01-PLAN.md — 4-Voice Concurrency Limiting, Oldest-Voice Stealing & Hover Debounce
-- [ ] 26-02-PLAN.md — Dual-Tone Mechanical Switch Profiles & Tactile Synchronization
+- [x] 26-01-PLAN.md — 4-Voice Concurrency Limiting, Oldest-Voice Stealing & Hover Debounce
+- [x] 26-02-PLAN.md — Dual-Tone Mechanical Switch Profiles & Tactile Synchronization
 **UI hint**: yes
 
 ### Phase 27: Pervasive Shell & View-Mode Component Adoption
@@ -155,8 +155,8 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |---|---|---|---|---|
-| 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 0/2 | In progress | - |
-| 25. Polymorphic Structural Primitives Suite | v1.4 | 0/3 | In progress | - |
-| 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 0/2 | In progress | - |
+| 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 2/2 | Completed | Nov 24, 2026 |
+| 25. Polymorphic Structural Primitives Suite | v1.4 | 3/3 | Completed | Nov 24, 2026 |
+| 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 0/TBD | Not started | - |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 0/TBD | Not started | - |
