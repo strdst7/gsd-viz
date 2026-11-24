@@ -13,7 +13,7 @@ import type {
   DiscoveredProject,
   ProjectScanResult,
 } from '@gsd-viz/shared';
-import { type AppTheme, isValidTheme } from '../components/theme/theme-types.ts';
+import { type AppTheme, isValidTheme, getThemeGeometry } from '../components/theme/theme-types.ts';
 import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
@@ -88,6 +88,8 @@ export function getInitialUXMode(): UXMode {
 export function applyThemeToDOM(theme: AppTheme) {
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.setAttribute('data-theme', theme);
+    const geometry = getThemeGeometry(theme);
+    document.documentElement.setAttribute('data-geometry', geometry);
   }
 }
 

@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+html {
+  scrollbar-gutter: stable both-edges;
+}
+
 @layer base {
   :root {
     --background: 222.2 84% 4.9%;
@@ -34,6 +38,71 @@
     --theme-font-headline: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --theme-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --theme-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+
+  /* ==========================================================================
+     Morphological Theme Geometry Profiles (REQ-GEO-01, REQ-GEO-02, D-01, D-02)
+     ========================================================================== */
+
+  /* Standard: Rounded corners, pill controls, subtle 1px borders */
+  [data-geometry="standard"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0.5rem;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0.5rem;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+  }
+
+  /* Chamfered: 45deg cut corners, continuous twin-layer borders, speedlines */
+  [data-geometry="chamfered"] {
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 16px;
+    --geo-radius: 0px;
+    --geo-chamfer: 10px;
+    --geo-clip-card: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+  }
+
+  /* Technical: Right-angle corners (0-2px), terminal brackets, monospace HUD */
+  [data-geometry="technical"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 2px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: block;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 2px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: block;
+  }
+
+  /* CAD: Precision 0px drafting corners, crosshair calipers, 24px drafting grid */
+  [data-geometry="cad"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: block;
+    --theme-grid-display: block;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: block;
   }
 
   /* 1. Cyberpunk Theme */
@@ -115,12 +184,6 @@
     --accent-primary: #ff001e;
     --accent-secondary: #002244;
     --accent-glow: rgba(255, 0, 30, 0.25);
-    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-    --theme-corner-radius: 0px;
-    --theme-border-style: solid;
-    --theme-border-width: 1px;
-    --theme-border-color: #0b0c10;
-    --theme-bracket-display: block;
     --theme-font-headline: 'Barlow Condensed', sans-serif;
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
@@ -138,12 +201,6 @@
     --accent-primary: #ff001e;
     --accent-secondary: #002244;
     --accent-glow: rgba(255, 0, 30, 0.35);
-    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-    --theme-corner-radius: 0px;
-    --theme-border-style: solid;
-    --theme-border-width: 1px;
-    --theme-border-color: #ffffff;
-    --theme-bracket-display: block;
     --theme-font-headline: 'Barlow Condensed', sans-serif;
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
@@ -161,12 +218,6 @@
     --accent-primary: #64ffda;
     --accent-secondary: #38bdf8;
     --accent-glow: rgba(100, 255, 218, 0.25);
-    --theme-clip-cut: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    --theme-corner-radius: 2px;
-    --theme-border-style: solid;
-    --theme-border-width: 1px;
-    --theme-border-color: #1e4570;
-    --theme-bracket-display: block;
     --theme-font-headline: 'Share Tech Mono', monospace;
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
@@ -184,12 +235,6 @@
     --accent-primary: #ff007f;
     --accent-secondary: #00f5ff;
     --accent-glow: rgba(255, 0, 127, 0.35);
-    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-    --theme-corner-radius: 0px;
-    --theme-border-style: solid;
-    --theme-border-width: 1px;
-    --theme-border-color: #ff007f;
-    --theme-bracket-display: block;
     --theme-font-headline: 'Barlow Condensed', sans-serif;
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
@@ -207,12 +252,6 @@
     --accent-primary: #00ff66;
     --accent-secondary: #9900ff;
     --accent-glow: rgba(0, 255, 102, 0.35);
-    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-    --theme-corner-radius: 0px;
-    --theme-border-style: solid;
-    --theme-border-width: 1px;
-    --theme-border-color: #00ff66;
-    --theme-bracket-display: block;
     --theme-font-headline: 'Barlow Condensed', sans-serif;
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
@@ -230,12 +269,6 @@
     --accent-primary: #ff1744;
     --accent-secondary: #00e5ff;
     --accent-glow: rgba(255, 23, 68, 0.35);
-    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-    --theme-corner-radius: 0px;
-    --theme-border-style: solid;
-    --theme-border-width: 1px;
-    --theme-border-color: #ff1744;
-    --theme-bracket-display: block;
     --theme-font-headline: 'Barlow Condensed', sans-serif;
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;

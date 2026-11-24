@@ -12,6 +12,8 @@ export type AppTheme =
   | 'tokyo_akihabara'
   | 'tokyo_ginza';
 
+export type ThemeGeometryType = 'standard' | 'chamfered' | 'technical' | 'cad';
+
 export interface ThemeDefinition {
   id: AppTheme;
   name: string;
@@ -20,7 +22,7 @@ export interface ThemeDefinition {
   accentColor: string;  // Accent highlight preview
   surfaceColor: string; // Surface preview
   isDark: boolean;
-  geometry?: 'standard' | 'chamfered' | 'technical';
+  geometry: ThemeGeometryType;
   fontHeadline?: string;
   fontBody?: string;
   fontMono?: string;
@@ -45,7 +47,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#64ffda',
     surfaceColor: '#112240',
     isDark: true,
-    geometry: 'standard',
+    geometry: 'technical',
   },
   {
     id: 'blueprint_cad',
@@ -55,7 +57,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#64ffda',
     surfaceColor: '#0d223a',
     isDark: true,
-    geometry: 'technical',
+    geometry: 'cad',
   },
   {
     id: 'obsidian',
@@ -171,4 +173,10 @@ export const VALID_THEMES: ReadonlySet<string> = new Set<string>([
 
 export function isValidTheme(theme: unknown): theme is AppTheme {
   return typeof theme === 'string' && VALID_THEMES.has(theme);
+}
+
+export function getThemeGeometry(theme: AppTheme): ThemeGeometryType {
+  const normalizedTheme = theme === 'wipeout' ? 'wipeout_light' : theme;
+  const def = THEMES.find((t) => t.id === normalizedTheme);
+  return def ? def.geometry : 'standard';
 }

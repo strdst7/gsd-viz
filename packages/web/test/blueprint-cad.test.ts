@@ -13,7 +13,7 @@ describe('Blueprint CAD Theme Validation (THM-01, THM-02, THM-05, VER-02)', () =
     assert.equal(cadTheme.accentColor, '#64ffda');
     assert.equal(cadTheme.surfaceColor, '#0d223a');
     assert.equal(cadTheme.isDark, true);
-    assert.equal(cadTheme.geometry, 'technical');
+    assert.equal(cadTheme.geometry, 'cad');
   });
 
   it('THM-01 & THM-02: defines [data-theme="blueprint_cad"] CSS custom properties and 24px grid in index.css', () => {
