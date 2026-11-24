@@ -68,5 +68,5 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 | REQ-SHL-01 | Phase 27 | Completed |
 | REQ-SHL-02 | Phase 27 | Completed |
 | REQ-SHL-03 | Phase 27 | Completed |
-| REQ-STN-01 | Phase 28 | Pending |
-| REQ-STN-02 | Phase 28 | Pending |
+| REQ-STN-01 | Phase 28 | Completed |
+| REQ-STN-02 | Phase 28 | Completed |

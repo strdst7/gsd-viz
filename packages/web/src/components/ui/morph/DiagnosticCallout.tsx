@@ -46,7 +46,11 @@ export const DiagnosticCallout: React.FC<DiagnosticCalloutProps> = ({
       bg: 'bg-cyan-950/40 border-cyan-500/50 text-cyan-400',
       pip: 'bg-cyan-400 shadow-[0_0_6px_#06b6d4]',
     },
-  }[status];
+  }[status] || {
+    color: 'var(--accent-primary, #10b981)',
+    bg: 'bg-emerald-950/40 border-emerald-500/50 text-emerald-400',
+    pip: 'bg-emerald-400 shadow-[0_0_6px_#10b981]',
+  };
 
   // SVG 45° dogleg path calculation
   const isRight = direction.includes('right');

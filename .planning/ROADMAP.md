@@ -76,7 +76,7 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
 - [x] **Phase 25: Polymorphic Structural Primitives Suite** - Asymmetric cut tabs, twin-layer chamfer cards, 3D mechanical toggles, HUD frames, and callouts
 - [x] **Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization** - Debounced Web Audio synthesis, 4-voice polyphony limit, and mechanical actuation synchronization
 - [x] **Phase 27: Pervasive Shell & View-Mode Component Adoption** - Shell-wide primitive migration across header, drawers, telemetry bar, and modals with decoupled visual backgrounds
-- [ ] **Phase 28: Geometry Preview Station & Comprehensive Verification** - Live interactive geometry testbench in ThemeSelector, automated WCAG focus/contrast validation, and cross-browser audits
+- [x] **Phase 28: Geometry Preview Station & Comprehensive Verification** - Live interactive geometry testbench in ThemeSelector, automated WCAG focus/contrast validation, and cross-browser audits
 
 ---
 
@@ -150,7 +150,10 @@ Plans:
   1. Users can open an interactive Geometry Preview Station in `ThemeSelector.tsx` to preview all live morph primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `DiagnosticCallout`), test rocker switch actuation, and toggle geometry profiles in real time.
   2. Automated test suites pass verifying that non-rectangular `:focus-visible` pseudo-element rings meet WCAG 2.4.7/2.4.13 visibility requirements (≥ 3:1 contrast against background).
   3. Automated accessibility tests confirm all interactive morphological controls satisfy WCAG 2.2 target size requirements (minimum 24x24 CSS pixels) and switch ARIA states (`aria-checked`).
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [x] 28-01-PLAN.md — Interactive Geometry Preview Station Component & ThemeSelector Integration
+- [x] 28-02-PLAN.md — Comprehensive WCAG 2.2 Target Size, ARIA & Non-Rectangular Focus Ring Automated Audits
 **UI hint**: yes
 
 ---
@@ -163,4 +166,4 @@ Plans:
 | 25. Polymorphic Structural Primitives Suite | v1.4 | 3/3 | Completed | Nov 24, 2026 |
 | 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 3/3 | Completed | Nov 24, 2026 |
-| 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 0/TBD | Not started | - |
+| 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |

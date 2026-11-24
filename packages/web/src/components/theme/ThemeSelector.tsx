@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { THEMES, type AppTheme } from './theme-types.ts';
-import { Palette, Check, ChevronDown } from 'lucide-react';
+import { Palette, Check, ChevronDown, Compass } from 'lucide-react';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
+import { GeometryPreviewStation } from './GeometryPreviewStation.tsx';
 
 export interface ThemeSelectorProps {
   variant?: 'standard' | 'wipeout';
@@ -16,6 +17,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
   const activeTheme = useProjectStore((s) => s.activeTheme);
   const setTheme = useProjectStore((s) => s.setTheme);
   const [isOpen, setIsOpen] = useState(false);
+  const [isStationOpen, setIsStationOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isWipeoutLayout =
@@ -215,8 +217,30 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
               );
             })}
           </div>
+
+          {/* Geometry Preview Station Trigger */}
+          <div className="pt-2 mt-1 border-t border-[var(--border-subtle)]/50">
+            <button
+              type="button"
+              onClick={() => {
+                playTelemetrySound('click');
+                setIsOpen(false);
+                setIsStationOpen(true);
+              }}
+              className="w-full flex items-center justify-center space-x-2 px-3 py-1.5 rounded-lg bg-[var(--bg-muted)] hover:bg-[var(--accent-primary)] hover:text-white border border-[var(--border-subtle)] text-xs font-mono font-medium transition-all cursor-pointer"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span>Geometry Station</span>
+            </button>
+          </div>
         </div>
       )}
+
+      {/* Geometry Preview Station Modal */}
+      <GeometryPreviewStation
+        isOpen={isStationOpen}
+        onClose={() => setIsStationOpen(false)}
+      />
     </div>
   );
 };
