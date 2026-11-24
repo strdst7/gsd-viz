@@ -160,6 +160,13 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceManager,
   });
 
+  // Register Deterministic Workbench API routes (REQ-WKB-01)
+  const { workbenchApiRoutes } = await import('./routes/workbench-api.js');
+  await server.register(workbenchApiRoutes, {
+    workspaceRoot,
+    workspaceManager,
+  });
+
   // Static asset serving and SPA fallback for production / unified deployment
   if (shouldServeStatic) {
     let clientDistPath = options.staticClientPath;
