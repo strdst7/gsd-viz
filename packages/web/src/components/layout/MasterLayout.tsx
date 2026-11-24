@@ -5,6 +5,7 @@ import { Sidebar } from './Sidebar.tsx';
 import { ViewModeTabs, type ViewMode } from './ViewModeTabs.tsx';
 import { PlanInspectorDrawer } from '../drawer/PlanInspectorDrawer.tsx';
 import { MarkdownDrawer } from '../drawer/MarkdownDrawer.tsx';
+import { HealthStationModal } from '../health/HealthStationModal.tsx';
 import { BottomTelemetryBar } from './BottomTelemetryBar.tsx';
 import { playTelemetrySound, toggleSound } from '../wipeout/telemetry-sound.ts';
 
@@ -31,11 +32,13 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
 }) => {
   const [activeView, setActiveView] = useState<ViewMode>('graph');
   const [isHudOpen, setIsHudOpen] = useState(false);
+  const [isHealthOpen, setIsHealthOpen] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
   // Global Keyboard Shortcuts
   // [Tab]: Toggle Plan HUD Inspector
   // [/]: Open Command Palette
+  // [H] / [h]: Toggle Health Station
   // [M] / [m]: Toggle Audio
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -55,6 +58,10 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
         e.preventDefault();
         playTelemetrySound('click');
         if (onOpenPalette) onOpenPalette();
+      } else if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        playTelemetrySound('click');
+        setIsHealthOpen((prev) => !prev);
       } else if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         toggleSound();
@@ -135,6 +142,7 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
       <Header
         onOpenPalette={onOpenPalette}
         onToggleHud={() => setIsHudOpen((prev) => !prev)}
+        onOpenHealth={() => setIsHealthOpen(true)}
       />
 
       {/* Main Container */}
@@ -164,10 +172,19 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
 
         {/* Markdown Document Inspection Drawer */}
         <MarkdownDrawer />
+
+        {/* GSD Health Station Modal */}
+        <HealthStationModal
+          isOpen={isHealthOpen}
+          onClose={() => setIsHealthOpen(false)}
+        />
       </div>
 
       {/* Universal Bottom Telemetry Bar */}
-      <BottomTelemetryBar onToggleHud={() => setIsHudOpen((prev) => !prev)} />
+      <BottomTelemetryBar
+        onToggleHud={() => setIsHudOpen((prev) => !prev)}
+        onOpenHealth={() => setIsHealthOpen(true)}
+      />
     </div>
   );
 };

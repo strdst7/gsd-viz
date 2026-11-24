@@ -5,15 +5,18 @@ import {
   isSoundEnabled,
   playTelemetrySound,
 } from '../wipeout/telemetry-sound.ts';
-import { Volume2, VolumeX, Radio } from 'lucide-react';
+import { Volume2, VolumeX, Radio, ShieldCheck } from 'lucide-react';
+import { HealthBadge } from '../health/HealthBadge.tsx';
 
 export interface BottomTelemetryBarProps {
   onToggleHud?: () => void;
+  onOpenHealth?: () => void;
   className?: string;
 }
 
 export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
   onToggleHud,
+  onOpenHealth,
   className = '',
 }) => {
   const activeTheme = useProjectStore((s) => s.activeTheme);
@@ -75,6 +78,14 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
 
         {/* Center / Right Hotkeys & Quick Actions */}
         <div className="flex items-center space-x-4 text-[11px]">
+          {/* Health Station Badge Trigger */}
+          {onOpenHealth && (
+            <HealthBadge
+              onClick={onOpenHealth}
+              className="py-0.5 text-[10px]"
+            />
+          )}
+
           {/* Plan HUD Drawer Hotkey Button */}
           {onToggleHud && (
             <button

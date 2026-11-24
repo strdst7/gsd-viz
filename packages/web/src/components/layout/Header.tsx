@@ -6,14 +6,17 @@ import { ModeToggle } from '../mode/ModeToggle.tsx';
 import { AlertsCenter } from '../alerts/AlertsCenter.tsx';
 import { BrandIcon } from '../brand/BrandIcon.tsx';
 import { WorkspaceScanModal } from '../fleet/WorkspaceScanModal.tsx';
+import { HealthBadge } from '../health/HealthBadge.tsx';
+import { HealthStationModal } from '../health/HealthStationModal.tsx';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 
 interface HeaderProps {
   onOpenPalette?: () => void;
   onToggleHud?: () => void;
+  onOpenHealth?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOpenHealth }) => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const connectionState = useProjectStore((s) => s.connectionState);
   const activeAlerts = useProjectStore((s) => s.activeAlerts);
@@ -21,6 +24,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud }) =>
   const isScanModalOpen = useProjectStore((s) => s.isScanModalOpen);
   const setIsScanModalOpen = useProjectStore((s) => s.setIsScanModalOpen);
   const [isAlertsOpen, setIsAlertsOpen] = useState(false);
+  const [isHealthOpen, setIsHealthOpen] = useState(false);
 
   const isGeometric =
     activeTheme === 'wipeout' ||
@@ -114,6 +118,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud }) =>
             </button>
           )}
 
+          {/* Health Station Badge (REQ-HLTH-02) */}
+          <HealthBadge
+            onClick={() => {
+              if (onOpenHealth) {
+                onOpenHealth();
+              } else {
+                setIsHealthOpen(true);
+              }
+            }}
+          />
+
           {/* Dual UX Mode Toggle (Operate vs Read) */}
           <ModeToggle />
 
@@ -197,6 +212,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud }) =>
       <WorkspaceScanModal
         isOpen={isScanModalOpen}
         onClose={() => setIsScanModalOpen(false)}
+      />
+
+      {/* GSD Health Station & Diagnostics Modal */}
+      <HealthStationModal
+        isOpen={isHealthOpen}
+        onClose={() => setIsHealthOpen(false)}
       />
     </>
   );
