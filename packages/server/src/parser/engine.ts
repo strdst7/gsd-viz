@@ -137,13 +137,14 @@ export class PlanningParserEngine {
     }
 
     // Discover milestones from .planning/MILESTONES.md, .planning/milestones/, active ROADMAP.md, and STATE.md
-    const milestones = await this.discoverMilestones(roadmapData, phases, stateData);
+    const { milestones, phasesByNumber } = await this.discoverMilestones(roadmapData, phases, stateData);
+    const populatedPhases = phases.map((p) => phasesByNumber.get(p.number) || p);
 
     return {
       workspaceRoot: this.workspaceRoot,
       projectName: realProjectName,
       milestones,
-      phases,
+      phases: populatedPhases,
       requirements,
       state: stateData,
       lastUpdated: new Date().toISOString(),
@@ -162,7 +163,7 @@ export class PlanningParserEngine {
     },
     allPhases: Phase[],
     stateData?: { milestone?: string; milestone_name?: string }
-  ): Promise<any[]> {
+  ): Promise<{ milestones: any[]; phasesByNumber: Map<string | number, Phase> }> {
     const milestones: any[] = [];
     const phasesByNumber = new Map<string | number, Phase>();
     for (const p of allPhases) {
@@ -230,6 +231,21 @@ export class PlanningParserEngine {
             });
           }
 
+          // Discover and parse plans from archived milestone phases folder, e.g. ${mId}-phases
+          const archivedPhasesDir = path.join(milestonesDir, `${mId}-phases`);
+          if (syncFs.existsSync(archivedPhasesDir)) {
+            const parsedArchivedPhases = await this.discoverAndParsePhases(archivedPhasesDir, mPhases);
+            if (mPhases.length > 0) {
+              mPhases = parsedArchivedPhases.filter((p) => mPhases.some((orig) => orig.number === p.number));
+            } else {
+              mPhases = parsedArchivedPhases;
+            }
+            for (const p of mPhases) {
+              phasesByNumber.set(p.number, p);
+              phasesByNumber.set(String(p.number), p);
+            }
+          }
+
           milestones.push({
             id: mId,
             name: summary?.name || `${mId} Release`,
@@ -271,7 +287,17 @@ export class PlanningParserEngine {
       activeName = stateData.milestone_name ? `${activeId} — ${stateData.milestone_name}` : `${activeId} Active`;
     }
 
-    const activePhases = activeRoadmap.phases.map((p) => {
+    // Do not include phases that already belong to archived milestones in active milestone
+    const archivedPhaseNumbers = new Set(
+      milestones
+        .filter((m) => m.id !== activeId)
+        .flatMap((m) => m.phases.map((p: any) => p.number))
+    );
+
+    const activePhases = (archivedPhaseNumbers.size > 0
+      ? activeRoadmap.phases.filter((p) => !archivedPhaseNumbers.has(p.number))
+      : activeRoadmap.phases
+    ).map((p) => {
       const live = phasesByNumber.get(p.number);
       return live || p;
     });
@@ -314,7 +340,7 @@ export class PlanningParserEngine {
       });
     }
 
-    return milestones;
+    return { milestones, phasesByNumber };
   }
 
   private async discoverAndParsePhases(
@@ -354,15 +380,19 @@ export class PlanningParserEngine {
         // Canonicalize slug to the actual on-disk directory name
         phase.slug = entry;
       } else {
-        phase = {
-          number: phaseNum,
-          name: folderMatch && folderMatch[2] ? folderMatch[2].replace(/-/g, ' ') : entry,
-          slug: entry,
-          status: 'planned',
-          requirements: [],
-          plans: [],
-        };
-        phasesMap.set(phaseNum, phase);
+        if (roadmapPhases.length === 0) {
+          phase = {
+            number: phaseNum,
+            name: folderMatch && folderMatch[2] ? folderMatch[2].replace(/-/g, ' ') : entry,
+            slug: entry,
+            status: 'planned',
+            requirements: [],
+            plans: [],
+          };
+          phasesMap.set(phaseNum, phase);
+        } else {
+          continue;
+        }
       }
 
       // Discover PLAN files in phase folder

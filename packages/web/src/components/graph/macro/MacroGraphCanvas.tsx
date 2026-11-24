@@ -166,7 +166,12 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
       edges: graphData.edges as any,
       combos: graphData.combos as any,
     });
-    graphRef.current.render().catch(() => {});
+    graphRef.current
+      .render()
+      .then(() => {
+        graphRef.current?.fitView();
+      })
+      .catch(() => {});
   }, [graphData]);
 
   // Toolbar actions

@@ -23,23 +23,36 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
 }) => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
+  const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
   const openDocument = useProjectStore((s) => s.openDocument);
   const simulatedPlanStatuses = useProjectStore((s) => s.simulatedPlanStatuses);
 
   // Active phase
   const activePhase = React.useMemo(() => {
     if (!projectSnapshot?.phases) return null;
+    const activeMilestone = projectSnapshot.milestones?.find((m) => m.id === selectedMilestoneId);
+    const candidatePhases = (activeMilestone && activeMilestone.phases.length > 0)
+      ? activeMilestone.phases
+      : projectSnapshot.phases;
+
     return (
+      candidatePhases.find(
+        (p) =>
+          p.slug === selectedPhaseId ||
+          String(p.number) === String(selectedPhaseId) ||
+          p.name === selectedPhaseId
+      ) ||
       projectSnapshot.phases.find(
         (p) =>
           p.slug === selectedPhaseId ||
-          String(p.number) === selectedPhaseId ||
+          String(p.number) === String(selectedPhaseId) ||
           p.name === selectedPhaseId
       ) ||
+      candidatePhases[0] ||
       projectSnapshot.phases[0] ||
       null
     );
-  }, [projectSnapshot?.phases, selectedPhaseId]);
+  }, [projectSnapshot, selectedPhaseId, selectedMilestoneId]);
 
   const plans = activePhase?.plans || [];
 

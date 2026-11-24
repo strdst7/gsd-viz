@@ -217,7 +217,18 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
       );
 
       if (!selectedPhaseId || !phaseExistsInVisible) {
-        selectedPhaseId = visiblePhases[0]?.slug || (visiblePhases[0] ? String(visiblePhases[0].number) : null);
+        const stateActive = snapshot.state?.activePhase
+          ? visiblePhases.find(
+              (p) =>
+                p.slug === snapshot.state.activePhase ||
+                String(p.number) === snapshot.state.activePhase ||
+                p.name === snapshot.state.activePhase
+            )
+          : null;
+        const inProgress = visiblePhases.find((p) => p.status === 'in-progress');
+        const withPlans = visiblePhases.find((p) => p.plans && p.plans.length > 0);
+        const targetPhase = stateActive || inProgress || withPlans || visiblePhases[0];
+        selectedPhaseId = targetPhase ? (targetPhase.slug || String(targetPhase.number)) : null;
       }
 
       return {
@@ -237,8 +248,10 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
         ? targetMilestone.phases
         : prev.projectSnapshot.phases;
 
-      const firstPhase = phases[0];
-      const newSelectedPhaseId = firstPhase ? (firstPhase.slug || String(firstPhase.number)) : null;
+      const inProgress = phases.find((p) => p.status === 'in-progress');
+      const withPlans = phases.find((p) => p.plans && p.plans.length > 0);
+      const targetPhase = inProgress || withPlans || phases[0];
+      const newSelectedPhaseId = targetPhase ? (targetPhase.slug || String(targetPhase.number)) : null;
 
       return {
         selectedMilestoneId: milestoneId,

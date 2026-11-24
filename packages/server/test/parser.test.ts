@@ -109,6 +109,22 @@ Status: In progress
     // Validate with Zod schema from shared
     const validated = ProjectSnapshotSchema.parse(snapshot);
     assert.strictEqual(validated.projectName, snapshot.projectName);
+
+    // Verify milestone plan scoping and archived phase parsing
+    assert.ok(snapshot.milestones.length > 0);
+    const activeMilestone = snapshot.milestones.find((m) => m.id === 'v1.4');
+    if (activeMilestone) {
+      assert.ok(activeMilestone.phases.length > 0);
+      // Active milestone v1.4 should only contain its own phases (24..28)
+      assert.ok(activeMilestone.phases.every((p) => p.number >= 24 && p.number <= 28));
+      assert.ok(activeMilestone.phases[0].plans.length > 0);
+    }
+
+    const archivedMilestone = snapshot.milestones.find((m) => m.id === 'v1.0');
+    if (archivedMilestone) {
+      assert.ok(archivedMilestone.phases.length > 0);
+      assert.ok(archivedMilestone.phases.some((p) => p.plans && p.plans.length > 0));
+    }
   });
 
   it('serves parsed project data via Fastify endpoints (/api/project, /api/project/summary, /api/phases/:number)', async () => {

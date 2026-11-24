@@ -74,13 +74,29 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ className = '' }) => {
     })
   );
 
+  const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
+
+  const activeMilestone = projectSnapshot?.milestones?.find((m) => m.id === selectedMilestoneId);
+  const candidatePhases = (activeMilestone && activeMilestone.phases.length > 0)
+    ? activeMilestone.phases
+    : projectSnapshot?.phases || [];
+
   // Find active phase
-  const activePhase = projectSnapshot?.phases.find(
-    (p) =>
-      p.slug === selectedPhaseId ||
-      String(p.number) === String(selectedPhaseId) ||
-      p.name === selectedPhaseId
-  ) || projectSnapshot?.phases[0];
+  const activePhase =
+    candidatePhases.find(
+      (p) =>
+        p.slug === selectedPhaseId ||
+        String(p.number) === String(selectedPhaseId) ||
+        p.name === selectedPhaseId
+    ) ||
+    projectSnapshot?.phases?.find(
+      (p) =>
+        p.slug === selectedPhaseId ||
+        String(p.number) === String(selectedPhaseId) ||
+        p.name === selectedPhaseId
+    ) ||
+    candidatePhases[0] ||
+    projectSnapshot?.phases?.[0];
 
   const plans = activePhase?.plans || [];
   const phaseSlug = activePhase?.slug || 'phase';
