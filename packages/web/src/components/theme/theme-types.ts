@@ -12,7 +12,17 @@ export type AppTheme =
   | 'tokyo_akihabara'
   | 'tokyo_ginza';
 
-export type ThemeGeometryType = 'standard' | 'chamfered' | 'technical' | 'cad';
+export type ThemeGeometryType =
+  | 'standard'
+  | 'chamfered'
+  | 'technical'
+  | 'cad'
+  | 'crt'
+  | 'cyberpunk'
+  | 'editorial'
+  | 'motif'
+  | 'monolithic'
+  | 'tactile';
 
 export interface ThemeDefinition {
   id: AppTheme;
@@ -37,7 +47,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#00f0ff',
     surfaceColor: '#0d0d18',
     isDark: true,
-    geometry: 'standard',
+    geometry: 'cyberpunk',
   },
   {
     id: 'blueprint',
@@ -67,7 +77,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#10b981',
     surfaceColor: '#161a23',
     isDark: true,
-    geometry: 'standard',
+    geometry: 'tactile',
   },
   {
     id: 'paper',
@@ -77,7 +87,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#0284c7',
     surfaceColor: '#ffffff',
     isDark: false,
-    geometry: 'standard',
+    geometry: 'editorial',
   },
   {
     id: 'terminal',
@@ -87,7 +97,7 @@ export const THEMES: ThemeDefinition[] = [
     accentColor: '#00ff66',
     surfaceColor: '#141c14',
     isDark: true,
-    geometry: 'technical',
+    geometry: 'crt',
   },
   {
     id: 'wipeout_light',

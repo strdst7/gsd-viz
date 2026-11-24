@@ -5,44 +5,43 @@ import path from 'node:path';
 import { THEMES, ThemeGeometryType, getThemeGeometry } from '../src/components/theme/theme-types.ts';
 import { applyThemeToDOM } from '../src/store/project-store.ts';
 
-describe('Geometry Token Engine & Decoupling (REQ-GEO-01, REQ-GEO-02)', () => {
-  it('REQ-GEO-01: exports ThemeGeometryType with 4 canonical geometry profiles', () => {
-    const geometries: ThemeGeometryType[] = ['standard', 'chamfered', 'technical', 'cad'];
-    assert.equal(geometries.length, 4);
+describe('Geometry Token Engine & Decoupling (REQ-GEO-01, REQ-GEO-02, REQ-MORPH-01, REQ-MORPH-02)', () => {
+  it('REQ-MORPH-01: exports ThemeGeometryType with 10 discrete morphology profiles', () => {
+    const geometries: ThemeGeometryType[] = [
+      'standard',
+      'chamfered',
+      'technical',
+      'cad',
+      'crt',
+      'cyberpunk',
+      'editorial',
+      'motif',
+      'monolithic',
+      'tactile',
+    ];
+    assert.equal(geometries.length, 10);
   });
 
-  it('REQ-GEO-01: all 11 themes in THEMES have geometry correctly assigned', () => {
-    const standardThemes = ['cyberpunk', 'obsidian', 'paper'];
-    const chamferedThemes = ['wipeout_light', 'wipeout_dark', 'tokyo_shinjuku', 'tokyo_akihabara', 'tokyo_ginza'];
-    const technicalThemes = ['terminal', 'blueprint'];
-    const cadThemes = ['blueprint_cad'];
+  it('REQ-MORPH-01: all 11 themes in THEMES have geometry correctly assigned to their authentic origin', () => {
+    const themeGeometryMap: Record<string, ThemeGeometryType> = {
+      cyberpunk: 'cyberpunk',
+      obsidian: 'tactile',
+      paper: 'editorial',
+      terminal: 'crt',
+      blueprint: 'technical',
+      blueprint_cad: 'cad',
+      wipeout_light: 'chamfered',
+      wipeout_dark: 'chamfered',
+      tokyo_shinjuku: 'chamfered',
+      tokyo_akihabara: 'chamfered',
+      tokyo_ginza: 'chamfered',
+    };
 
-    for (const id of standardThemes) {
+    for (const [id, expectedGeometry] of Object.entries(themeGeometryMap)) {
       const theme = THEMES.find((t) => t.id === id);
       assert.ok(theme, `Theme ${id} must exist`);
-      assert.equal(theme.geometry, 'standard', `Theme ${id} must have geometry "standard"`);
-      assert.equal(getThemeGeometry(id as any), 'standard');
-    }
-
-    for (const id of chamferedThemes) {
-      const theme = THEMES.find((t) => t.id === id);
-      assert.ok(theme, `Theme ${id} must exist`);
-      assert.equal(theme.geometry, 'chamfered', `Theme ${id} must have geometry "chamfered"`);
-      assert.equal(getThemeGeometry(id as any), 'chamfered');
-    }
-
-    for (const id of technicalThemes) {
-      const theme = THEMES.find((t) => t.id === id);
-      assert.ok(theme, `Theme ${id} must exist`);
-      assert.equal(theme.geometry, 'technical', `Theme ${id} must have geometry "technical"`);
-      assert.equal(getThemeGeometry(id as any), 'technical');
-    }
-
-    for (const id of cadThemes) {
-      const theme = THEMES.find((t) => t.id === id);
-      assert.ok(theme, `Theme ${id} must exist`);
-      assert.equal(theme.geometry, 'cad', `Theme ${id} must have geometry "cad"`);
-      assert.equal(getThemeGeometry(id as any), 'cad');
+      assert.equal(theme.geometry, expectedGeometry, `Theme ${id} must have geometry "${expectedGeometry}"`);
+      assert.equal(getThemeGeometry(id as any), expectedGeometry);
     }
   });
 
@@ -62,15 +61,23 @@ describe('Geometry Token Engine & Decoupling (REQ-GEO-01, REQ-GEO-02)', () => {
     try {
       applyThemeToDOM('obsidian');
       assert.equal(attributes.get('data-theme'), 'obsidian');
-      assert.equal(attributes.get('data-geometry'), 'standard');
+      assert.equal(attributes.get('data-geometry'), 'tactile');
+
+      applyThemeToDOM('cyberpunk');
+      assert.equal(attributes.get('data-theme'), 'cyberpunk');
+      assert.equal(attributes.get('data-geometry'), 'cyberpunk');
+
+      applyThemeToDOM('paper');
+      assert.equal(attributes.get('data-theme'), 'paper');
+      assert.equal(attributes.get('data-geometry'), 'editorial');
+
+      applyThemeToDOM('terminal');
+      assert.equal(attributes.get('data-theme'), 'terminal');
+      assert.equal(attributes.get('data-geometry'), 'crt');
 
       applyThemeToDOM('wipeout_light');
       assert.equal(attributes.get('data-theme'), 'wipeout_light');
       assert.equal(attributes.get('data-geometry'), 'chamfered');
-
-      applyThemeToDOM('terminal');
-      assert.equal(attributes.get('data-theme'), 'terminal');
-      assert.equal(attributes.get('data-geometry'), 'technical');
 
       applyThemeToDOM('blueprint_cad');
       assert.equal(attributes.get('data-theme'), 'blueprint_cad');
@@ -80,8 +87,10 @@ describe('Geometry Token Engine & Decoupling (REQ-GEO-01, REQ-GEO-02)', () => {
     }
   });
 
-  it('REQ-GEO-02 & REQ-GEO-03: index.css defines scrollbar-gutter and all 4 [data-geometry] scopes', () => {
-    const cssPath = path.resolve(process.cwd(), 'src/index.css');
+  it('REQ-MORPH-02: index.css defines scrollbar-gutter and all 10 [data-geometry] scopes', () => {
+    const cssPath = fs.existsSync(path.resolve(process.cwd(), 'src/index.css'))
+      ? path.resolve(process.cwd(), 'src/index.css')
+      : path.resolve(process.cwd(), 'packages/web/src/index.css');
     const css = fs.readFileSync(cssPath, 'utf8');
 
     assert.ok(css.includes('scrollbar-gutter: stable both-edges;'), 'must set scrollbar-gutter on html');
@@ -89,13 +98,22 @@ describe('Geometry Token Engine & Decoupling (REQ-GEO-01, REQ-GEO-02)', () => {
     assert.ok(css.includes('[data-geometry="chamfered"]'), 'must define chamfered geometry scope');
     assert.ok(css.includes('[data-geometry="technical"]'), 'must define technical geometry scope');
     assert.ok(css.includes('[data-geometry="cad"]'), 'must define cad geometry scope');
+    assert.ok(css.includes('[data-geometry="crt"]'), 'must define crt geometry scope');
+    assert.ok(css.includes('[data-geometry="cyberpunk"]'), 'must define cyberpunk geometry scope');
+    assert.ok(css.includes('[data-geometry="editorial"]'), 'must define editorial geometry scope');
+    assert.ok(css.includes('[data-geometry="motif"]'), 'must define motif geometry scope');
+    assert.ok(css.includes('[data-geometry="monolithic"]'), 'must define monolithic geometry scope');
+    assert.ok(css.includes('[data-geometry="tactile"]'), 'must define tactile geometry scope');
 
     assert.ok(css.includes('--geo-chamfer: 10px;'), 'chamfered must declare --geo-chamfer: 10px');
-    assert.ok(css.includes('--theme-bracket-display: block;'), 'technical/cad must declare --theme-bracket-display: block');
+    assert.ok(css.includes('--geo-chamfer: 12px;'), 'cyberpunk must declare --geo-chamfer: 12px');
+    assert.ok(css.includes('--geo-chamfer: 40px;'), 'monolithic must declare --geo-chamfer: 40px');
   });
 
   it('REQ-GEO-02: theme color blocks are decoupled from hardcoded geometry cuts', () => {
-    const cssPath = path.resolve(process.cwd(), 'src/index.css');
+    const cssPath = fs.existsSync(path.resolve(process.cwd(), 'src/index.css'))
+      ? path.resolve(process.cwd(), 'src/index.css')
+      : path.resolve(process.cwd(), 'packages/web/src/index.css');
     const css = fs.readFileSync(cssPath, 'utf8');
 
     const themeSectionStart = css.indexOf('/* 1. Cyberpunk Theme */');

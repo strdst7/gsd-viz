@@ -45,7 +45,7 @@ html {
      Morphological Theme Geometry Profiles (REQ-GEO-01, REQ-GEO-02, D-01, D-02)
      ========================================================================== */
 
-  /* Standard: Rounded corners, pill controls, subtle 1px borders */
+  /* 1. Standard: Rounded corners, pill controls, subtle 1px borders */
   [data-geometry="standard"] {
     --theme-clip-cut: none;
     --theme-corner-radius: 0.5rem;
@@ -58,9 +58,11 @@ html {
     --geo-clip-card: none;
     --geo-border-width: 1px;
     --geo-bracket-display: none;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 0px;
   }
 
-  /* Chamfered: 45deg cut corners, continuous twin-layer borders, speedlines */
+  /* 2. Chamfered: 45deg cut corners, continuous twin-layer borders, speedlines */
   [data-geometry="chamfered"] {
     --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
     --theme-corner-radius: 0px;
@@ -73,9 +75,11 @@ html {
     --geo-clip-card: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
     --geo-border-width: 1px;
     --geo-bracket-display: none;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 16px;
   }
 
-  /* Technical: Right-angle corners (0-2px), terminal brackets, monospace HUD */
+  /* 3. Technical: Right-angle corners (0-2px), terminal brackets, monospace HUD */
   [data-geometry="technical"] {
     --theme-clip-cut: none;
     --theme-corner-radius: 2px;
@@ -88,9 +92,11 @@ html {
     --geo-clip-card: none;
     --geo-border-width: 1px;
     --geo-bracket-display: block;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 8px;
   }
 
-  /* CAD: Precision 0px drafting corners, crosshair calipers, 24px drafting grid */
+  /* 4. CAD: Precision 0px drafting corners, crosshair calipers, 24px drafting grid */
   [data-geometry="cad"] {
     --theme-clip-cut: none;
     --theme-corner-radius: 0px;
@@ -103,6 +109,112 @@ html {
     --geo-clip-card: none;
     --geo-border-width: 1px;
     --geo-bracket-display: block;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 5. CRT: Industrial Phosphor CRT terminal screen, scanlines, curvature vignette */
+  [data-geometry="crt"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: block;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: block;
+    --geo-scanlines: 1;
+    --geo-safe-pad-left: 4px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 6. Cyberpunk: Dual-angle 12px notch cut slots, neon frame, cyber telemetry */
+  [data-geometry="cyberpunk"] {
+    --theme-clip-cut: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 16px;
+    --geo-radius: 0px;
+    --geo-chamfer: 12px;
+    --geo-clip-card: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 14px;
+    --geo-safe-pad-right: 14px;
+  }
+
+  /* 7. Editorial: Warm paper editorial publication, hairline rule dividers, crisp text */
+  [data-geometry="editorial"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 0px;
+  }
+
+  /* 8. Motif: SGI IRIX 6.5 4Dwm UNIX Workstation, 3D extruded beveled borders */
+  [data-geometry="motif"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 2px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 2px;
+    --geo-bracket-display: none;
+    --geo-bevel: 1;
+    --geo-safe-pad-left: 4px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 9. Monolithic: Imperial / First Order bridge console, 40px asymmetric chamfers */
+  [data-geometry="monolithic"] {
+    --theme-clip-cut: polygon(40px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 40px);
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 28px;
+    --geo-radius: 0px;
+    --geo-chamfer: 40px;
+    --geo-clip-card: polygon(40px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 40px);
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 44px;
+    --geo-safe-pad-right: 28px;
+  }
+
+  /* 10. Tactile: Hardware rackmount faceplates, screws, and appliance surfaces */
+  [data-geometry="tactile"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 2px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 2px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 4px;
+    --geo-safe-pad-right: 8px;
   }
 
   /* 1. Cyberpunk Theme */
