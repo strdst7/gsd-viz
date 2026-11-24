@@ -6,8 +6,9 @@
 - ✅ **v1.1 Multi-Repo Hub & Wipeout Geometry Theme Engine** - Phases 10-15 (shipped 2026-11-24)
 - ✅ **v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine** - Phases 16-19 (shipped 2026-11-24)
 - ✅ **v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge** - Phases 20-23 (shipped 2026-11-24)
-- 🚧 **v1.4 Morphological Theme Engine & Structural Component Geometry** - Phases 24-28 (in progress)
-- 📋 **v1.5 Real-time Collaboration & Dynamic Canvas Navigation** - Future
+- ✅ **v1.4 Morphological Theme Engine & Structural Component Geometry** - Phases 24-28 (shipped 2026-11-24)
+- 🚧 **v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine** - Phases 29-33 (in progress)
+- 📋 **v1.6 Real-time Collaboration & Dynamic Canvas Navigation** - Future
 
 ---
 
@@ -68,92 +69,91 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
 
 </details>
 
-### 🚧 Milestone v1.4: Morphological Theme Engine & Structural Component Geometry
+<details>
+<summary>✅ v1.4 Morphological Theme Engine & Structural Component Geometry (Phases 24-28) - SHIPPED 2026-11-24</summary>
 
-**Milestone Goal:** Transform `gsd-viz` from color-token switching into a true physical and morphological design system across all 11 themes with zero new runtime dependencies. Introduce responsive polygon cuts, razor-sharp twin-layer borders, skeuomorphic mechanical switches, and precision CAD calipers while strictly preventing layout shifts, visual clipping artifacts, and accessibility regressions.
+- [x] Phase 24: Morphological Token Engine & CSS Geometry Foundation
+- [x] Phase 25: Polymorphic Structural Primitives Suite
+- [x] Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization
+- [x] Phase 27: Pervasive Shell & View-Mode Component Adoption
+- [x] Phase 28: Geometry Preview Station & Comprehensive Verification
 
-- [x] **Phase 24: Morphological Token Engine & CSS Geometry Foundation** - Root data-geometry cascade, CSS custom properties, and zero-CLS spatial envelopes
-- [x] **Phase 25: Polymorphic Structural Primitives Suite** - Asymmetric cut tabs, twin-layer chamfer cards, 3D mechanical toggles, HUD frames, and callouts
-- [x] **Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization** - Debounced Web Audio synthesis, 4-voice polyphony limit, and mechanical actuation synchronization
-- [x] **Phase 27: Pervasive Shell & View-Mode Component Adoption** - Shell-wide primitive migration across header, drawers, telemetry bar, and modals with decoupled visual backgrounds
-- [x] **Phase 28: Geometry Preview Station & Comprehensive Verification** - Live interactive geometry testbench in ThemeSelector, automated WCAG focus/contrast validation, and cross-browser audits
+See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full execution records.
+
+</details>
+
+---
+
+### 🚧 Milestone v1.5: Authentic Thematic Morphologies & Expanded UI Style Engine
+
+**Milestone Goal:** Transform the visual appearance and structural component geometries across `gsd-viz` so every theme authentically embodies its namesake and origin from `sample_themes`. Expand the morphological token engine with new geometry profiles, refactor existing themes to match their true visual signatures (CRT scanlines, cyberpunk notches, editorial serif stamps, CAD precision drafting), integrate 6 new authentic themes directly inspired by `sample_themes`, introduce bespoke themed UI controls (VU meters, audit stamps, chevron tickers, rocker switches), and upgrade the Theme Preview Station with comprehensive accessibility and contrast verification.
+
+- [ ] **Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades** - Support expanded ThemeGeometryTypes (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), custom clip-paths, borders, scanlines, and zero-CLS primitive upgrades.
+- [ ] **Phase 30: Authentic Thematic Refactoring of Existing Themes** - Overhaul `cyberpunk`, `terminal`, `paper`, `blueprint_cad`, `wipeout_light`, `wipeout_dark`, and `tokyo_*` to match their exact sample origins.
+- [ ] **Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes** - Implement and register `imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, and `plc_factory`.
+- [ ] **Phase 32: Bespoke Themed UI Controls & Tactile Elements** - Build specialized interactive themed controls (`VuMeter`, `AuditStampBadge`, `ChevronTicker`, `SpeakerGrille`, `RockerSwitch`).
+- [ ] **Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification** - Upgrade preview station for all 17 themes, run WCAG 2.2 AA contrast tests, CLS stability audits, and end-to-end theme switching test suites.
 
 ---
 
 ## Phase Details
 
-### Phase 24: Morphological Token Engine & CSS Geometry Foundation
-**Goal**: Establish the root morphological theme architecture and CSS custom properties so that structural geometry is decoupled from color tokens without inducing layout shifts.
-**Depends on**: Phase 23
-**Requirements**: REQ-GEO-01, REQ-GEO-02, REQ-GEO-03
+### Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades
+**Goal**: Expand `ThemeGeometryType` and CSS custom properties to support rich morphology types (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), and upgrade `ChamferCard`, `PolygonTab`, and `HudFrame` to support these geometries with CLS = 0.
+**Depends on**: Phase 28
+**Requirements**: REQ-MORPH-01, REQ-MORPH-02, REQ-MORPH-03
 **Success Criteria** (what must be TRUE):
-  1. Switching between any of the 11 themes immediately updates the `data-geometry` attribute on `<html>` to its mapped profile (`standard`, `chamfered`, `technical`, or `cad`).
-  2. CSS variables for polygon cuts (`--theme-clip-cut`), border widths, safe padding slots, and corner bracket display resolve dynamically under each `data-geometry` scope in `index.css`.
-  3. Rapidly toggling between themes with contrasting geometries causes zero Cumulative Layout Shift (CLS) on top-level navigation and layout headers, preserving invariant height envelopes (`h-14`, `h-10`).
+  1. `ThemeGeometryType` includes the full morphology palette, and root `data-geometry` accurately cascades to `<html>`.
+  2. CSS variables for custom clip-paths, borders, CRT scanlines, and screen curvature resolve dynamically under each `data-geometry` scope in `index.css`.
+  3. `ChamferCard`, `PolygonTab`, and `HudFrame` seamlessly adapt their internal rendering (3D bevels, notches, CRT frames, asymmetric monolith chamfers) without layout shifts or text clipping.
 **Plans**: 2 plans
-Plans:
-- [x] 24-01-PLAN.md — Morphological Token Engine & Dynamic Root Cascade
-- [x] 24-02-PLAN.md — Spatial Layout Bounding Envelopes & Zero-CLS Stabilization
 **UI hint**: yes
 
-### Phase 25: Polymorphic Structural Primitives Suite
-**Goal**: Deliver a standalone, reusable suite of non-rectangular geometric UI components in `packages/web/src/components/ui/morph/` with continuous borders, 3D tactile controls, and accessible focus rings.
-**Depends on**: Phase 24
-**Requirements**: REQ-PRIM-01, REQ-PRIM-02, REQ-PRIM-03, REQ-PRIM-04, REQ-PRIM-05
+### Phase 30: Authentic Thematic Refactoring of Existing Themes
+**Goal**: Overhaul existing themes (`cyberpunk`, `terminal`, `paper`, `blueprint_cad`, `wipeout_light`, `wipeout_dark`, `tokyo_*`) so they display the exact styling, typography, CRT effects, notches, rules, and colors from their origin files in `sample_themes`.
+**Depends on**: Phase 29
+**Requirements**: REQ-STYLE-01, REQ-STYLE-02, REQ-STYLE-03, REQ-STYLE-04, REQ-STYLE-05
 **Success Criteria** (what must be TRUE):
-  1. `PolygonTab` renders responsive 45° asymmetric cut tabs with status notches and active pips that cleanly wrap and support keyboard focus rings matching the polygon contour.
-  2. `ChamferCard` displays crisp, continuous 1px/2px borders along angled chamfered corners across arbitrary aspect ratios using twin-layer nested clipping without blurry SVG artifacts.
-  3. `MechanicalToggle` operates with realistic 3D beveled rocker perspective, knurled grip textures, glowing LED jewel indicator, and tactile pointer-down displacement while preserving standard `<button role="switch">` accessibility semantics.
-  4. `HudFrame` and `CadCrosshairs` render precise corner brackets (`┌ ┘`), crosshair calipers, and dimension ticks when placed in Technical or CAD theme contexts.
-  5. `DiagnosticCallout` renders 45° angled leader lines connecting targeted UI anchors to floating telemetry status badges with formatted register addresses.
+  1. `cyberpunk` renders dual-angle 45° notch slots, neon cyan/magenta tier frames, and `JetBrains Mono` / `Space Mono` typography.
+  2. `terminal` renders authentic CRT phosphor green aesthetics with scanline overlay, glowing text-shadow, convex screen vignette, and `VT323` / `Chivo Mono` typography.
+  3. `paper` renders authentic editorial publication aesthetics with `Newsreader` serif headlines, warm ivory canvas, hairline dividers, and forensic audit stamps.
+  4. `blueprint_cad` and `blueprint` render authentic ISO CAD drafting spec-sheet aesthetics with 24px precision grid, cyan drafting lines, crosshair calipers, and drawing title blocks.
+  5. `wipeout_light`, `wipeout_dark`, and Tokyo themes adhere 100% to their AG-racing and neon origins.
 **Plans**: 3 plans
-Plans:
-- [x] 25-01-PLAN.md — ChamferCard & PolygonTab Structural Primitives
-- [x] 25-02-PLAN.md — Skeuomorphic 3D Mechanical Rocker Toggle
-- [x] 25-03-PLAN.md — HUD Framing, CAD Crosshairs & Diagnostic Callouts
 **UI hint**: yes
 
-### Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization
-**Goal**: Harden the Web Audio telemetry engine against rapid event spamming and memory leaks while synchronizing dual-tone mechanical actuation with the new toggle controls.
-**Depends on**: Phase 25
-**Requirements**: REQ-AUD-01, REQ-AUD-02
+### Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes
+**Goal**: Implement and register 6 brand new authentic themes (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`) into `theme-types.ts`, `index.css`, and application state.
+**Depends on**: Phase 30
+**Requirements**: REQ-THEME-01, REQ-THEME-02, REQ-THEME-03, REQ-THEME-04, REQ-THEME-05, REQ-THEME-06
 **Success Criteria** (what must be TRUE):
-  1. Rapidly hovering across dense tab bars and interactive controls triggers throttled hover audio (maximum 1 per 60ms) and caps active synthesizer voices to at most 4 concurrent nodes without audio crackle or garbage collection pauses.
-  2. All audio synthesizer oscillators and gain nodes self-terminate using native `osc.onended` callbacks upon sound completion, producing zero memory leakage over sustained navigation sessions.
-  3. Pressing and releasing `MechanicalToggle` produces sub-16ms dual-tone acoustic feedback: an immediate mechanical relay strike on `pointerdown` and a distinct tactile latch release on `pointerup`.
-**Plans**: 2 plans
-Plans:
-- [x] 26-01-PLAN.md — 4-Voice Concurrency Limiting, Oldest-Voice Stealing & Hover Debounce
-- [x] 26-02-PLAN.md — Dual-Tone Mechanical Switch Profiles & Tactile Synchronization
-**UI hint**: yes
-
-### Phase 27: Pervasive Shell & View-Mode Component Adoption
-**Goal**: Systematically integrate the morphological primitives across the entire application shell, removing legacy theme-specific conditional branches and preventing clipping of menus and popovers.
-**Depends on**: Phase 26
-**Requirements**: REQ-SHL-01, REQ-SHL-02, REQ-SHL-03
-**Success Criteria** (what must be TRUE):
-  1. Header navigation (`ViewModeTabs.tsx`) renders using `PolygonTab` across all 10 view modes without any hardcoded `if (theme.startsWith('wipeout'))` checks.
-  2. `PlanInspectorDrawer` and `BottomTelemetryBar` render with responsive chamfered borders (`ChamferCard`) and HUD corner brackets (`HudFrame`) that adapt to the active geometry family.
-  3. Application modals (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`) feature decoupled visual background shells such that dropdown menus, tooltips, and popovers are never clipped by parent `clip-path` boundaries.
+  1. All 6 new themes are fully registered in `theme-types.ts`, `THEMES`, `VALID_THEMES`, and the theme selector UI.
+  2. Each new theme features complete CSS custom token definitions in `index.css` matching the color palette, fonts, and geometry of its sample file.
+  3. Users can switch between all 17 themes seamlessly without runtime errors or missing CSS properties.
 **Plans**: 3 plans
-Plans:
-- [x] 27-01-PLAN.md — Unified Navigation Bar Refactoring with PolygonTab
-- [x] 27-02-PLAN.md — Drawer & Telemetry Bar Structural Primitives Integration
-- [x] 27-03-PLAN.md — Decoupled Visual Shell Pattern for Modals & Dialogs
 **UI hint**: yes
 
-### Phase 28: Geometry Preview Station & Comprehensive Verification
-**Goal**: Provide an interactive Geometry Preview Station in `ThemeSelector.tsx` and verify cross-browser rendering, accessibility compliance, and non-rectangular focus appearance.
-**Depends on**: Phase 27
-**Requirements**: REQ-STN-01, REQ-STN-02
+### Phase 32: Bespoke Themed UI Controls & Tactile Elements
+**Goal**: Build specialized interactive themed controls (`VuMeter`, `AuditStampBadge`, `ChevronTicker`, `SpeakerGrille`, `RockerSwitch`) to bring physical tactile flavor to the specialized themes.
+**Depends on**: Phase 31
+**Requirements**: REQ-CTRL-01, REQ-CTRL-02, REQ-CTRL-03, REQ-CTRL-04
 **Success Criteria** (what must be TRUE):
-  1. Users can open an interactive Geometry Preview Station in `ThemeSelector.tsx` to preview all live morph primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `DiagnosticCallout`), test rocker switch actuation, and toggle geometry profiles in real time.
-  2. Automated test suites pass verifying that non-rectangular `:focus-visible` pseudo-element rings meet WCAG 2.4.7/2.4.13 visibility requirements (≥ 3:1 contrast against background).
-  3. Automated accessibility tests confirm all interactive morphological controls satisfy WCAG 2.2 target size requirements (minimum 24x24 CSS pixels) and switch ARIA states (`aria-checked`).
+  1. `AnalogMeter` / `VuMeter` provides realistic needle deflection and LED peak bars for audio and telemetry themes.
+  2. `AuditStampBadge` renders rotated ink/wax stamp seals for editorial and paper themes.
+  3. `ChevronTicker` / `StatusTrack` renders repeating glyph tracks for military and imperial bridge tactical consoles.
+  4. `SpeakerGrille` and `RockerSwitch` provide authentic Dieter Rams industrial appliance tactile styling.
 **Plans**: 2 plans
-Plans:
-- [x] 28-01-PLAN.md — Interactive Geometry Preview Station Component & ThemeSelector Integration
-- [x] 28-02-PLAN.md — Comprehensive WCAG 2.2 Target Size, ARIA & Non-Rectangular Focus Ring Automated Audits
+**UI hint**: yes
+
+### Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification
+**Goal**: Upgrade `GeometryPreviewStation` and `ThemeSelector` for all 17 themes, run WCAG 2.2 AA contrast tests, CLS stability audits, and end-to-end theme switching test suites.
+**Depends on**: Phase 32
+**Requirements**: REQ-PREV-01, REQ-PREV-02, REQ-PREV-03
+**Success Criteria** (what must be TRUE):
+  1. `GeometryPreviewStation` showcases all 17 themes and morphology profiles with interactive controls to preview components and tactile widgets.
+  2. Automated test suites pass verifying WCAG 2.2 AA contrast compliance (>4.5:1 for body text, >3:1 for large text/borders) across all 17 themes.
+  3. Automated CLS tests verify zero layout shift when cycling rapidly through all themes and geometry profiles.
+**Plans**: 2 plans
 **UI hint**: yes
 
 ---
@@ -167,3 +167,8 @@ Plans:
 | 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 3/3 | Completed | Nov 24, 2026 |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |
+| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 0/2 | Not Started | — |
+| 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 0/3 | Not Started | — |
+| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 0/3 | Not Started | — |
+| 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 0/2 | Not Started | — |
+| 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | v1.5 | 0/2 | Not Started | — |
