@@ -42,6 +42,14 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
 
   const activeTheme = useProjectStore((s) => s.activeTheme);
   const isDark = activeTheme === 'wipeout_dark';
+  const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
+  const milestones = projectSnapshot?.milestones || [];
+  const activeMilestone =
+    milestones.find((m) => m.id === selectedMilestoneId) ||
+    milestones.find((m) => m.status === 'in-progress') ||
+    milestones[milestones.length - 1] ||
+    milestones[0];
+  const activeMilestoneVersion = activeMilestone?.version || activeMilestone?.id || 'LATEST';
 
   return (
     <header
@@ -89,7 +97,7 @@ export const WipeoutTopBar: React.FC<WipeoutTopBarProps> = ({
               isDark ? 'text-neutral-400' : 'text-gray-700'
             }`}>
               <span className={`w-2 h-2 inline-block ${isDark ? 'bg-white' : 'bg-black'}`} />
-              <span>SYSTEM CONSOLE • RELEASE v1.1</span>
+              <span>SYSTEM CONSOLE • RELEASE {activeMilestoneVersion}</span>
             </div>
             <div className="flex items-center space-x-1 mt-0.5">
               {/* Wipeout curved pill glyph */}

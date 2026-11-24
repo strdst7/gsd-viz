@@ -33,7 +33,7 @@ export const WipeoutLeftSidebar: React.FC<WipeoutLeftSidebarProps> = ({
     milestones[milestones.length - 1] ||
     milestones[0];
 
-  const currentMilestoneId = activeMilestone?.id || selectedMilestoneId || 'v1.1';
+  const currentMilestoneId = activeMilestone?.id || selectedMilestoneId || milestones[milestones.length - 1]?.id || 'v1.0';
   const milestoneName = activeMilestone?.name || activeMilestone?.id || 'ACTIVE MILESTONE';
 
   // Visible phases restricted to active milestone if populated, otherwise all phases

@@ -33,13 +33,25 @@ export function parseRoadmap(content: string): ParsedRoadmap {
   let activeMilestone: ParsedRoadmap['activeMilestone'] = undefined;
   const milestoneEntries: NonNullable<ParsedRoadmap['milestoneEntries']> = [];
 
-  // Extract Title from first H1
+  // Extract Title and active milestone from first H1
   const h1 = tree.children.find((node: any) => node.type === 'heading' && node.depth === 1);
   if (h1 && 'children' in h1) {
-    const rawTitle = extractText(h1);
+    const rawTitle = extractText(h1).trim();
     const match = rawTitle.match(/Roadmap:\s*(.*)/i);
     if (match) {
       projectName = match[1].trim();
+    }
+    // Also detect H1 milestone header, e.g. "# Roadmap — Milestone v1.3: Poly-Harness..." or "# Milestone v1.1: Multi-Repo Hub..."
+    const h1MilestoneMatch = rawTitle.match(/Milestone\s+(v[0-9A-Za-z_.-]+)(?:\s*[-—:\s]+(.*))?/i);
+    if (h1MilestoneMatch) {
+      const mId = h1MilestoneMatch[1];
+      const mTitle = h1MilestoneMatch[2] ? h1MilestoneMatch[2].trim() : rawTitle;
+      activeMilestone = {
+        id: mId,
+        name: `${mId} — ${mTitle}`,
+        version: mId,
+        status: 'in-progress',
+      };
     }
   }
 
@@ -151,6 +163,7 @@ export function parseRoadmap(content: string): ParsedRoadmap {
         const nameIdx = headerCells.findIndex((c: string) => c === 'phase' || c === 'name' || c === 'phase name');
         const goalIdx = headerCells.findIndex((c: string) => c === 'goal' || c === 'description');
         const reqIdx = headerCells.findIndex((c: string) => c === 'requirements' || c === 'reqs');
+        const statusIdx = headerCells.findIndex((c: string) => c === 'status' || c === 'state');
 
         // If num and name are identical index (e.g. column named 'Phase'), disambiguate
         const actualNumIdx = numIdx !== -1 ? numIdx : 0;
@@ -172,11 +185,21 @@ export function parseRoadmap(content: string): ParsedRoadmap {
             ? cells[reqIdx].split(',').map((r: string) => r.trim()).filter(Boolean)
             : [];
 
+          let phaseStatus: Phase['status'] = 'planned';
+          if (statusIdx !== -1 && cells[statusIdx]) {
+            const rawStatus = cells[statusIdx].toLowerCase();
+            if (rawStatus.includes('complete') || rawStatus.includes('done') || rawStatus.includes('✓') || rawStatus.includes('pass')) {
+              phaseStatus = 'completed';
+            } else if (rawStatus.includes('progress') || rawStatus.includes('active') || rawStatus.includes('running')) {
+              phaseStatus = 'in-progress';
+            }
+          }
+
           phasesMap.set(phaseNum, {
             number: phaseNum,
             name: phaseName,
             slug: `${cleanNumStr}-${phaseName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-            status: 'planned',
+            status: phaseStatus,
             goal,
             requirements: reqs,
             plans: [],

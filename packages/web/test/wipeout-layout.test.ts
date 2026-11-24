@@ -119,7 +119,7 @@ const mockSnapshot: ProjectSnapshot = {
     {
       id: 'm1',
       name: 'VENOM 2048',
-      version: 'v1.0.0',
+      version: 'v1.1',
       status: 'in-progress',
       phases: [],
     },
