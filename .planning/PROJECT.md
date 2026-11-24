@@ -10,18 +10,16 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 ## Current State
 
-- **Latest Shipped Version:** v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge (Shipped 2026-11-24)
-- **Active Milestone:** v1.4 Morphological Theme Engine & Structural Component Geometry (In Planning)
+- **Latest Shipped Version:** v1.4 Morphological Theme Engine & Structural Component Geometry (Shipped 2026-11-24)
+- **Active Milestone:** Completed (Ready for v1.5 Milestone Definition)
 
-## Current Milestone: v1.4 Morphological Theme Engine & Structural Component Geometry
+## Milestone History
 
-**Goal:** Advance beyond CSS color tokens into a physical/morphological theme architecture—delivering distinct structural component geometry (asymmetric cut tabs, chamfered cards, dynamic HUD corner brackets, and mechanical switch controls) across all themes.
-
-**Target features:**
-- Morphological Geometry Token & CSS Architecture (`standard`, `chamfered`, `technical`, `cad`)
-- Structural Primitives & Cutout UI Components (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`)
-- Pervasive View & Navigation Adoption (Header tabs, Drawer, Status bar, Modals)
-- Theme Customizer / Geometry Preview Station
+- **v1.4 — Morphological Theme Engine & Structural Component Geometry (Shipped 2026-11-24)**: Root `data-geometry` cascade, polymorphic structural primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `CadCrosshairs`, `DiagnosticCallout`), hardened Web Audio synthesis with polyphony limiting, pervasive shell integration with decoupled modal shells, and interactive Geometry Preview Station.
+- **v1.3 — Poly-Harness Command Center, Health Station & Workflow Bridge (Shipped 2026-11-24)**: Multi-harness provenance, GSD health diagnostics & auto-remediation, contextual action recommendations, and bidirectional phase creation.
+- **v1.2 — Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine (Shipped 2026-11-24)**
+- **v1.1 — Multi-Repo Hub & Wipeout Geometry Theme Engine (Shipped 2026-11-24)**
+- **v1.0 — Initial Release (Shipped 2026-11-10)**
 
 ---
 

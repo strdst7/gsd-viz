@@ -1,11 +1,31 @@
 # Milestones
 
-## v1.3 v1.3 (Shipped: 2026-11-24)
+## v1.4 — Morphological Theme Engine & Structural Component Geometry (Shipped: 2026-11-24)
 
-**Phases completed:** 4 phases, 8 plans, 0 tasks
+- **Status:** Complete (Verified)
+- **Closeout Type:** verified_closeout
+- **Phases:** 5 / 5 complete (12 / 12 plans executed and verified)
+- **Requirements Coverage:** 15 / 15 requirements delivered (100%)
+- **Test Suite:** 184 / 184 tests passing in web workspace, 250+ in monorepo (0 failures, 0 skips)
+- **Production Build:** Clean (`tsc -b && vite build` built in 12.03s, 0 errors)
+- **Key Deliverables:**
+  - Morphological Token Engine & Root `data-geometry` Cascade across all 11 themes (`standard`, `chamfered`, `technical`, `cad`)
+  - CSS Custom Geometry Properties (`--theme-clip-cut`, safe padding slots, border widths) with zero layout shifts
+  - Polymorphic Structural Primitives Suite (`packages/web/src/components/ui/morph/`):
+    - `PolygonTab`: 45° asymmetric cut tabs with status notches and neon pips
+    - `ChamferCard`: Twin-layer nested inset border stack for continuous 1px/2px borders
+    - `MechanicalToggle`: Skeuomorphic 3D rocker switch with perspective tilt, knurled grip, and LED lamp
+    - `HudFrame`: Monospace corner brackets (`┌ ┘`), dimension ticks, and CAD grid
+    - `CadCrosshairs`: 24px precision CAD drafting crosshairs with non-scaling strokes
+    - `DiagnosticCallout`: 45° dogleg dashed leader line with formatted register address badge
+  - Telemetry Audio Engine Hardening: 4-voice concurrency limiter, 5ms exponential oldest-voice stealing, native `osc.onended` lifecycle disconnection, 60ms hover debouncing, and synchronized `switch_press` / `switch_release` profiles
+  - Pervasive Shell Adoption: Unified `ViewModeTabs.tsx` across 11 views, `PlanInspectorDrawer` and `BottomTelemetryBar` morphing
+  - Decoupled Visual Shell Pattern for Modals (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`) preventing popover/menu clipping
+  - Interactive Geometry Preview Station in `ThemeSelector.tsx`
+  - Automated WCAG 2.4.7/2.4.13 non-rectangular focus contrast and WCAG 2.2 target size audits
 
-**Key accomplishments:**
-- (none recorded)
+**Artifacts Archived:**
+- [.planning/v1.4-MILESTONE-AUDIT.md](v1.4-MILESTONE-AUDIT.md)
 
 ---
 
