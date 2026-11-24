@@ -163,11 +163,11 @@ export function transformSnapshotToG6(
       },
       style: {
         labelText: `Phase ${phase.number}: ${phase.name}`,
-        fill: '#0f172a',
-        stroke: '#334155',
+        fill: 'var(--bg-surface)',
+        stroke: 'var(--border-subtle)',
         lineWidth: 1,
         radius: 8,
-        labelFill: '#94a3b8',
+        labelFill: 'var(--text-muted)',
       },
     });
 
@@ -235,11 +235,11 @@ export function transformSnapshotToG6(
               wave: plan.wave,
             },
             style: {
-              stroke: '#64748b',
+              stroke: 'var(--border-subtle)',
               lineWidth: 1.5,
               endArrow: true,
               labelText: plan.wave ? `W${plan.wave}` : undefined,
-              labelFill: '#94a3b8',
+              labelFill: 'var(--text-muted)',
               labelFontSize: 9,
             },
           });

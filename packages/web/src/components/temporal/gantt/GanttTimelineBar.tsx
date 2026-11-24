@@ -76,10 +76,10 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
           ? 'border-amber-500 ring-1 ring-amber-500/60 bg-amber-950/30 text-amber-200'
           : isCritical
           ? 'border-rose-500/80 bg-rose-950/30 text-rose-200 shadow-rose-950/50 hover:bg-rose-950/50'
-          : 'border-cyan-800/60 bg-slate-900/80 text-cyan-100 hover:border-cyan-600 hover:bg-slate-900'
+          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
       } ${
         isSelected
-          ? 'ring-2 ring-amber-400 shadow-amber-500/20'
+          ? 'ring-2 ring-[var(--accent-primary)] shadow-md'
           : ''
       } ${
         isCritical && plan.status === 'in-progress' ? 'animate-pulse' : ''
@@ -92,12 +92,12 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
             className={`font-mono text-xs font-bold px-1.5 py-0.2 rounded border ${
               isCritical
                 ? 'bg-rose-900/50 text-rose-200 border-rose-700/60'
-                : 'bg-slate-800 text-slate-200 border-slate-700'
+                : 'bg-[var(--bg-muted)] text-[var(--text-primary)] border-[var(--border-subtle)]'
             }`}
           >
             {plan.id}
           </span>
-          <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">
+          <span className="text-[10px] font-mono text-[var(--text-muted)] hidden sm:inline">
             W{plan.wave}
           </span>
           {isCritical && (
@@ -114,7 +114,7 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
             type="button"
             onClick={handleOpenSpec}
             title="Open Plan Spec"
-            className="text-slate-400 hover:text-cyan-300 p-0.5 rounded transition-colors"
+            className="text-[var(--text-muted)] hover:text-[var(--accent-primary)] p-0.5 rounded transition-colors"
           >
             <FileText className="h-3 w-3" />
           </button>
@@ -123,8 +123,8 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
 
       {/* Bottom row: Progress Bar + Metric detail */}
       <div className="space-y-0.5">
-        <div className="flex items-center justify-between text-[9px] font-mono opacity-80">
-          <span className="truncate max-w-[100px] text-slate-300">
+        <div className="flex items-center justify-between text-[9px] font-mono opacity-80 text-[var(--text-muted)]">
+          <span className="truncate max-w-[100px]">
             {plan.objective ? plan.objective.slice(0, 30) + '...' : `Tasks: ${completedTasks}/${totalTasks}`}
           </span>
           <span>
@@ -132,14 +132,14 @@ export const GanttTimelineBar: React.FC<GanttTimelineBarProps> = ({
           </span>
         </div>
 
-        <div className="w-full bg-slate-950/60 rounded-full h-1 overflow-hidden">
+        <div className="w-full bg-[var(--bg-muted)] rounded-full h-1 overflow-hidden">
           <div
             className={`h-1 rounded-full transition-all duration-300 ${
               isCritical
                 ? 'bg-gradient-to-r from-amber-400 to-rose-500'
                 : plan.status === 'completed'
                 ? 'bg-emerald-400'
-                : 'bg-cyan-500'
+                : 'bg-[var(--accent-primary)]'
             }`}
             style={{ width: `${progressPercent}%` }}
           />

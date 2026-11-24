@@ -29,9 +29,6 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
   const [nodeCount, setNodeCount] = useState(0);
   const [edgeCount, setEdgeCount] = useState(0);
 
-  const activeTheme = useProjectStore((s) => s.activeTheme);
-  const isWipeout = activeTheme === 'wipeout';
-
   // Transform snapshot to G6 data model
   const graphData: MacroGraphData = React.useMemo(() => {
     return transformSnapshotToG6(projectSnapshot, simulatedPlanStatuses);
@@ -79,19 +76,12 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
             type: 'minimap',
             size: [180, 120],
             position: 'right-bottom',
-            containerStyle: isWipeout
-              ? {
-                  background: '#ffffff',
-                  border: '2px solid #000000',
-                  borderRadius: '0px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                }
-              : {
-                  background: '#090d16',
-                  border: '1px solid #1e293b',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-                },
+            containerStyle: {
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '8px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+            },
           },
         ]
       : [];
@@ -206,9 +196,7 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full min-h-[550px] ${
-        isWipeout ? 'bg-[#f7f9fb]' : 'bg-slate-950'
-      } overflow-hidden select-none ${className}`}
+      className={`relative w-full h-full min-h-[550px] bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-hidden select-none ${className}`}
     >
       {/* Controls toolbar */}
       <MacroToolbar
@@ -225,7 +213,7 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
 
       {/* Loading state indicator */}
       {isLoading && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm text-cyan-400 gap-3">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--bg-canvas)]/80 backdrop-blur-sm text-[var(--accent-primary)] gap-3">
           <Loader2 className="h-8 w-8 animate-spin" />
           <span className="text-xs font-mono tracking-wider">
             INITIALIZING G6 MACRO TOPOLOGY ENGINE...

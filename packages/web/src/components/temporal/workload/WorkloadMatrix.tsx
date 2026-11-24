@@ -107,17 +107,17 @@ function getHeatmapBgClass(
     }
   }
 
-  if (taskCount === 0) return 'bg-slate-900/30 hover:bg-slate-900/60';
+  if (taskCount === 0) return 'bg-[var(--bg-canvas)]/30 hover:bg-[var(--bg-surface)]/60 text-[var(--text-muted)]';
   const ratio = maxLoad > 0 ? taskCount / maxLoad : 0;
 
   if (ratio < 0.3) {
-    return 'bg-cyan-950/20 hover:bg-cyan-900/30 border-cyan-900/30';
+    return 'bg-[var(--accent-primary)]/10 hover:bg-[var(--accent-primary)]/20 border-[var(--border-subtle)] text-[var(--text-primary)]';
   } else if (ratio < 0.6) {
-    return 'bg-cyan-950/50 hover:bg-cyan-900/50 border-cyan-800/50';
+    return 'bg-[var(--accent-primary)]/20 hover:bg-[var(--accent-primary)]/30 border-[var(--border-subtle)] text-[var(--text-primary)]';
   } else if (ratio < 0.85) {
-    return 'bg-cyan-900/40 hover:bg-cyan-800/50 border-cyan-700/60';
+    return 'bg-[var(--accent-primary)]/35 hover:bg-[var(--accent-primary)]/45 border-[var(--accent-primary)]/40 text-[var(--text-primary)]';
   } else {
-    return 'bg-cyan-600/25 hover:bg-cyan-600/35 border-cyan-500/60';
+    return 'bg-[var(--accent-primary)]/50 hover:bg-[var(--accent-primary)]/60 border-[var(--accent-primary)] text-[var(--text-primary)]';
   }
 }
 
@@ -160,7 +160,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
           ? 'bg-[#0b0c10] text-white border-2 border-white'
           : isWipeout
           ? 'bg-white text-black border-2 border-black'
-          : 'bg-slate-950 text-slate-100 border-slate-800'
+          : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-subtle)]'
       } ${className}`}
     >
       {/* Top Header / Metric Bar */}
@@ -170,7 +170,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
             ? 'bg-[#12141a] border-white text-white'
             : isWipeout
             ? 'bg-neutral-100 border-black'
-            : 'bg-slate-900/80 backdrop-blur-md border-slate-800'
+            : 'bg-[var(--bg-surface)]/80 backdrop-blur-md border-[var(--border-subtle)]'
         }`}
       >
         <div className="flex items-center gap-3">
@@ -180,7 +180,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                 ? 'bg-white text-black border-white rounded-none'
                 : isWipeout
                 ? 'bg-black text-white border-black rounded-none'
-                : 'bg-cyan-950/70 border-cyan-800/50 text-cyan-400'
+                : 'bg-[var(--bg-muted)] border-[var(--border-subtle)] text-[var(--accent-primary)]'
             }`}
           >
             <Users className="h-5 w-5" />
@@ -192,7 +192,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                   ? 'font-condensed font-black text-white uppercase'
                   : isWipeout
                   ? 'font-condensed font-black text-black uppercase'
-                  : 'text-white'
+                  : 'text-[var(--text-primary)]'
               }`}
             >
               Subagent Workload Allocation Matrix
@@ -202,13 +202,13 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                     ? 'bg-white text-black border-white font-extrabold'
                     : isWipeout
                     ? 'bg-black text-white border-black font-bold'
-                    : 'rounded bg-cyan-950/60 text-cyan-300 border-cyan-800/60'
+                    : 'rounded bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)]'
                 }`}
               >
                 VIEW-04
               </span>
             </h2>
-            <p className={`text-xs ${isWipeoutDark ? 'text-gray-300 font-mono-tech' : isWipeout ? 'text-neutral-600 font-mono-tech' : 'text-slate-400'}`}>
+            <p className={`text-xs ${isWipeoutDark ? 'text-gray-300 font-mono-tech' : isWipeout ? 'text-neutral-600 font-mono-tech' : 'text-[var(--text-muted)]'}`}>
               Concurrency distribution across execution waves with automated over-allocation detection
             </p>
           </div>
@@ -222,12 +222,12 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                 ? 'bg-[#1a1d26] border-neutral-700 text-white font-bold'
                 : isWipeout
                 ? 'bg-white border-black text-black font-bold'
-                : 'rounded-lg bg-slate-800/80 border-slate-700/60'
+                : 'rounded-lg bg-[var(--bg-surface)] border-[var(--border-subtle)]'
             }`}
           >
-            <Layers className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
-            <span className={isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-600' : 'text-slate-400'}>Waves:</span>
-            <span className={`font-bold ${isWipeoutDark ? 'text-white' : isWipeout ? 'text-black' : 'text-cyan-300'}`}>{waves.length}</span>
+            <Layers className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-[var(--accent-primary)]'}`} />
+            <span className={isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-600' : 'text-[var(--text-muted)]'}>Waves:</span>
+            <span className={`font-bold ${isWipeoutDark ? 'text-white' : isWipeout ? 'text-black' : 'text-[var(--accent-primary)]'}`}>{waves.length}</span>
           </div>
 
           <div
@@ -236,12 +236,12 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                 ? 'bg-[#1a1d26] border-neutral-700 text-white font-bold'
                 : isWipeout
                 ? 'bg-white border-black text-black font-bold'
-                : 'rounded-lg bg-slate-800/80 border-slate-700/60'
+                : 'rounded-lg bg-[var(--bg-surface)] border-[var(--border-subtle)]'
             }`}
           >
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-            <span className={isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-600' : 'text-slate-400'}>Total Tasks:</span>
-            <span className={`font-bold ${isWipeoutDark ? 'text-white' : isWipeout ? 'text-black' : 'text-emerald-300'}`}>{totalTasks}</span>
+            <span className={isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-600' : 'text-[var(--text-muted)]'}>Total Tasks:</span>
+            <span className={`font-bold ${isWipeoutDark ? 'text-white' : isWipeout ? 'text-black' : 'text-emerald-400'}`}>{totalTasks}</span>
           </div>
 
           {overallocatedCellsCount > 0 ? (
@@ -275,14 +275,14 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
       </div>
 
       {/* Main 2D Matrix Table */}
-      <div className={`flex-1 overflow-auto p-6 space-y-6 ${isWipeoutDark ? 'bg-[#0b0c10]' : isWipeout ? 'bg-[#f7f9fb]' : ''}`}>
+      <div className={`flex-1 overflow-auto p-6 space-y-6 ${isWipeoutDark ? 'bg-[#0b0c10]' : isWipeout ? 'bg-[#f7f9fb]' : 'bg-[var(--bg-canvas)]'}`}>
         <div
           className={`overflow-x-auto border shadow-inner ${
             isWipeoutDark
               ? 'bg-[#12141a] border-2 border-white rounded-none text-white'
               : isWipeout
               ? 'bg-white border-2 border-black rounded-none'
-              : 'rounded-xl border-slate-800 bg-slate-900/40'
+              : 'rounded-xl border-[var(--border-subtle)] bg-[var(--bg-surface)]/40'
           }`}
         >
           <table className="w-full border-collapse text-left">
@@ -293,7 +293,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                     ? 'bg-[#1a1d26] border-white text-white'
                     : isWipeout
                     ? 'bg-neutral-100 border-black'
-                    : 'border-slate-800 bg-slate-900/80'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/80'
                 }`}
               >
                 <th
@@ -302,7 +302,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                       ? 'text-white font-condensed font-black border-neutral-700'
                       : isWipeout
                       ? 'text-black font-condensed font-black border-black'
-                      : 'text-slate-300 border-slate-800'
+                      : 'text-[var(--text-primary)] border-[var(--border-subtle)]'
                   }`}
                 >
                   Subagent Role (Y-Axis)
@@ -316,14 +316,14 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                           ? 'border-neutral-700 text-white'
                           : isWipeout
                           ? 'border-neutral-300'
-                          : 'border-slate-800/80 text-slate-300'
+                          : 'border-[var(--border-subtle)] text-[var(--text-primary)]'
                       }`}
                     >
                       <div className="flex flex-col items-center gap-0.5">
-                        <span className={`font-mono ${isWipeoutDark ? 'text-white font-bold font-mono-tech' : isWipeout ? 'text-black font-bold font-mono-tech' : 'text-cyan-400'}`}>
+                        <span className={`font-mono ${isWipeoutDark ? 'text-white font-bold font-mono-tech' : isWipeout ? 'text-black font-bold font-mono-tech' : 'text-[var(--accent-primary)]'}`}>
                           Wave {wave}
                         </span>
-                        <span className={`text-[10px] font-normal lowercase ${isWipeoutDark ? 'text-gray-400 font-mono-tech' : isWipeout ? 'text-neutral-500 font-mono-tech' : 'text-slate-500'}`}>
+                        <span className={`text-[10px] font-normal lowercase ${isWipeoutDark ? 'text-gray-400 font-mono-tech' : isWipeout ? 'text-neutral-500 font-mono-tech' : 'text-[var(--text-muted)]'}`}>
                           Execution wave
                         </span>
                       </div>
@@ -332,15 +332,15 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                 })}
               </tr>
             </thead>
-            <tbody className={`divide-y ${isWipeoutDark ? 'divide-neutral-800' : isWipeout ? 'divide-neutral-200' : 'divide-slate-800/60'}`}>
+            <tbody className={`divide-y ${isWipeoutDark ? 'divide-neutral-800' : isWipeout ? 'divide-neutral-200' : 'divide-[var(--border-subtle)]/60'}`}>
               {agentTypes.map((agentType) => {
                 const config = AGENT_CONFIGS[agentType];
                 const Icon = config.icon;
 
                 return (
-                  <tr key={agentType} className={isWipeoutDark ? 'hover:bg-[#1a1d26] transition-colors' : isWipeout ? 'hover:bg-neutral-50 transition-colors' : 'hover:bg-slate-900/30 transition-colors'}>
+                  <tr key={agentType} className={isWipeoutDark ? 'hover:bg-[#1a1d26] transition-colors' : isWipeout ? 'hover:bg-neutral-50 transition-colors' : 'hover:bg-[var(--bg-surface)]/30 transition-colors'}>
                     {/* Agent Role Column */}
-                    <td className={`py-4 px-4 border-r ${isWipeoutDark ? 'border-neutral-700 bg-[#12141a]' : isWipeout ? 'border-neutral-300 bg-white' : 'border-slate-800 bg-slate-950/60'}`}>
+                    <td className={`py-4 px-4 border-r ${isWipeoutDark ? 'border-neutral-700 bg-[#12141a]' : isWipeout ? 'border-neutral-300 bg-white' : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60'}`}>
                       <div className="flex items-start gap-3">
                         <div
                           className={`p-2 rounded-lg border shrink-0 mt-0.5 ${
@@ -354,10 +354,10 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="space-y-0.5 min-w-0">
-                          <span className={`font-mono text-xs font-bold block truncate ${isWipeoutDark ? 'text-white font-mono-tech' : isWipeout ? 'text-black font-mono-tech' : 'text-slate-200'}`}>
+                          <span className={`font-mono text-xs font-bold block truncate ${isWipeoutDark ? 'text-white font-mono-tech' : isWipeout ? 'text-black font-mono-tech' : 'text-[var(--text-primary)]'}`}>
                             {config.label}
                           </span>
-                          <p className={`text-[11px] leading-snug line-clamp-2 ${isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-700' : 'text-slate-400'}`}>
+                          <p className={`text-[11px] leading-snug line-clamp-2 ${isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-700' : 'text-[var(--text-muted)]'}`}>
                             {config.description}
                           </p>
                         </div>
@@ -372,9 +372,9 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                         return (
                           <td
                             key={wave}
-                            className={`py-3 px-3 text-center border-r last:border-r-0 ${isWipeoutDark ? 'border-neutral-800' : isWipeout ? 'border-neutral-200' : 'border-slate-800/60'}`}
+                            className={`py-3 px-3 text-center border-r last:border-r-0 ${isWipeoutDark ? 'border-neutral-800' : isWipeout ? 'border-neutral-200' : 'border-[var(--border-subtle)]/60'}`}
                           >
-                            <span className={`text-xs ${isWipeoutDark ? 'text-neutral-600' : isWipeout ? 'text-neutral-400' : 'text-slate-600'}`}>-</span>
+                            <span className={`text-xs ${isWipeoutDark ? 'text-neutral-600' : isWipeout ? 'text-neutral-400' : 'text-[var(--text-muted)]'}`}>-</span>
                           </td>
                         );
                       }
@@ -390,7 +390,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                           key={wave}
                           onClick={() => handleCellClick(cell)}
                           className={`py-3 px-3 border-r last:border-r-0 transition-all ${
-                            isWipeoutDark ? 'border-neutral-800' : isWipeout ? 'border-neutral-200' : 'border-slate-800/60'
+                            isWipeoutDark ? 'border-neutral-800' : isWipeout ? 'border-neutral-200' : 'border-[var(--border-subtle)]/60'
                           } ${
                             hasTasks ? 'cursor-pointer' : 'cursor-default'
                           } ${
@@ -399,7 +399,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                                 ? 'ring-2 ring-white bg-blue-900/80 shadow-md'
                                 : isWipeout
                                 ? 'ring-2 ring-black bg-blue-100/90 shadow-md'
-                                : 'ring-2 ring-cyan-400 bg-cyan-950/70 shadow-lg'
+                                : 'ring-2 ring-[var(--accent-primary)] bg-[var(--accent-primary)]/20 shadow-lg'
                               : bgClass
                           }`}
                         >
@@ -428,7 +428,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                                     ? 'bg-white text-black border border-white font-extrabold'
                                     : isWipeout
                                     ? 'bg-black text-white border border-black'
-                                    : 'bg-slate-900/90 text-white border border-slate-700'
+                                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
                                 }`}>
                                   {cell.taskCount} {cell.taskCount === 1 ? 'task' : 'tasks'}
                                 </span>
@@ -436,9 +436,9 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
 
                               {/* Estimated Duration */}
                               <div className={`flex items-center gap-1 text-[11px] font-mono ${
-                                isWipeoutDark ? 'text-gray-300 font-bold' : isWipeout ? 'text-neutral-800 font-bold' : 'text-slate-400'
+                                isWipeoutDark ? 'text-gray-300 font-bold' : isWipeout ? 'text-neutral-800 font-bold' : 'text-[var(--text-muted)]'
                               }`}>
-                                <Clock className={`h-3 w-3 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
+                                <Clock className={`h-3 w-3 ${isWipeout ? 'text-[#ff001e]' : 'text-[var(--accent-primary)]'}`} />
                                 <span>~{cell.estimatedMinutes}m</span>
                               </div>
 
@@ -452,7 +452,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                                         ? 'bg-[#1a1d26] text-white font-bold border-neutral-700'
                                         : isWipeout
                                         ? 'bg-neutral-100 text-black font-bold border-neutral-300'
-                                        : 'bg-slate-950/80 text-slate-400 border border-slate-800'
+                                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]'
                                     }`}
                                   >
                                     {pId}
@@ -462,7 +462,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                             </div>
                           ) : (
                             <div className={`flex items-center justify-center py-4 font-mono text-xs select-none ${
-                              isWipeoutDark ? 'text-neutral-500' : isWipeout ? 'text-neutral-400' : 'text-slate-700'
+                              isWipeoutDark ? 'text-neutral-500' : isWipeout ? 'text-neutral-400' : 'text-[var(--text-muted)]'
                             }`}>
                               idle
                             </div>
@@ -485,11 +485,11 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                 ? 'bg-[#12141a] border-2 border-white rounded-none shadow-xl text-white'
                 : isWipeout
                 ? 'bg-white border-2 border-black rounded-none shadow-xl text-black'
-                : 'rounded-xl border-cyan-800/60 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 shadow-2xl'
+                : 'rounded-xl border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl'
             }`}
           >
             <div className={`flex flex-wrap items-center justify-between gap-3 border-b pb-3 ${
-              isWipeoutDark ? 'border-neutral-700' : isWipeout ? 'border-neutral-200' : 'border-slate-800'
+              isWipeoutDark ? 'border-neutral-700' : isWipeout ? 'border-neutral-200' : 'border-[var(--border-subtle)]'
             }`}>
               <div className="flex items-center gap-2">
                 <span className={`font-mono text-xs font-semibold px-2 py-0.5 border ${
@@ -497,7 +497,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                     ? 'bg-white text-black border-white font-mono-tech font-bold'
                     : isWipeout
                     ? 'bg-black text-white border-black font-mono-tech'
-                    : 'rounded bg-cyan-950 text-cyan-300 border-cyan-800'
+                    : 'rounded bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)]'
                 }`}>
                   Wave {selectedCell.wave}
                 </span>
@@ -506,11 +506,11 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                     ? 'bg-[#1a1d26] text-white border-neutral-700 font-mono-tech'
                     : isWipeout
                     ? 'bg-neutral-100 text-black border-neutral-300 font-mono-tech'
-                    : 'rounded bg-slate-800 text-slate-300 border-slate-700'
+                    : 'rounded bg-[var(--bg-muted)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                 }`}>
                   {selectedCell.agentType}
                 </span>
-                <span className={`text-xs ${isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-800 font-medium' : 'text-slate-400'}`}>
+                <span className={`text-xs ${isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-800 font-medium' : 'text-[var(--text-muted)]'}`}>
                   {selectedCell.taskCount} assigned tasks (~{selectedCell.estimatedMinutes} mins)
                 </span>
               </div>
@@ -531,9 +531,9 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
 
             <div className="space-y-2">
               <h4 className={`text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 ${
-                isWipeoutDark ? 'text-white font-condensed font-black' : isWipeout ? 'text-black font-condensed font-black' : 'text-slate-300'
+                isWipeoutDark ? 'text-white font-condensed font-black' : isWipeout ? 'text-black font-condensed font-black' : 'text-[var(--text-primary)]'
               }`}>
-                <Info className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
+                <Info className={`h-3.5 w-3.5 ${isWipeout ? 'text-[#ff001e]' : 'text-[var(--accent-primary)]'}`} />
                 Allocated Tasks Breakdown
               </h4>
 
@@ -546,7 +546,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                         ? 'bg-[#1a1d26] border-neutral-700 hover:border-white rounded-none shadow-sm'
                         : isWipeout
                         ? 'bg-white border-neutral-300 hover:border-black rounded-none shadow-sm'
-                        : 'rounded-lg border-slate-800 bg-slate-950/60 hover:border-slate-700'
+                        : 'rounded-lg border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 hover:border-[var(--accent-primary)]'
                     }`}
                   >
                     <div className="space-y-1 min-w-0">
@@ -559,7 +559,7 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                               ? 'text-white hover:text-[#ff001e] font-bold'
                               : isWipeout
                               ? 'text-black hover:text-[#ff001e] font-bold'
-                              : 'text-cyan-400 hover:text-cyan-300'
+                              : 'text-[var(--accent-primary)] hover:opacity-80'
                           }`}
                         >
                           <span>{planId}</span>
@@ -570,14 +570,14 @@ export const WorkloadMatrix: React.FC<WorkloadMatrixProps> = ({
                             ? 'bg-[#161822] text-white border-neutral-700 font-bold'
                             : isWipeout
                             ? 'bg-neutral-100 text-black border-neutral-300 font-bold'
-                            : 'rounded bg-slate-800 text-slate-400'
+                            : 'rounded bg-[var(--bg-muted)] text-[var(--text-muted)] border-[var(--border-subtle)]'
                         }`}>
                           {task.type}
                         </span>
                       </div>
-                      <p className={`text-xs font-medium ${isWipeoutDark ? 'text-white font-semibold' : isWipeout ? 'text-black font-semibold' : 'text-slate-200'}`}>{task.name}</p>
+                      <p className={`text-xs font-medium ${isWipeoutDark ? 'text-white font-semibold' : isWipeout ? 'text-black font-semibold' : 'text-[var(--text-primary)]'}`}>{task.name}</p>
                       {task.files && task.files.length > 0 && (
-                        <p className={`text-[10px] font-mono truncate ${isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-700' : 'text-slate-500'}`}>
+                        <p className={`text-[10px] font-mono truncate ${isWipeoutDark ? 'text-gray-300' : isWipeout ? 'text-neutral-700' : 'text-[var(--text-muted)]'}`}>
                           {task.files.join(', ')}
                         </p>
                       )}
