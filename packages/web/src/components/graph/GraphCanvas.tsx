@@ -26,7 +26,7 @@ const nodeTypes: NodeTypes = {
 };
 
 export interface GraphCanvasProps {
-  phase: Phase;
+  phase?: Phase | null;
   onNodeSelect?: (plan: Plan) => void;
   defaultDirection?: LayoutDirection;
 }

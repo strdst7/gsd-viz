@@ -7,10 +7,10 @@ export interface GraphElements {
 }
 
 export function buildGraphNodesAndEdges(
-  phase: Phase,
+  phase?: Phase | null,
   onNodeSelect?: (plan: Plan) => void
 ): GraphElements {
-  const plans = phase.plans || [];
+  const plans = phase?.plans || [];
   const nodes: PlanNodeType[] = [];
   const edges: DependencyEdgeType[] = [];
 
