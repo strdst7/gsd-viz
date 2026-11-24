@@ -139,6 +139,13 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceManager,
   });
 
+  // Register Health & Diagnostics API routes (REQ-HLTH-01, REQ-HLTH-03)
+  const { healthApiRoutes } = await import('./routes/health-api.js');
+  await server.register(healthApiRoutes, {
+    workspaceRoot,
+    workspaceManager,
+  });
+
   // Static asset serving and SPA fallback for production / unified deployment
   if (shouldServeStatic) {
     let clientDistPath = options.staticClientPath;
