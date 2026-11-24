@@ -44,7 +44,10 @@ export const ChamferCard: React.FC<ChamferCardProps> = ({
   children,
   ...rest
 }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const activeTheme =
+    typeof window === 'undefined'
+      ? useProjectStore.getState().activeTheme
+      : useProjectStore((s) => s.activeTheme);
   const activeGeometry = geometry || getThemeGeometry(activeTheme);
 
   // In standard geometry or when corner is none, render single-layer box to minimize DOM overhead

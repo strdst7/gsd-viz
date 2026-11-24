@@ -21,15 +21,13 @@ describe('Layout Invariance & Zero Cumulative Layout Shift (REQ-GEO-03, D-03)', 
     assert.ok(content.includes('h-10 min-h-[40px] max-h-10'), 'MasterLayout must lock view mode tabbar to h-10 min-h-[40px] max-h-10');
   });
 
-  it('REQ-GEO-03: ViewModeTabs geometric and standard variants share invariant h-8 height container', () => {
+  it('REQ-GEO-03 & REQ-SHL-01: ViewModeTabs uses PolygonTab and enforces invariant h-8 height container', () => {
     const filePath = path.resolve(process.cwd(), 'src/components/layout/ViewModeTabs.tsx');
     const content = fs.readFileSync(filePath, 'utf8');
 
-    // Both variants should have h-8 on their outer element and h-7 on buttons
-    assert.ok(content.includes('className={`w-full h-8 flex items-center'), 'Geometric nav container must be h-8');
-    assert.ok(content.includes('className={`h-8 inline-flex items-center'), 'Standard tablist container must be h-8');
-    assert.ok(content.includes('h-7 px-3 py-0'), 'Geometric buttons must be constrained to h-7');
-    assert.ok(content.includes('h-7 px-2.5 py-0'), 'Standard buttons must be constrained to h-7');
+    assert.ok(content.includes('PolygonTab'), 'ViewModeTabs must adopt PolygonTab');
+    assert.ok(content.includes('h-8 min-h-[32px] max-h-8'), 'ViewModeTabs nav container must enforce h-8 min-h-[32px] max-h-8');
+    assert.ok(!content.includes('activeTheme === \'wipeout\''), 'ViewModeTabs must not have hardcoded theme-specific conditionals');
   });
 
   it('REQ-GEO-03: BottomTelemetryBar enforces h-10 min-h-[40px] spatial envelope', () => {

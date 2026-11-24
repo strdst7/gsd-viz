@@ -12,6 +12,7 @@ import {
 } from '../../lib/actions-api.ts';
 import { PayloadPreviewModal } from './PayloadPreviewModal.tsx';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
+import { ChamferCard } from '../ui/morph/index.ts';
 import {
   Search,
   Folder,
@@ -207,12 +208,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         onClick={onClose}
       >
         <div
-          className="w-full max-w-2xl overflow-hidden rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl shadow-black/80 flex flex-col max-h-[75vh]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command Palette and Search"
+          className="relative w-full max-w-2xl flex flex-col max-h-[75vh] shadow-2xl shadow-black/80"
           onClick={(e) => e.stopPropagation()}
           onKeyDown={handleKeyDown}
         >
-          {/* Search Input Bar */}
-          <div className="flex items-center px-4 py-3.5 border-b border-slate-800 bg-slate-900/90 gap-3">
+          {/* Decoupled Background Visual Shell (avoids clipping dropdowns and keyboard tooltips) */}
+          <div className="absolute inset-0 pointer-events-none z-0">
+            <ChamferCard
+              cutSize={10}
+              corner="bottom-right"
+              className="w-full h-full border-slate-700/80 bg-slate-900 shadow-2xl"
+            />
+          </div>
+
+          {/* Foreground Interactive Content */}
+          <div className="relative z-10 flex flex-col flex-1 overflow-hidden">
+            {/* Search Input Bar */}
+            <div className="flex items-center px-4 py-3.5 border-b border-slate-800 bg-slate-900/90 gap-3">
             <Search className="h-5 w-5 text-slate-400 shrink-0" />
             <input
               ref={inputRef}
@@ -385,6 +400,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             <div>
               {unifiedList.length} {unifiedList.length === 1 ? 'item' : 'items'}
             </div>
+          </div>
           </div>
         </div>
       </div>

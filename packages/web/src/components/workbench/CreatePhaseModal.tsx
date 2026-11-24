@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, PlusCircle, AlertTriangle, Layers, ArrowDown, CornerDownRight } from 'lucide-react';
 import { mutatePhase } from '../../lib/workbench-api.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
+import { ChamferCard } from '../ui/morph/index.ts';
 
 export interface CreatePhaseModalProps {
   isOpen: boolean;
@@ -58,22 +59,38 @@ export const CreatePhaseModal: React.FC<CreatePhaseModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm select-none">
-      <div className="relative w-full max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
-          <div className="flex items-center space-x-2.5">
-            <PlusCircle className="h-4 w-4 text-[var(--accent-primary)]" />
-            <h3 className="text-sm font-bold font-mono">Create Roadmap Phase</h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-md border border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-all cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-phase-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm select-none"
+    >
+      <div className="relative w-full max-w-md flex flex-col text-[var(--text-primary)] shadow-2xl">
+        {/* Decoupled Background Visual Shell */}
+        <div className="absolute inset-0 pointer-events-none z-0">
+          <ChamferCard
+            cutSize={10}
+            corner="bottom-right"
+            className="w-full h-full border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+          />
         </div>
+
+        {/* Foreground Content */}
+        <div className="relative z-10 flex flex-col flex-1 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
+            <div className="flex items-center space-x-2.5">
+              <PlusCircle className="h-4 w-4 text-[var(--accent-primary)]" />
+              <h3 id="create-phase-title" className="text-sm font-bold font-mono">Create Roadmap Phase</h3>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1 rounded-md border border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-all cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs font-mono">
@@ -178,6 +195,7 @@ export const CreatePhaseModal: React.FC<CreatePhaseModalProps> = ({
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );

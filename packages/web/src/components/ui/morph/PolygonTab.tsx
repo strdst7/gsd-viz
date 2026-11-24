@@ -38,7 +38,10 @@ export const PolygonTab: React.FC<PolygonTabProps> = ({
   children,
   ...rest
 }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
+  const activeTheme =
+    typeof window === 'undefined'
+      ? useProjectStore.getState().activeTheme
+      : useProjectStore((s) => s.activeTheme);
   const activeGeometry = geometry || getThemeGeometry(activeTheme);
   const isChamfered = activeGeometry === 'chamfered';
   const polygon = isChamfered ? computeTabPolygon(cutCorner, cutSize) : null;

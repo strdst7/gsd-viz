@@ -5,6 +5,7 @@ import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 import { DashedProgressBar } from '../wipeout/DashedProgressBar.tsx';
 import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 import { HarnessBadge } from '../provenance/HarnessBadge.tsx';
+import { ChamferCard, HudFrame } from '../ui/morph/index.ts';
 import { X, FileText, CheckCircle2, Clock, Cpu } from 'lucide-react';
 
 export interface PlanInspectorDrawerProps {
@@ -20,12 +21,6 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
   selectedPlanId: propSelectedPlanId,
   className = '',
 }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
-  const isGeometric =
-    activeTheme === 'wipeout' ||
-    activeTheme === 'wipeout_light' ||
-    activeTheme === 'wipeout_dark';
-
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const openDocument = useProjectStore((s) => s.openDocument);
@@ -84,42 +79,34 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
   return (
     <aside
       aria-label="Plan Telemetry HUD Inspector"
-      className={`fixed sm:absolute right-0 top-0 bottom-0 z-50 w-full sm:w-96 shadow-2xl flex flex-col transition-all duration-200 border-l ${
-        isGeometric
-          ? activeTheme === 'wipeout_dark'
-            ? 'bg-[#0b0c10] border-white text-white font-sans'
-            : 'bg-white border-black text-black font-sans'
-          : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)]'
-      } ${className}`}
+      className={`fixed sm:absolute right-0 top-0 bottom-0 z-50 w-full sm:w-96 shadow-2xl flex flex-col transition-all duration-200 border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] ${className}`}
     >
-      {/* Drawer Header */}
-      <div
-        className={`px-4 py-3 flex items-center justify-between border-b ${
-          isGeometric
-            ? activeTheme === 'wipeout_dark'
-              ? 'border-white/20 bg-[#12141a]'
-              : 'border-black/20 bg-gray-50'
-            : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/50'
-        }`}
+      {/* Drawer Header with HudFrame brackets */}
+      <HudFrame
+        variant="corner-brackets"
+        showTicks={false}
+        className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/50"
       >
-        <div className="flex items-center space-x-2">
-          <Cpu className="h-4 w-4 text-[var(--accent-primary)] text-blue-500" />
-          <span className="font-bold text-xs uppercase tracking-wider font-mono">
-            {isGeometric ? 'VESSEL // TELEMETRY HUD' : 'Plan Telemetry Inspector'}
-          </span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Cpu className="h-4 w-4 text-[var(--accent-primary)]" />
+            <span className="font-bold text-xs uppercase tracking-wider font-mono">
+              VESSEL // TELEMETRY HUD
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              playTelemetrySound('click');
+              onClose();
+            }}
+            className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Close Inspector"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            playTelemetrySound('click');
-            onClose();
-          }}
-          className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Close Inspector"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+      </HudFrame>
 
       {/* Drawer Content */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -144,15 +131,11 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
               <div className="text-xs font-mono text-[var(--text-muted)]">{activePlan.id}</div>
             </div>
 
-            {/* Status & Health Gauge */}
-            <div
-              className={`p-3 rounded-lg border space-y-2 ${
-                isGeometric
-                  ? activeTheme === 'wipeout_dark'
-                    ? 'border-white/20 bg-black/40'
-                    : 'border-black/20 bg-gray-100'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/40'
-              }`}
+            {/* Status & Health Gauge adopting ChamferCard */}
+            <ChamferCard
+              cutSize={8}
+              corner="bottom-right"
+              className="p-3 space-y-2 border-[var(--border-subtle)] bg-[var(--bg-muted)]/40"
             >
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-[var(--text-muted)] uppercase">Status</span>
@@ -175,21 +158,12 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
                   <span className="text-[var(--text-muted)]">Task Execution</span>
                   <span className="font-bold">{taskCompletionPct}%</span>
                 </div>
-                {isGeometric ? (
-                  <DashedProgressBar percentage={taskCompletionPct} height={8} />
-                ) : (
-                  <div className="w-full bg-[var(--bg-muted)] rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-[var(--accent-primary)] h-full transition-all duration-300 rounded-full"
-                      style={{ width: `${taskCompletionPct}%` }}
-                    />
-                  </div>
-                )}
+                <DashedProgressBar percentage={taskCompletionPct} height={8} />
                 <div className="text-[11px] font-mono text-right text-[var(--text-muted)]">
                   {completedTasks} / {taskCount} tasks resolved
                 </div>
               </div>
-            </div>
+            </ChamferCard>
 
             {/* Task Checklist */}
             <div className="space-y-2">
@@ -203,13 +177,7 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
                     return (
                       <div
                         key={task.id || idx}
-                        className={`p-2 rounded border text-xs flex items-start space-x-2 ${
-                          isGeometric
-                            ? activeTheme === 'wipeout_dark'
-                              ? 'border-white/10 bg-white/5'
-                              : 'border-black/10 bg-black/5'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
-                        }`}
+                        className="p-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-start space-x-2"
                       >
                         {isDone ? (
                           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />

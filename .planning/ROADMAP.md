@@ -75,7 +75,7 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
 - [x] **Phase 24: Morphological Token Engine & CSS Geometry Foundation** - Root data-geometry cascade, CSS custom properties, and zero-CLS spatial envelopes
 - [x] **Phase 25: Polymorphic Structural Primitives Suite** - Asymmetric cut tabs, twin-layer chamfer cards, 3D mechanical toggles, HUD frames, and callouts
 - [x] **Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization** - Debounced Web Audio synthesis, 4-voice polyphony limit, and mechanical actuation synchronization
-- [ ] **Phase 27: Pervasive Shell & View-Mode Component Adoption** - Shell-wide primitive migration across header, drawers, telemetry bar, and modals with decoupled visual backgrounds
+- [x] **Phase 27: Pervasive Shell & View-Mode Component Adoption** - Shell-wide primitive migration across header, drawers, telemetry bar, and modals with decoupled visual backgrounds
 - [ ] **Phase 28: Geometry Preview Station & Comprehensive Verification** - Live interactive geometry testbench in ThemeSelector, automated WCAG focus/contrast validation, and cross-browser audits
 
 ---
@@ -135,7 +135,11 @@ Plans:
   1. Header navigation (`ViewModeTabs.tsx`) renders using `PolygonTab` across all 10 view modes without any hardcoded `if (theme.startsWith('wipeout'))` checks.
   2. `PlanInspectorDrawer` and `BottomTelemetryBar` render with responsive chamfered borders (`ChamferCard`) and HUD corner brackets (`HudFrame`) that adapt to the active geometry family.
   3. Application modals (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`) feature decoupled visual background shells such that dropdown menus, tooltips, and popovers are never clipped by parent `clip-path` boundaries.
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [x] 27-01-PLAN.md — Unified Navigation Bar Refactoring with PolygonTab
+- [x] 27-02-PLAN.md — Drawer & Telemetry Bar Structural Primitives Integration
+- [x] 27-03-PLAN.md — Decoupled Visual Shell Pattern for Modals & Dialogs
 **UI hint**: yes
 
 ### Phase 28: Geometry Preview Station & Comprehensive Verification
@@ -158,5 +162,5 @@ Plans:
 | 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 25. Polymorphic Structural Primitives Suite | v1.4 | 3/3 | Completed | Nov 24, 2026 |
 | 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 2/2 | Completed | Nov 24, 2026 |
-| 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 0/TBD | Not started | - |
+| 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 3/3 | Completed | Nov 24, 2026 |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 0/TBD | Not started | - |

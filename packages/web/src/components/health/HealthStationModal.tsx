@@ -17,6 +17,7 @@ import {
   type DiagnosticIssue,
 } from '../../lib/health-api.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
+import { ChamferCard } from '../ui/morph/index.ts';
 
 export interface HealthStationModalProps {
   isOpen: boolean;
@@ -89,27 +90,43 @@ export const HealthStationModal: React.FC<HealthStationModalProps> = ({
       : 'text-rose-500';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none">
-      <div className="relative w-full max-w-3xl rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
-          <div className="flex items-center space-x-3">
-            <div className={`p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] ${scoreColor}`}>
-              {status === 'healthy' ? (
-                <ShieldCheck className="h-5 w-5" />
-              ) : status === 'degraded' ? (
-                <AlertTriangle className="h-5 w-5" />
-              ) : (
-                <AlertOctagon className="h-5 w-5" />
-              )}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="health-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none"
+    >
+      <div className="relative w-full max-w-3xl flex flex-col max-h-[85vh] text-[var(--text-primary)] shadow-2xl">
+        {/* Decoupled Background Visual Shell (prevents clip-path from clipping popovers/menus) */}
+        <div className="absolute inset-0 pointer-events-none z-0">
+          <ChamferCard
+            cutSize={12}
+            corner="bottom-right"
+            className="w-full h-full border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+          />
+        </div>
+
+        {/* Foreground Content Container */}
+        <div className="relative z-10 flex flex-col flex-1 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
+            <div className="flex items-center space-x-3">
+              <div className={`p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] ${scoreColor}`}>
+                {status === 'healthy' ? (
+                  <ShieldCheck className="h-5 w-5" />
+                ) : status === 'degraded' ? (
+                  <AlertTriangle className="h-5 w-5" />
+                ) : (
+                  <AlertOctagon className="h-5 w-5" />
+                )}
+              </div>
+              <div>
+                <h2 id="health-modal-title" className="text-base font-bold tracking-tight">GSD Health Station & Diagnostics</h2>
+                <p className="text-xs text-[var(--text-muted)] font-mono">
+                  Automated schema validation, codebase drift analysis & orphan detection
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-bold tracking-tight">GSD Health Station & Diagnostics</h2>
-              <p className="text-xs text-[var(--text-muted)] font-mono">
-                Automated schema validation, codebase drift analysis & orphan detection
-              </p>
-            </div>
-          </div>
 
           <div className="flex items-center space-x-2">
             <button
@@ -370,6 +387,7 @@ export const HealthStationModal: React.FC<HealthStationModalProps> = ({
           >
             Close
           </button>
+        </div>
         </div>
       </div>
     </div>

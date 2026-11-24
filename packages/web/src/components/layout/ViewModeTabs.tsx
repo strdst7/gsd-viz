@@ -12,9 +12,8 @@ import {
   Users,
   Activity,
 } from 'lucide-react';
-import { useProjectStore } from '../../store/project-store.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
-import { WipeoutCutBox } from '../wipeout/WipeoutCutBox.tsx';
+import { PolygonTab } from '../ui/morph/PolygonTab.tsx';
 
 export type ViewMode =
   | 'fleet'
@@ -39,6 +38,7 @@ interface TabItem {
   id: ViewMode;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  badge?: string;
 }
 
 export const TABS: TabItem[] = [
@@ -60,90 +60,37 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
   onViewChange,
   className = '',
 }) => {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
-  const isGeometric =
-    activeTheme === 'wipeout' ||
-    activeTheme === 'wipeout_light' ||
-    activeTheme === 'wipeout_dark';
-
   const handleTabClick = (id: ViewMode) => {
     playTelemetrySound('nav');
     onViewChange(id);
   };
 
-  // Geometric layout (Wipeout & Future CAD / Tokyo themes)
-  if (isGeometric) {
-    const isWipeoutDark = activeTheme === 'wipeout_dark';
-    return (
-      <nav
-        aria-label="Geometric View Mode Navigation"
-        className={`w-full h-8 flex items-center border-b select-none overflow-x-auto px-4 ${
-          isWipeoutDark
-            ? 'bg-[#0f1118] border-white/20 text-white'
-            : 'bg-white border-black/20 text-black'
-        } ${className}`}
-      >
-        <div className="flex items-center space-x-1.5 min-w-max h-8">
-          {TABS.map((tab) => {
-            const isActive = activeView === tab.id;
-            return (
-              <WipeoutCutBox
-                key={tab.id}
-                as="button"
-                cutSize={6}
-                onClick={() => handleTabClick(tab.id)}
-                className={`h-7 px-3 py-0 flex items-center text-xs font-condensed font-bold tracking-wider uppercase transition-all cursor-pointer ${
-                  isActive
-                    ? isWipeoutDark
-                      ? 'bg-white text-black border-2 border-white shadow-md'
-                      : 'bg-black text-white border-2 border-black shadow-md'
-                    : isWipeoutDark
-                    ? 'hover:bg-white/10 text-gray-300 border border-white/20'
-                    : 'hover:bg-black/10 text-gray-700 border border-black/20'
-                }`}
-              >
-                <span className="flex items-center space-x-1.5">
-                  <tab.icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
-                </span>
-              </WipeoutCutBox>
-            );
-          })}
-        </div>
-      </nav>
-    );
-  }
-
-  // Standard multi-theme tabbar
   return (
-    <div
+    <nav
       role="tablist"
       aria-label="View Mode Navigation"
-      className={`h-8 inline-flex items-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-0.5 text-xs gap-1 shadow-inner select-none ${className}`}
+      className={`h-8 min-h-[32px] max-h-8 flex items-center select-none overflow-x-auto px-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] ${className}`}
     >
-      {TABS.map((tab) => {
-        const Icon = tab.icon;
-        const isActive = activeView === tab.id;
-
-        return (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={isActive}
-            tabIndex={0}
-            type="button"
-            onClick={() => handleTabClick(tab.id)}
-            className={`flex items-center space-x-1.5 h-7 px-2.5 py-0 rounded-lg font-medium transition-all cursor-pointer outline-none ${
-              isActive
-                ? 'bg-[var(--accent-primary)] text-white shadow-sm font-semibold'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            <span>{tab.label}</span>
-          </button>
-        );
-      })}
-    </div>
+      <div className="flex items-center space-x-1.5 min-w-max h-8">
+        {TABS.map((tab) => {
+          const isActive = activeView === tab.id;
+          return (
+            <PolygonTab
+              key={tab.id}
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
+              active={isActive}
+              icon={tab.icon}
+              badge={tab.badge}
+              cutSize={6}
+              onClick={() => handleTabClick(tab.id)}
+            >
+              <span>{tab.label}</span>
+            </PolygonTab>
+          );
+        })}
+      </div>
+    </nav>
   );
 };
