@@ -20,6 +20,7 @@ import { WorkloadMatrix } from '../temporal/workload/WorkloadMatrix.tsx';
 import { ProjectTreeView } from '../views/tree/ProjectTreeView.tsx';
 import { ProjectListView } from '../views/list/ProjectListView.tsx';
 import { PhaseDashboard } from '../dashboard/PhaseDashboard.tsx';
+import { FlightRecorderView } from '../provenance/FlightRecorderView.tsx';
 
 export interface MasterLayoutProps {
   onOpenPalette?: () => void;
@@ -109,6 +110,8 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
         return <SpatialUniverseView />;
       case 'macro':
         return <MacroGraphCanvas />;
+      case 'flight':
+        return <FlightRecorderView />;
       case 'grid':
         return <PhaseDashboard />;
       case 'kanban':

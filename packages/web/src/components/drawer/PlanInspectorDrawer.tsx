@@ -4,6 +4,7 @@ import { useProjectStore } from '../../store/project-store.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 import { DashedProgressBar } from '../wipeout/DashedProgressBar.tsx';
 import { getPlanDocumentPath } from '../../utils/plan-path.ts';
+import { HarnessBadge } from '../provenance/HarnessBadge.tsx';
 import { X, FileText, CheckCircle2, Clock, Cpu } from 'lucide-react';
 
 export interface PlanInspectorDrawerProps {
@@ -132,7 +133,10 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
                 <span>Phase {activePhase ? String(activePhase.number).padStart(2, '0') : '--'}</span>
-                <span>Wave {waveNum}</span>
+                <div className="flex items-center space-x-1.5">
+                  <HarnessBadge harness="antigravity" className="py-0 text-[9px]" />
+                  <span>Wave {waveNum}</span>
+                </div>
               </div>
               <h3 className="font-bold text-base leading-tight">
                 {activePlan.objective || activePlan.id}

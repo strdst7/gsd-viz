@@ -10,6 +10,7 @@ import {
   Kanban,
   Calendar,
   Users,
+  Activity,
 } from 'lucide-react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
@@ -25,7 +26,8 @@ export type ViewMode =
   | 'workload'
   | 'tree'
   | 'list'
-  | '3d';
+  | '3d'
+  | 'flight';
 
 export interface ViewModeTabsProps {
   activeView: ViewMode;
@@ -44,6 +46,7 @@ export const TABS: TabItem[] = [
   { id: 'graph', label: '2D Graph', icon: Network },
   { id: '3d', label: '3D Cosmos', icon: Sparkles },
   { id: 'macro', label: 'Macro DAG', icon: Globe },
+  { id: 'flight', label: 'Flight Recorder', icon: Activity },
   { id: 'grid', label: 'Grid View', icon: LayoutGrid },
   { id: 'kanban', label: 'Kanban', icon: Kanban },
   { id: 'gantt', label: 'Gantt Timeline', icon: Calendar },
