@@ -146,6 +146,13 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceManager,
   });
 
+  // Register Contextual Actions API routes (REQ-ACT-01)
+  const { actionsApiRoutes } = await import('./routes/actions-api.js');
+  await server.register(actionsApiRoutes, {
+    workspaceRoot,
+    workspaceManager,
+  });
+
   // Static asset serving and SPA fallback for production / unified deployment
   if (shouldServeStatic) {
     let clientDistPath = options.staticClientPath;
