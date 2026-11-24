@@ -1,41 +1,47 @@
-# Requirements — Milestone v1.4: Morphological Theme Engine & Structural Component Geometry
+# Requirements — Milestone v1.5: Authentic Thematic Morphologies & Expanded UI Style Engine
 
 ## Milestone Goal
 
-Transform `gsd-viz` from color-token switching into a true physical and morphological design system across all 11 themes with zero new runtime dependencies. Introduce responsive polygon cuts, razor-sharp twin-layer borders, skeuomorphic mechanical switches, and precision CAD calipers while strictly preventing layout shifts, visual clipping artifacts, and accessibility regressions.
+Transform the visual appearance and structural component geometries across `gsd-viz` so every theme authentically embodies its namesake and origin from `sample_themes`. Expand the morphological token engine with new geometry profiles, refactor existing themes to match their true visual signatures (CRT scanlines, cyberpunk notches, editorial serif stamps, CAD precision drafting), integrate 6 new authentic themes directly inspired by `sample_themes`, introduce bespoke themed UI controls (VU meters, audit stamps, chevron tickers, rocker switches), and upgrade the Theme Preview Station with comprehensive accessibility and contrast verification.
 
 ---
 
 ## Requirements
 
-### 1. Geometry Architecture & Token Foundation (GEO)
-- [x] **REQ-GEO-01**: Root `data-geometry` attribute (`standard`, `chamfered`, `technical`, `cad`) on `<html>` dynamically driven by active theme selection.
-- [x] **REQ-GEO-02**: CSS custom properties for geometric cuts (`--theme-clip-cut`), border widths, safe padding slots, and corner brackets declared in `index.css`.
-- [x] **REQ-GEO-03**: Spatial layout bounding envelopes (`h-14`, `h-10`) to guarantee zero Cumulative Layout Shift (CLS) when switching between disparate theme geometries.
+### 1. Morphological Geometry Engine Expansion (MORPH)
+- [ ] **REQ-MORPH-01**: Expand `ThemeGeometryType` in `theme-types.ts` and root `data-geometry` cascade in `index.css` to support new morphology profiles (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`).
+- [ ] **REQ-MORPH-02**: Define CSS custom properties for custom clip-paths, borders, CRT scanlines, screen curvature, and accent tickers (`--geo-clip-card`, `--geo-radius`, `--geo-border-style`, `--geo-shadow`, `--geo-scanlines`, `--geo-accent-ticker`) in `index.css`.
+- [ ] **REQ-MORPH-03**: Upgrade polymorphic primitives (`ChamferCard`, `PolygonTab`, `HudFrame`) to render expanded morphology geometries (dual-angle notches, 3D beveled borders, CRT frames, asymmetric monolith chamfers) seamlessly without layout shift (CLS = 0).
 
-### 2. Polymorphic Component Primitives Suite (PRIM)
-- [x] **REQ-PRIM-01**: Implement `PolygonTab` with asymmetric 45° cut angles, status notches, indicator pips, and responsive wrapping in `packages/web/src/components/ui/morph/`.
-- [x] **REQ-PRIM-02**: Implement `ChamferCard` using twin-layer nested `clip-path` inset rendering for razor-sharp continuous 1px/2px borders across arbitrary aspect ratios.
-- [x] **REQ-PRIM-03**: Implement `MechanicalToggle` (Operate/Read mode switch & audio toggle) with 3D skeuomorphic bevels, knurled grip, LED jewel lamp, and tactile press displacement.
-- [x] **REQ-PRIM-04**: Implement `HudFrame` & `CadCrosshairs` with precision corner brackets (`┌ ┘`), crosshair calipers, and dimension ticks for Technical and CAD themes.
-- [x] **REQ-PRIM-05**: Implement `DiagnosticCallout` with 45° angled leader lines and micro-telemetry status badges.
+### 2. Authentic Thematic Refactoring of Existing Themes (STYLE)
+- [ ] **REQ-STYLE-01**: Refactor `cyberpunk` with dual-angle 45° notch slots, neon cyan/magenta tier frames, cyber grid overlays, and `JetBrains Mono` / `Space Mono` typography.
+- [ ] **REQ-STYLE-02**: Refactor `terminal` with authentic CRT phosphor green aesthetics: scanline overlay, glowing text-shadow, convex screen vignette, flashing block cursor, and `VT323` / `Chivo Mono` typography.
+- [ ] **REQ-STYLE-03**: Refactor `paper` with authentic editorial publication aesthetics: `Newsreader` serif headlines, warm ivory canvas (`#fcfbf7`), hairline rule dividers, and forensic ink/wax audit stamps.
+- [ ] **REQ-STYLE-04**: Refactor `blueprint_cad` and `blueprint` with authentic ISO CAD drafting spec-sheet aesthetics: 24px precision drafting grid, cyan drafting lines, crosshair calipers, and drawing title block headers.
+- [ ] **REQ-STYLE-05**: Refactor `wipeout_light`, `wipeout_dark`, and Tokyo themes (`tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`) with bespoke angled chamfers, high-contrast racing telemetry badges, and neon radiance.
 
-### 3. Telemetry Audio Engine Hardening (AUD)
-- [ ] **REQ-AUD-01**: 60ms hover debounce and 4-voice concurrency limiter in `telemetry-sound.ts` to prevent audio crackle and GC pauses during rapid interaction.
-- [ ] **REQ-AUD-02**: Dedicated mechanical switch sound profile with sub-16ms dual-tone actuation on `onPointerDown` and latch release on `onPointerUp`.
+### 3. New Authentic Themes Sourced from Sample Themes (THEME)
+- [ ] **REQ-THEME-01**: Implement `imperial_bridge` theme from `imperial_bridge_tactical_console.html` with monolithic 40px asymmetric chamfers, stark gloss black & clinical white, blood-red illuminated tracks, repeating chevron tickers (`▲▼▲▼▲▼`), and `Orbitron` / `Share Tech Mono`.
+- [ ] **REQ-THEME-02**: Implement `sgi_irix` theme from `irix_6_5_4dwm_unix_workstation_simulator.html` with classic 90s SGI Indigo/O2 Motif 4Dwm 3D beveled borders, copper/teal palette, and `IBM Plex Sans` / `Chivo Mono`.
+- [ ] **REQ-THEME-03**: Implement `dieter_rams` theme from `neo-brutalist-dieter-rams.html` with soft matte beige & black surfaces, signal orange (`#eb8008`) physical accents, circular perforated speaker grilles, and `Plus Jakarta Sans`.
+- [ ] **REQ-THEME-04**: Implement `scada_defense` theme from `strategic_defense_telemetry_scada_command_console.html` with DEFCON status matrix, hexagonal radar displays, bunker military telemetry, and `Chakra Petch` / `Orbitron`.
+- [ ] **REQ-THEME-05**: Implement `analog_audio` theme from `analog_audio_mastering_tape_deck_simulator.html` with dark gunmetal faceplates, warm amber glowing bulb backlights, analog needle meters, and `Playfair Display` / `Chivo Mono`.
+- [ ] **REQ-THEME-06**: Implement `plc_factory` theme from `japanese_industrial_plc_factory_hmi_simulator.html` with industrial grey/beige casing, membrane buttons, segmented LCD displays, yellow/black hazard stripes, and `Teko` / `Noto Sans JP`.
 
-### 4. Pervasive Shell Adoption (SHL)
-- [ ] **REQ-SHL-01**: Refactor `ViewModeTabs.tsx` to adopt `PolygonTab`, eliminating legacy hardcoded theme checks.
-- [ ] **REQ-SHL-02**: Refactor `PlanInspectorDrawer.tsx` and `BottomTelemetryBar.tsx` with `ChamferCard` and `HudFrame` borders.
-- [ ] **REQ-SHL-03**: Upgrade modal shells (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`) with decoupled visual backgrounds to prevent popover and tooltip clipping.
+### 4. Bespoke Themed UI Controls & Tactile Elements (CTRL)
+- [ ] **REQ-CTRL-01**: Implement `AnalogMeter` / `VuMeter` component with dynamic needle deflection and peak LED bars for audio and telemetry themes.
+- [ ] **REQ-CTRL-02**: Implement `AuditStampBadge` component with rotated border ink/wax stamps ("CONFIDENTIAL", "AUDITED", "PASSED") for editorial and paper themes.
+- [ ] **REQ-CTRL-03**: Implement `ChevronTicker` / `StatusTrack` component for military and imperial bridge tactical consoles.
+- [ ] **REQ-CTRL-04**: Implement `SpeakerGrille` & `RockerSwitch` tactile components for Dieter Rams appliance styling.
 
-### 5. Geometry Preview Station & Verification (STN)
-- [ ] **REQ-STN-01**: Interactive Geometry Preview Station within `ThemeSelector.tsx` to inspect live primitives, test switch actuation, and toggle geometry profiles.
-- [ ] **REQ-STN-02**: Automated test coverage verifying `:focus-visible` polygon focus rings, WCAG 2.2 target sizes, and theme geometry switching.
+### 5. Geometry & Theme Preview Station Upgrade & Verification (PREV)
+- [ ] **REQ-PREV-01**: Upgrade `GeometryPreviewStation` and `ThemeSelector` to showcase all 17 authentic themes and their respective morphology types with interactive controls.
+- [ ] **REQ-PREV-02**: Automated WCAG 2.2 AA contrast compliance test suite across all 17 themes (light, dark, CRT, high-contrast, editorial).
+- [ ] **REQ-PREV-03**: Automated unit & integration tests verifying CLS stability (zero shift across all geometry profiles), zero runtime crashes, and clean theme switching.
 
 ---
 
-## Future Requirements (Deferred to v1.5+)
+## Future Requirements (Deferred to v1.6+)
 
 - **REQ-FUT-01**: Real-time team presence and remote cursors broadcast via WebSocket/SSE.
 - **REQ-FUT-02**: Hardware-accelerated minimap viewport navigation for 2D Plan and Macro graphs.
@@ -45,7 +51,7 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 
 ## Out of Scope
 
-- 3D WebGL cosmos node morphology changes (Three.js instanced meshes remain unchanged).
+- 3D WebGL cosmos node geometry changes (Three.js instanced meshes remain unchanged).
 - CSS Canvas 2D card rendering (rejected due to text accessibility and memory overhead).
 - Third-party heavy animation libraries (Framer Motion / Arwes rejected to preserve zero bundle weight and avoid React 19 incompatibilities).
 
@@ -54,19 +60,25 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 ## Traceability
 
 | Requirement | Phase | Status |
-|:---|:---|:---:|
-| REQ-GEO-01 | Phase 24 | Completed |
-| REQ-GEO-02 | Phase 24 | Completed |
-| REQ-GEO-03 | Phase 24 | Completed |
-| REQ-PRIM-01 | Phase 25 | Completed |
-| REQ-PRIM-02 | Phase 25 | Completed |
-| REQ-PRIM-03 | Phase 25 | Completed |
-| REQ-PRIM-04 | Phase 25 | Completed |
-| REQ-PRIM-05 | Phase 25 | Completed |
-| REQ-AUD-01 | Phase 26 | Completed |
-| REQ-AUD-02 | Phase 26 | Completed |
-| REQ-SHL-01 | Phase 27 | Completed |
-| REQ-SHL-02 | Phase 27 | Completed |
-| REQ-SHL-03 | Phase 27 | Completed |
-| REQ-STN-01 | Phase 28 | Completed |
-| REQ-STN-02 | Phase 28 | Completed |
+|-------------|-------|--------|
+| REQ-MORPH-01 | Phase 29 | Pending |
+| REQ-MORPH-02 | Phase 29 | Pending |
+| REQ-MORPH-03 | Phase 29 | Pending |
+| REQ-STYLE-01 | Phase 30 | Pending |
+| REQ-STYLE-02 | Phase 30 | Pending |
+| REQ-STYLE-03 | Phase 30 | Pending |
+| REQ-STYLE-04 | Phase 30 | Pending |
+| REQ-STYLE-05 | Phase 30 | Pending |
+| REQ-THEME-01 | Phase 31 | Pending |
+| REQ-THEME-02 | Phase 31 | Pending |
+| REQ-THEME-03 | Phase 31 | Pending |
+| REQ-THEME-04 | Phase 31 | Pending |
+| REQ-THEME-05 | Phase 31 | Pending |
+| REQ-THEME-06 | Phase 31 | Pending |
+| REQ-CTRL-01 | Phase 32 | Pending |
+| REQ-CTRL-02 | Phase 32 | Pending |
+| REQ-CTRL-03 | Phase 32 | Pending |
+| REQ-CTRL-04 | Phase 32 | Pending |
+| REQ-PREV-01 | Phase 33 | Pending |
+| REQ-PREV-02 | Phase 33 | Pending |
+| REQ-PREV-03 | Phase 33 | Pending |
