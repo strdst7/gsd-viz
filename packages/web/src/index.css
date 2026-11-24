@@ -219,29 +219,37 @@ html {
 
   /* 1. Cyberpunk Theme */
   [data-theme="cyberpunk"] {
-    --bg-canvas: #050508;
-    --bg-surface: #0e0e1a;
-    --bg-muted: #1a1a2e;
-    --border-subtle: #2e1d44;
-    --border-glow: #ff0055;
-    --text-primary: #ffffff;
-    --text-muted: #a6adbb;
-    --accent-primary: #00f0ff;
-    --accent-secondary: #ff0055;
-    --accent-glow: rgba(0, 240, 255, 0.35);
+    --bg-canvas: #0a0910;
+    --bg-surface: #14121d;
+    --bg-muted: #1f1b2b;
+    --border-subtle: #332d47;
+    --border-glow: #ffee00;
+    --text-primary: #ede9fe;
+    --text-muted: #8b85a1;
+    --accent-primary: #ffee00;
+    --accent-secondary: #00f0ff;
+    --accent-tertiary: #b026ff;
+    --accent-glow: rgba(255, 238, 0, 0.45);
+    --theme-font-headline: 'Space Mono', monospace;
+    --theme-font-body: 'JetBrains Mono', monospace;
+    --theme-font-mono: 'JetBrains Mono', monospace;
   }
 
   /* 2. Blueprint Theme */
   [data-theme="blueprint"] {
-    --bg-canvas: #0a192f;
-    --bg-surface: #112240;
-    --bg-muted: #1e3a63;
-    --border-subtle: #233554;
-    --border-glow: #64ffda;
-    --text-primary: #e6f1ff;
-    --text-muted: #8892b0;
-    --accent-primary: #64ffda;
-    --accent-glow: rgba(100, 255, 218, 0.25);
+    --bg-canvas: #070e1c;
+    --bg-surface: #0b172a;
+    --bg-muted: #13253d;
+    --border-subtle: #1e3a5f;
+    --border-glow: #38bdf8;
+    --text-primary: #e0f2fe;
+    --text-muted: #7dd3fc;
+    --accent-primary: #38bdf8;
+    --accent-secondary: #f59e0b;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --theme-font-headline: 'Space Grotesk', sans-serif;
+    --theme-font-body: 'JetBrains Mono', monospace;
+    --theme-font-mono: 'JetBrains Mono', monospace;
   }
 
   /* 3. Obsidian Dark Theme */
@@ -255,32 +263,43 @@ html {
     --text-muted: #9ca3af;
     --accent-primary: #10b981;
     --accent-glow: rgba(16, 185, 129, 0.25);
+    --theme-font-headline: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-mono: 'JetBrains Mono', monospace;
   }
 
   /* 4. Crisp Paper (Light editorial) */
   [data-theme="paper"] {
     --bg-canvas: #fcfbf7;
     --bg-surface: #ffffff;
-    --bg-muted: #f3f1e9;
-    --border-subtle: #e2ded4;
+    --bg-muted: #f4f1ea;
+    --border-subtle: #e7e5e4;
     --border-glow: #0284c7;
-    --text-primary: #1a1a1a;
-    --text-muted: #57534e;
+    --text-primary: #1c1917;
+    --text-muted: #78716c;
     --accent-primary: #0284c7;
-    --accent-glow: rgba(2, 132, 199, 0.2);
+    --accent-secondary: #991b1b;
+    --accent-glow: rgba(2, 132, 199, 0.15);
+    --theme-font-headline: 'Newsreader', Georgia, serif;
+    --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-mono: 'JetBrains Mono', monospace;
   }
 
   /* 5. Terminal HUD (Phosphor monochrome CRT) */
   [data-theme="terminal"] {
-    --bg-canvas: #0c100c;
-    --bg-surface: #141c14;
-    --bg-muted: #1a261a;
-    --border-subtle: #1e381e;
+    --bg-canvas: #060907;
+    --bg-surface: #0a120c;
+    --bg-muted: #0f1a11;
+    --border-subtle: #17331b;
     --border-glow: #00ff66;
-    --text-primary: #52ff8f;
-    --text-muted: #2f9e57;
+    --text-primary: #00ff66;
+    --text-muted: #009933;
     --accent-primary: #00ff66;
-    --accent-glow: rgba(0, 255, 102, 0.3);
+    --accent-secondary: #ffb000;
+    --accent-glow: rgba(0, 255, 102, 0.45);
+    --theme-font-headline: 'VT323', monospace;
+    --theme-font-body: 'Chivo Mono', monospace;
+    --theme-font-mono: 'VT323', monospace;
   }
 
   /* 6. Wipeout AG-Racing Telemetry Theme (Light) */
@@ -330,9 +349,9 @@ html {
     --accent-primary: #64ffda;
     --accent-secondary: #38bdf8;
     --accent-glow: rgba(100, 255, 218, 0.25);
-    --theme-font-headline: 'Share Tech Mono', monospace;
-    --theme-font-body: 'Rajdhani', sans-serif;
-    --theme-font-mono: 'Share Tech Mono', monospace;
+    --theme-font-headline: 'Space Grotesk', sans-serif;
+    --theme-font-body: 'JetBrains Mono', monospace;
+    --theme-font-mono: 'JetBrains Mono', monospace;
   }
 
   /* 9. Tokyo Shinjuku Midnight */
@@ -390,10 +409,39 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--theme-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Atmospheric Thematic Enhancements */
+[data-theme="terminal"] h1,
+[data-theme="terminal"] h2,
+[data-theme="terminal"] h3,
+[data-theme="terminal"] h4,
+[data-theme="terminal"] .terminal-glow {
+  text-shadow: 0 0 6px var(--accent-glow, rgba(0, 255, 102, 0.45));
+}
+
+[data-theme="paper"] h1,
+[data-theme="paper"] h2,
+[data-theme="paper"] h3,
+[data-theme="paper"] .markdown-body h1,
+[data-theme="paper"] .markdown-body h2,
+[data-theme="paper"] .markdown-body h3 {
+  font-family: var(--theme-font-headline, Georgia, serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+[data-theme="blueprint"] .bg-\[var\(--bg-canvas\)\],
+[data-theme="blueprint_cad"] .bg-\[var\(--bg-canvas\)\] {
+  background-image: 
+    linear-gradient(to right, rgba(100, 255, 218, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 255, 218, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* Custom scrollbars adapted to active theme variables */
