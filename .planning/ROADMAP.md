@@ -72,7 +72,7 @@ See [.planning/milestones/v1.3-ROADMAP.md](milestones/v1.3-ROADMAP.md) for full 
 
 **Milestone Goal:** Transform `gsd-viz` from color-token switching into a true physical and morphological design system across all 11 themes with zero new runtime dependencies. Introduce responsive polygon cuts, razor-sharp twin-layer borders, skeuomorphic mechanical switches, and precision CAD calipers while strictly preventing layout shifts, visual clipping artifacts, and accessibility regressions.
 
-- [ ] **Phase 24: Morphological Token Engine & CSS Geometry Foundation** - Root data-geometry cascade, CSS custom properties, and zero-CLS spatial envelopes
+- [x] **Phase 24: Morphological Token Engine & CSS Geometry Foundation** - Root data-geometry cascade, CSS custom properties, and zero-CLS spatial envelopes
 - [ ] **Phase 25: Polymorphic Structural Primitives Suite** - Asymmetric cut tabs, twin-layer chamfer cards, 3D mechanical toggles, HUD frames, and callouts
 - [ ] **Phase 26: Telemetry Audio Engine Hardening & Tactile Synchronization** - Debounced Web Audio synthesis, 4-voice polyphony limit, and mechanical actuation synchronization
 - [ ] **Phase 27: Pervasive Shell & View-Mode Component Adoption** - Shell-wide primitive migration across header, drawers, telemetry bar, and modals with decoupled visual backgrounds

@@ -9,9 +9,9 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 ## Requirements
 
 ### 1. Geometry Architecture & Token Foundation (GEO)
-- [ ] **REQ-GEO-01**: Root `data-geometry` attribute (`standard`, `chamfered`, `technical`, `cad`) on `<html>` dynamically driven by active theme selection.
-- [ ] **REQ-GEO-02**: CSS custom properties for geometric cuts (`--theme-clip-cut`), border widths, safe padding slots, and corner brackets declared in `index.css`.
-- [ ] **REQ-GEO-03**: Spatial layout bounding envelopes (`h-14`, `h-10`) to guarantee zero Cumulative Layout Shift (CLS) when switching between disparate theme geometries.
+- [x] **REQ-GEO-01**: Root `data-geometry` attribute (`standard`, `chamfered`, `technical`, `cad`) on `<html>` dynamically driven by active theme selection.
+- [x] **REQ-GEO-02**: CSS custom properties for geometric cuts (`--theme-clip-cut`), border widths, safe padding slots, and corner brackets declared in `index.css`.
+- [x] **REQ-GEO-03**: Spatial layout bounding envelopes (`h-14`, `h-10`) to guarantee zero Cumulative Layout Shift (CLS) when switching between disparate theme geometries.
 
 ### 2. Polymorphic Component Primitives Suite (PRIM)
 - [ ] **REQ-PRIM-01**: Implement `PolygonTab` with asymmetric 45° cut angles, status notches, indicator pips, and responsive wrapping in `packages/web/src/components/ui/morph/`.
@@ -55,9 +55,9 @@ Transform `gsd-viz` from color-token switching into a true physical and morpholo
 
 | Requirement | Phase | Status |
 |:---|:---|:---:|
-| REQ-GEO-01 | Phase 24 | Pending |
-| REQ-GEO-02 | Phase 24 | Pending |
-| REQ-GEO-03 | Phase 24 | Pending |
+| REQ-GEO-01 | Phase 24 | Completed |
+| REQ-GEO-02 | Phase 24 | Completed |
+| REQ-GEO-03 | Phase 24 | Completed |
 | REQ-PRIM-01 | Phase 25 | Pending |
 | REQ-PRIM-02 | Phase 25 | Pending |
 | REQ-PRIM-03 | Phase 25 | Pending |
