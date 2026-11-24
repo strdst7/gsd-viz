@@ -745,3 +745,54 @@ body {
   color: #ffffff !important;
   box-shadow: 0 4px 12px rgba(255, 0, 30, 0.35);
 }
+
+
+/* ==========================================================================
+   Morphological Primitives CSS Utilities (Phase 25 / REQ-PRIM-01, REQ-PRIM-02)
+   ========================================================================== */
+
+/* Twin-layer outer border carrier */
+.morph-card-carrier {
+  position: relative;
+  background-color: var(--theme-border-color, var(--border-subtle));
+  padding: var(--theme-border-width, 1px);
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, padding 0.15s ease;
+}
+
+/* Twin-layer inner surface container */
+.morph-card-inner {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-surface);
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+/* Hazard warning diagonal stripes */
+.stripe-hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--wo-red, #ff001e),
+    var(--wo-red, #ff001e) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Accessible polygon focus pseudo-ring (WCAG 2.4.7 & 2.4.13) */
+.morph-focus-ring:focus-visible {
+  outline: none;
+  position: relative;
+}
+
+.morph-focus-ring:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  clip-path: inherit;
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-glow);
+  pointer-events: none;
+  z-index: 20;
+}
