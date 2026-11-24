@@ -156,7 +156,7 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
         {/* Center Main Viewport */}
         <main className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-canvas)] relative">
           {/* Universal View Mode Navigation Tabs */}
-          <div className="p-2 sm:px-4 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-sm z-10 overflow-x-auto">
+          <div className="h-10 min-h-[40px] max-h-10 px-2 sm:px-4 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 backdrop-blur-sm z-10 overflow-x-auto select-none">
             <ViewModeTabs activeView={activeView} onViewChange={setActiveView} />
           </div>
 

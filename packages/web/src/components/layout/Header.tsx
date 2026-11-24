@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
 
   return (
     <>
-      <header className="relative z-40 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150">
+      <header className="relative z-40 h-14 min-h-[3.5rem] max-h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur px-4 flex items-center justify-between select-none transition-colors duration-150 overflow-hidden">
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2">
             <BrandIcon variant="mark" size={32} className="h-8 w-8 shrink-0 drop-shadow-sm" />

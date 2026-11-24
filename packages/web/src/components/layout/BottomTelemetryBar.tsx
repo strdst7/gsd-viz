@@ -42,7 +42,7 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
     <footer
       role="contentinfo"
       aria-label="Universal Bottom Telemetry Bar"
-      className={`w-full py-1.5 px-4 z-30 select-none text-xs border-t transition-colors ${
+      className={`w-full h-10 min-h-[40px] max-h-10 px-4 z-30 select-none text-xs border-t transition-colors flex items-center ${
         isGeometric
           ? activeTheme === 'wipeout_dark'
             ? 'bg-[#12141a] border-white/20 text-white font-mono'

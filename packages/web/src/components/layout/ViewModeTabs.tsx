@@ -77,13 +77,13 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
     return (
       <nav
         aria-label="Geometric View Mode Navigation"
-        className={`w-full border-b select-none overflow-x-auto py-1 px-4 ${
+        className={`w-full h-8 flex items-center border-b select-none overflow-x-auto px-4 ${
           isWipeoutDark
             ? 'bg-[#0f1118] border-white/20 text-white'
             : 'bg-white border-black/20 text-black'
         } ${className}`}
       >
-        <div className="flex items-center space-x-1.5 min-w-max">
+        <div className="flex items-center space-x-1.5 min-w-max h-8">
           {TABS.map((tab) => {
             const isActive = activeView === tab.id;
             return (
@@ -92,7 +92,7 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
                 as="button"
                 cutSize={6}
                 onClick={() => handleTabClick(tab.id)}
-                className={`px-3 py-1 text-xs font-condensed font-bold tracking-wider uppercase transition-all cursor-pointer ${
+                className={`h-7 px-3 py-0 flex items-center text-xs font-condensed font-bold tracking-wider uppercase transition-all cursor-pointer ${
                   isActive
                     ? isWipeoutDark
                       ? 'bg-white text-black border-2 border-white shadow-md'
@@ -119,7 +119,7 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
     <div
       role="tablist"
       aria-label="View Mode Navigation"
-      className={`inline-flex items-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-1 text-xs gap-1 shadow-inner select-none ${className}`}
+      className={`h-8 inline-flex items-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-0.5 text-xs gap-1 shadow-inner select-none ${className}`}
     >
       {TABS.map((tab) => {
         const Icon = tab.icon;
@@ -133,7 +133,7 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
             tabIndex={0}
             type="button"
             onClick={() => handleTabClick(tab.id)}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer outline-none ${
+            className={`flex items-center space-x-1.5 h-7 px-2.5 py-0 rounded-lg font-medium transition-all cursor-pointer outline-none ${
               isActive
                 ? 'bg-[var(--accent-primary)] text-white shadow-sm font-semibold'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
