@@ -119,7 +119,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
   3. `paper` renders authentic editorial publication aesthetics with `Newsreader` serif headlines, warm ivory canvas, hairline dividers, and forensic audit stamps.
   4. `blueprint_cad` and `blueprint` render authentic ISO CAD drafting spec-sheet aesthetics with 24px precision grid, cyan drafting lines, crosshair calipers, and drawing title blocks.
   5. `wipeout_light`, `wipeout_dark`, and Tokyo themes adhere 100% to their AG-racing and neon origins.
-**Plans**: 3 plans
+**Plans**: 2 plans
 **UI hint**: yes
 
 ### Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes
@@ -130,7 +130,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
   1. All 6 new themes are fully registered in `theme-types.ts`, `THEMES`, `VALID_THEMES`, and the theme selector UI.
   2. Each new theme features complete CSS custom token definitions in `index.css` matching the color palette, fonts, and geometry of its sample file.
   3. Users can switch between all 17 themes seamlessly without runtime errors or missing CSS properties.
-**Plans**: 3 plans
+**Plans**: 2 plans
 **UI hint**: yes
 
 ### Phase 32: Bespoke Themed UI Controls & Tactile Elements
@@ -168,7 +168,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 3/3 | Completed | Nov 24, 2026 |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |
 | 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete    | 2026-11-25 |
-| 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 0/3 | Not Started | — |
+| 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 0/2 | Not Started | — |
 | 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 0/3 | Not Started | — |
 | 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 0/2 | Not Started | — |
 | 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | v1.5 | 0/2 | Not Started | — |
