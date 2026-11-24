@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, PlusCircle, AlertTriangle, Layers, ArrowDown, CornerDownRight } from 'lucide-react';
+import { X, PlusCircle, AlertTriangle, CornerDownRight } from 'lucide-react';
 import { mutatePhase } from '../../lib/workbench-api.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 import { ChamferCard } from '../ui/morph/index.ts';

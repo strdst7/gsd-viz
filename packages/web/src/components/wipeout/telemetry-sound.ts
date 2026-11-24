@@ -139,7 +139,7 @@ function getAudioContext(): AudioContext | null {
 /**
  * Enforces the 4-voice concurrency limit by stealing the oldest active voice with a 5ms exponential ramp (REQ-AUD-01, D-01).
  */
-function allocateVoiceSlot(ctx: AudioContext): void {
+function allocateVoiceSlot(_ctx: AudioContext): void {
   while (activeVoices.length >= MAX_POLYPHONY) {
     const oldest = activeVoices.shift();
     if (oldest) {

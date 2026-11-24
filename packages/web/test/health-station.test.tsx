@@ -1,6 +1,5 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { HealthBadge } from '../src/components/health/HealthBadge.tsx';
 import { HealthStationModal } from '../src/components/health/HealthStationModal.tsx';

@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   AlertOctagon,
   Info,
-  Wrench,
   CheckCircle2,
   Clock,
 } from 'lucide-react';
@@ -14,7 +13,6 @@ import {
   fetchHealthDiagnostics,
   executeHealthRemediation,
   type HealthReport,
-  type DiagnosticIssue,
 } from '../../lib/health-api.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 import { ChamferCard } from '../ui/morph/index.ts';

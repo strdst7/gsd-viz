@@ -24,7 +24,6 @@ import {
   CornerDownLeft,
   Terminal,
   Zap,
-  Copy,
   SlidersHorizontal,
 } from 'lucide-react';
 

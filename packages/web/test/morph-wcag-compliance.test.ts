@@ -8,8 +8,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   PolygonTab,
   MechanicalToggle,
-  ChamferCard,
-  HudFrame,
   DiagnosticCallout,
 } from '../src/components/ui/morph/index.ts';
 

@@ -7,6 +7,10 @@ export interface HudFrameProps extends React.HTMLAttributes<HTMLDivElement> {
   geometry?: ThemeGeometryType;
   title?: string;
   stamp?: string; // e.g. "SYS-DIAG: 0x4F"
+  label?: string;
+  telemetry?: string;
+  variant?: string;
+  showTicks?: boolean;
   brackets?: boolean;
   crosshairs?: boolean;
   grid?: boolean;
@@ -19,6 +23,10 @@ export const HudFrame: React.FC<HudFrameProps> = ({
   geometry,
   title,
   stamp,
+  label,
+  telemetry,
+  variant,
+  showTicks,
   brackets = true,
   crosshairs = false,
   grid = false,
@@ -30,6 +38,8 @@ export const HudFrame: React.FC<HudFrameProps> = ({
   const activeTheme = useProjectStore((s) => s.activeTheme);
   const activeGeometry = geometry || getThemeGeometry(activeTheme);
   const isTechnicalOrCad = activeGeometry === 'technical' || activeGeometry === 'cad';
+  const displayTitle = title || label;
+  const displayStamp = stamp || telemetry;
 
   return (
     <div
@@ -72,16 +82,16 @@ export const HudFrame: React.FC<HudFrameProps> = ({
       )}
 
       {/* Header telemetry band */}
-      {(title || stamp) && (
+      {(displayTitle || displayStamp) && (
         <div className="flex items-center justify-between px-3 py-1 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 text-xs select-none">
-          {title && (
+          {displayTitle && (
             <span className="font-mono font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              {title}
+              {displayTitle}
             </span>
           )}
-          {stamp && (
+          {displayStamp && (
             <span className="font-mono text-[9px] uppercase tracking-widest text-[var(--accent-primary)] opacity-90 ml-auto">
-              {stamp}
+              {displayStamp}
             </span>
           )}
         </div>

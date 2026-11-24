@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, ShieldCheck, AlertTriangle, AlertOctagon } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, AlertOctagon } from 'lucide-react';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 
 export interface HealthBadgeProps {

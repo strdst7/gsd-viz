@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   fetchProvenanceFeed,
-  type ProvenanceEvent,
   type HarnessType,
   type ProvenanceFeedResponse,
 } from '../../lib/provenance-api.ts';
@@ -11,11 +10,6 @@ import {
   GitCommit,
   RefreshCw,
   Search,
-  Filter,
-  Calendar,
-  Layers,
-  ArrowRight,
-  ShieldAlert,
 } from 'lucide-react';
 
 export const FlightRecorderView: React.FC = () => {

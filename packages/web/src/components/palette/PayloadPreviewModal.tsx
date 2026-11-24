@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Copy, Check, Terminal, Play, Sliders } from 'lucide-react';
+import { X, Copy, Check, Terminal } from 'lucide-react';
 import type { ActionItem } from '../../lib/actions-api.ts';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 

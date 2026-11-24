@@ -15,12 +15,7 @@ import {
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 import {
   X,
-  Sparkles,
-  Layers,
   Compass,
-  Cpu,
-  Activity,
-  Sliders,
   CheckCircle2,
 } from 'lucide-react';
 
@@ -44,7 +39,6 @@ export const GeometryPreviewStation: React.FC<GeometryPreviewStationProps> = ({
   const [mainPower, setMainPower] = useState<boolean>(true);
   const [auxRelay, setAuxRelay] = useState<boolean>(false);
   const [caliperLock, setCaliperLock] = useState<boolean>(true);
-  const [activeLed, setActiveLed] = useState<'emerald' | 'amber' | 'ruby'>('emerald');
 
   if (!isOpen) return null;
 
@@ -65,7 +59,7 @@ export const GeometryPreviewStation: React.FC<GeometryPreviewStationProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="preview-station-title"
-      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in select-none"
+      className={`fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in select-none ${className}`}
     >
       <div className="relative w-full max-w-4xl flex flex-col max-h-[90vh] text-[var(--text-primary)] shadow-2xl">
         {/* Decoupled Background Visual Shell */}
