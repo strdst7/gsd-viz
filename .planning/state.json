@@ -1,12 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.2 — (Pending Definition)",
+  "milestone": "v1.3 — Poly-Harness Command Center, Health Station & Workflow Bridge",
   "phases": [],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-11-24T04:08:10.199Z"
+  "updated_at": "2026-11-24T08:09:20.081Z"
 }

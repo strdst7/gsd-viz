@@ -1,5 +1,14 @@
 # Milestones
 
+## v1.3 v1.3 (Shipped: 2026-11-24)
+
+**Phases completed:** 4 phases, 8 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v1.0 — Initial Release (Shipped: 2026-11-10)
 
 - **Status:** Complete (Verified)
