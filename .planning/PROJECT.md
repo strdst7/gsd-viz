@@ -11,7 +11,18 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 ## Current State
 
 - **Latest Shipped Version:** v1.4 Morphological Theme Engine & Structural Component Geometry (Shipped 2026-11-24)
-- **Active Milestone:** Completed (Ready for v1.5 Milestone Definition)
+- **Active Milestone:** v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine (In Planning)
+
+## Current Milestone: v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine
+
+**Goal:** Transform the visual styles and component geometries across gsd-viz so every theme authentically embodies its namesake and origin from `sample_themes`, featuring custom shapes, authentic typography, textured surfaces, specialized controls, and expanded theme definitions.
+
+**Target features:**
+- Morphological Geometry Profiles expansion (CRT scanlines/glow, Cyber notches, Editorial serif/stamps, SGI 3D bevels, Imperial monolithic chamfers, Dieter Rams tactile appliances)
+- Authentic theme styling for existing themes (Cyberpunk, Terminal CRT, Crisp Paper, Obsidian, Blueprint CAD, Wipeout, Tokyo)
+- Six new authentic themes sourced directly from `sample_themes` (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`)
+- Bespoke themed UI controls (VU meters, rotary knobs, CRT scanline toggles, mechanical rocker switches, audit stamps)
+- Interactive Theme Preview Station upgrade with live morphology controls and WCAG AA contrast verification
 
 ## Milestone History
 
