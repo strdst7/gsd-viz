@@ -29,10 +29,10 @@ Transform the visual appearance and structural component geometries across `gsd-
 - [x] **REQ-THEME-06**: Implement `plc_factory` theme from `japanese_industrial_plc_factory_hmi_simulator.html` with industrial grey/beige casing, membrane buttons, segmented LCD displays, yellow/black hazard stripes, and `Teko` / `Noto Sans JP`.
 
 ### 4. Bespoke Themed UI Controls & Tactile Elements (CTRL)
-- [ ] **REQ-CTRL-01**: Implement `AnalogMeter` / `VuMeter` component with dynamic needle deflection and peak LED bars for audio and telemetry themes.
-- [ ] **REQ-CTRL-02**: Implement `AuditStampBadge` component with rotated border ink/wax stamps ("CONFIDENTIAL", "AUDITED", "PASSED") for editorial and paper themes.
-- [ ] **REQ-CTRL-03**: Implement `ChevronTicker` / `StatusTrack` component for military and imperial bridge tactical consoles.
-- [ ] **REQ-CTRL-04**: Implement `SpeakerGrille` & `RockerSwitch` tactile components for Dieter Rams appliance styling.
+- [x] **REQ-CTRL-01**: Implement `AnalogMeter` / `VuMeter` component with dynamic needle deflection and peak LED bars for audio and telemetry themes.
+- [x] **REQ-CTRL-02**: Implement `AuditStampBadge` component with rotated border ink/wax stamps ("CONFIDENTIAL", "AUDITED", "PASSED") for editorial and paper themes.
+- [x] **REQ-CTRL-03**: Implement `ChevronTicker` / `StatusTrack` component for military and imperial bridge tactical consoles.
+- [x] **REQ-CTRL-04**: Implement `SpeakerGrille` & `RockerSwitch` tactile components for Dieter Rams appliance styling.
 
 ### 5. Geometry & Theme Preview Station Upgrade & Verification (PREV)
 - [ ] **REQ-PREV-01**: Upgrade `GeometryPreviewStation` and `ThemeSelector` to showcase all 17 authentic themes and their respective morphology types with interactive controls.
