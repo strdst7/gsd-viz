@@ -21,12 +21,12 @@ Transform the visual appearance and structural component geometries across `gsd-
 - [x] **REQ-STYLE-05**: Refactor `wipeout_light`, `wipeout_dark`, and Tokyo themes (`tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`) with bespoke angled chamfers, high-contrast racing telemetry badges, and neon radiance.
 
 ### 3. New Authentic Themes Sourced from Sample Themes (THEME)
-- [ ] **REQ-THEME-01**: Implement `imperial_bridge` theme from `imperial_bridge_tactical_console.html` with monolithic 40px asymmetric chamfers, stark gloss black & clinical white, blood-red illuminated tracks, repeating chevron tickers (`▲▼▲▼▲▼`), and `Orbitron` / `Share Tech Mono`.
-- [ ] **REQ-THEME-02**: Implement `sgi_irix` theme from `irix_6_5_4dwm_unix_workstation_simulator.html` with classic 90s SGI Indigo/O2 Motif 4Dwm 3D beveled borders, copper/teal palette, and `IBM Plex Sans` / `Chivo Mono`.
-- [ ] **REQ-THEME-03**: Implement `dieter_rams` theme from `neo-brutalist-dieter-rams.html` with soft matte beige & black surfaces, signal orange (`#eb8008`) physical accents, circular perforated speaker grilles, and `Plus Jakarta Sans`.
-- [ ] **REQ-THEME-04**: Implement `scada_defense` theme from `strategic_defense_telemetry_scada_command_console.html` with DEFCON status matrix, hexagonal radar displays, bunker military telemetry, and `Chakra Petch` / `Orbitron`.
-- [ ] **REQ-THEME-05**: Implement `analog_audio` theme from `analog_audio_mastering_tape_deck_simulator.html` with dark gunmetal faceplates, warm amber glowing bulb backlights, analog needle meters, and `Playfair Display` / `Chivo Mono`.
-- [ ] **REQ-THEME-06**: Implement `plc_factory` theme from `japanese_industrial_plc_factory_hmi_simulator.html` with industrial grey/beige casing, membrane buttons, segmented LCD displays, yellow/black hazard stripes, and `Teko` / `Noto Sans JP`.
+- [x] **REQ-THEME-01**: Implement `imperial_bridge` theme from `imperial_bridge_tactical_console.html` with monolithic 40px asymmetric chamfers, stark gloss black & clinical white, blood-red illuminated tracks, repeating chevron tickers (`▲▼▲▼▲▼`), and `Orbitron` / `Share Tech Mono`.
+- [x] **REQ-THEME-02**: Implement `sgi_irix` theme from `irix_6_5_4dwm_unix_workstation_simulator.html` with classic 90s SGI Indigo/O2 Motif 4Dwm 3D beveled borders, copper/teal palette, and `IBM Plex Sans` / `Chivo Mono`.
+- [x] **REQ-THEME-03**: Implement `dieter_rams` theme from `neo-brutalist-dieter-rams.html` with soft matte beige & black surfaces, signal orange (`#eb8008`) physical accents, circular perforated speaker grilles, and `Plus Jakarta Sans`.
+- [x] **REQ-THEME-04**: Implement `scada_defense` theme from `strategic_defense_telemetry_scada_command_console.html` with DEFCON status matrix, hexagonal radar displays, bunker military telemetry, and `Chakra Petch` / `Orbitron`.
+- [x] **REQ-THEME-05**: Implement `analog_audio` theme from `analog_audio_mastering_tape_deck_simulator.html` with dark gunmetal faceplates, warm amber glowing bulb backlights, analog needle meters, and `Playfair Display` / `Chivo Mono`.
+- [x] **REQ-THEME-06**: Implement `plc_factory` theme from `japanese_industrial_plc_factory_hmi_simulator.html` with industrial grey/beige casing, membrane buttons, segmented LCD displays, yellow/black hazard stripes, and `Teko` / `Noto Sans JP`.
 
 ### 4. Bespoke Themed UI Controls & Tactile Elements (CTRL)
 - [ ] **REQ-CTRL-01**: Implement `AnalogMeter` / `VuMeter` component with dynamic needle deflection and peak LED bars for audio and telemetry themes.
