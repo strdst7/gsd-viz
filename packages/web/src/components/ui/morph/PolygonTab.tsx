@@ -15,7 +15,21 @@ export interface PolygonTabProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   children?: React.ReactNode;
 }
 
-export function computeTabPolygon(cutCorner: 'top-right' | 'bottom-right', cutSize: number): string {
+export function computeTabPolygon(
+  cutCorner: 'top-right' | 'bottom-right',
+  cutSize: number,
+  geometry?: ThemeGeometryType
+): string | null {
+  if (geometry === 'cyberpunk') {
+    return 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))';
+  }
+
+  if (geometry === 'monolithic') {
+    return 'polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px)';
+  }
+
+  if (geometry && geometry !== 'chamfered') return null;
+
   const c = Math.max(4, Math.min(16, cutSize));
   if (cutCorner === 'top-right') {
     return `polygon(0 0, calc(100% - ${c}px) 0, 100% ${c}px, 100% 100%, 0 100%)`;
@@ -43,8 +57,8 @@ export const PolygonTab: React.FC<PolygonTabProps> = ({
       ? useProjectStore.getState().activeTheme
       : useProjectStore((s) => s.activeTheme);
   const activeGeometry = geometry || getThemeGeometry(activeTheme);
-  const isChamfered = activeGeometry === 'chamfered';
-  const polygon = isChamfered ? computeTabPolygon(cutCorner, cutSize) : null;
+
+  const polygon = computeTabPolygon(cutCorner, cutSize, activeGeometry);
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -58,11 +72,29 @@ export const PolygonTab: React.FC<PolygonTabProps> = ({
   const baseClasses =
     'h-8 min-h-[32px] max-h-8 inline-flex items-center px-3 py-0 text-xs font-medium select-none transition-all duration-150 cursor-pointer morph-focus-ring relative';
 
-  const stateClasses = active
+  let stateClasses = active
     ? 'bg-[var(--accent-primary)] text-white font-semibold shadow-sm border border-[var(--accent-primary)]'
     : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] border border-[var(--border-subtle)]';
 
-  const shapeClasses = isChamfered ? 'rounded-none' : 'rounded-lg';
+  let shapeClasses = 'rounded-lg';
+  if (activeGeometry === 'motif') {
+    shapeClasses = 'rounded-none border-t-[#7899b8] border-l-[#7899b8] border-b-[#203040] border-r-[#203040] shadow-sm';
+    stateClasses = active
+      ? 'bg-[var(--accent-primary)] text-white font-semibold border-b-[#7899b8] border-r-[#7899b8] border-t-[#203040] border-l-[#203040]'
+      : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border-t-[#7899b8] border-l-[#7899b8] border-b-[#203040] border-r-[#203040]';
+  } else if (
+    activeGeometry === 'chamfered' ||
+    activeGeometry === 'cyberpunk' ||
+    activeGeometry === 'monolithic' ||
+    activeGeometry === 'technical' ||
+    activeGeometry === 'cad' ||
+    activeGeometry === 'crt' ||
+    activeGeometry === 'editorial'
+  ) {
+    shapeClasses = 'rounded-none';
+  } else if (activeGeometry === 'tactile') {
+    shapeClasses = 'rounded-sm';
+  }
 
   return (
     <button

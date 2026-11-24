@@ -37,19 +37,22 @@ export const HudFrame: React.FC<HudFrameProps> = ({
 }) => {
   const activeTheme = useProjectStore((s) => s.activeTheme);
   const activeGeometry = geometry || getThemeGeometry(activeTheme);
-  const isTechnicalOrCad = activeGeometry === 'technical' || activeGeometry === 'cad';
+  const isTechnicalOrCadOrCrt =
+    activeGeometry === 'technical' || activeGeometry === 'cad' || activeGeometry === 'crt';
   const displayTitle = title || label;
   const displayStamp = stamp || telemetry;
 
   return (
     <div
       className={`relative bg-[var(--bg-surface)] border border-[var(--border-subtle)] transition-colors ${
-        grid && activeGeometry === 'cad' ? 'bg-[linear-gradient(to_right,rgba(100,255,218,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(100,255,218,0.05)_1px,transparent_1px)] [background-size:24px_24px]' : ''
+        grid && activeGeometry === 'cad'
+          ? 'bg-[linear-gradient(to_right,rgba(100,255,218,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(100,255,218,0.05)_1px,transparent_1px)] [background-size:24px_24px]'
+          : ''
       } ${className}`}
       {...rest}
     >
       {/* Precision corner targeting brackets (┌ and ┘) */}
-      {brackets && isTechnicalOrCad && (
+      {brackets && isTechnicalOrCadOrCrt && (
         <>
           <div
             aria-hidden="true"
@@ -75,10 +78,18 @@ export const HudFrame: React.FC<HudFrameProps> = ({
       )}
 
       {/* Cad Crosshairs targeting reticle in corner */}
-      {crosshairs && isTechnicalOrCad && (
+      {crosshairs && (activeGeometry === 'cad' || activeGeometry === 'technical') && (
         <div aria-hidden="true" className="absolute top-1 right-1 z-10 opacity-75">
           <CadCrosshairs size={20} ticks={false} />
         </div>
+      )}
+
+      {/* CRT scanlines raster simulation */}
+      {activeGeometry === 'crt' && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.12)_0px,rgba(0,0,0,0.12)_1px,transparent_1px,transparent_2px)] opacity-60 z-10"
+        />
       )}
 
       {/* Header telemetry band */}
@@ -98,7 +109,7 @@ export const HudFrame: React.FC<HudFrameProps> = ({
       )}
 
       {/* Main frame content */}
-      <div className="relative z-0 p-3">{children}</div>
+      <div className="p-3 relative z-0">{children}</div>
     </div>
   );
 };
