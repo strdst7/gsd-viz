@@ -7,7 +7,10 @@ export type AppTheme =
   | 'terminal'
   | 'wipeout'
   | 'wipeout_light'
-  | 'wipeout_dark';
+  | 'wipeout_dark'
+  | 'tokyo_shinjuku'
+  | 'tokyo_akihabara'
+  | 'tokyo_ginza';
 
 export interface ThemeDefinition {
   id: AppTheme;
@@ -110,17 +113,60 @@ export const THEMES: ThemeDefinition[] = [
     fontBody: 'Rajdhani',
     fontMono: 'Share Tech Mono',
   },
+  {
+    id: 'tokyo_shinjuku',
+    name: 'Tokyo Shinjuku Midnight',
+    description: 'Deep midnight violet cyberpunk canvas with hot magenta and electric cyan neon radiance',
+    previewColor: '#080811',
+    accentColor: '#ff007f',
+    surfaceColor: '#14142b',
+    isDark: true,
+    geometry: 'chamfered',
+    fontHeadline: 'Barlow Condensed',
+    fontBody: 'Rajdhani',
+    fontMono: 'Share Tech Mono',
+  },
+  {
+    id: 'tokyo_akihabara',
+    name: 'Tokyo Akihabara High-Voltage',
+    description: 'Electric otaku grid with high-voltage neon lime, vibrant cyber purple, and yellow diagnostics',
+    previewColor: '#05050a',
+    accentColor: '#00ff66',
+    surfaceColor: '#0f0f18',
+    isDark: true,
+    geometry: 'chamfered',
+    fontHeadline: 'Barlow Condensed',
+    fontBody: 'Rajdhani',
+    fontMono: 'Share Tech Mono',
+  },
+  {
+    id: 'tokyo_ginza',
+    name: 'Tokyo Neo-Ginza Noir',
+    description: 'Ultra-luxurious dark obsidian surfaces, razor-sharp laser crimson borders, and ice blue illumination',
+    previewColor: '#0a0a10',
+    accentColor: '#ff1744',
+    surfaceColor: '#161624',
+    isDark: true,
+    geometry: 'chamfered',
+    fontHeadline: 'Barlow Condensed',
+    fontBody: 'Rajdhani',
+    fontMono: 'Share Tech Mono',
+  },
 ];
 
 export const VALID_THEMES: ReadonlySet<string> = new Set<string>([
   'cyberpunk',
   'blueprint',
+  'blueprint_cad',
   'obsidian',
   'paper',
   'terminal',
   'wipeout',
   'wipeout_light',
   'wipeout_dark',
+  'tokyo_shinjuku',
+  'tokyo_akihabara',
+  'tokyo_ginza',
 ]);
 
 export function isValidTheme(theme: unknown): theme is AppTheme {

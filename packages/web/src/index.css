@@ -171,6 +171,75 @@
     --theme-font-body: 'Rajdhani', sans-serif;
     --theme-font-mono: 'Share Tech Mono', monospace;
   }
+
+  /* 9. Tokyo Shinjuku Midnight */
+  [data-theme="tokyo_shinjuku"] {
+    --bg-canvas: #080811;
+    --bg-surface: #14142b;
+    --bg-muted: #1c1c38;
+    --border-subtle: #2b2b54;
+    --border-glow: #ff007f;
+    --text-primary: #ffffff;
+    --text-muted: #d1d5db;
+    --accent-primary: #ff007f;
+    --accent-secondary: #00f5ff;
+    --accent-glow: rgba(255, 0, 127, 0.35);
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: #ff007f;
+    --theme-bracket-display: block;
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 10. Tokyo Akihabara High-Voltage */
+  [data-theme="tokyo_akihabara"] {
+    --bg-canvas: #05050a;
+    --bg-surface: #0f0f18;
+    --bg-muted: #171724;
+    --border-subtle: #242438;
+    --border-glow: #00ff66;
+    --text-primary: #ffffff;
+    --text-muted: #d1d5db;
+    --accent-primary: #00ff66;
+    --accent-secondary: #9900ff;
+    --accent-glow: rgba(0, 255, 102, 0.35);
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: #00ff66;
+    --theme-bracket-display: block;
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 11. Tokyo Neo-Ginza Noir */
+  [data-theme="tokyo_ginza"] {
+    --bg-canvas: #0a0a10;
+    --bg-surface: #161624;
+    --bg-muted: #202034;
+    --border-subtle: #2e2e4a;
+    --border-glow: #ff1744;
+    --text-primary: #ffffff;
+    --text-muted: #cbd5e1;
+    --accent-primary: #ff1744;
+    --accent-secondary: #00e5ff;
+    --accent-glow: rgba(255, 23, 68, 0.35);
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: #ff1744;
+    --theme-bracket-display: block;
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
 }
 
 body {
