@@ -1,17 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
 import { PlanCard } from './PlanCard.tsx';
-import { GraphCanvas } from '../graph/GraphCanvas.tsx';
-import { KanbanBoard } from '../temporal/kanban/KanbanBoard.tsx';
-import { GanttChart } from '../temporal/gantt/GanttChart.tsx';
-import { WorkloadMatrix } from '../temporal/workload/WorkloadMatrix.tsx';
-import { ProjectTreeView } from '../views/tree/ProjectTreeView.tsx';
-import { ProjectListView } from '../views/list/ProjectListView.tsx';
-import { MacroGraphCanvas } from '../graph/macro/MacroGraphCanvas.tsx';
-import { SpatialUniverseView } from '../graph3d/SpatialUniverseView.tsx';
-import { ViewModeTabs, type ViewMode } from '../layout/ViewModeTabs.tsx';
 import { Target, CheckCircle2, ShieldCheck, ListChecks, FileCode } from 'lucide-react';
-import { getPlanDocumentPath, getPhaseContextDocumentPath } from '../../utils/plan-path.ts';
+import { getPhaseContextDocumentPath } from '../../utils/plan-path.ts';
 
 export const PhaseDashboard: React.FC = () => {
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
@@ -31,11 +22,9 @@ export const PhaseDashboard: React.FC = () => {
     );
   }, [projectSnapshot?.phases, selectedPhaseId]);
 
-  const [viewMode, setViewMode] = useState<ViewMode>('graph');
-
   if (!activePhase) {
     return (
-      <div className="flex-1 flex items-center justify-center p-8 text-slate-400">
+      <div className="h-full w-full flex items-center justify-center p-8 text-slate-400">
         <div className="text-center space-y-2">
           <FileCode className="h-10 w-10 mx-auto text-slate-600" />
           <p className="text-sm">No Phase selected or found.</p>
@@ -53,7 +42,7 @@ export const PhaseDashboard: React.FC = () => {
   const isReadMode = uxMode === 'read';
 
   return (
-    <div className="flex-1 overflow-y-auto transition-all duration-200 p-6 space-y-6">
+    <div className="h-full w-full overflow-y-auto transition-all duration-200 p-6 space-y-6">
       {/* Active Phase Header Banner */}
       <div
         className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md transition-all duration-200 p-5 sm:p-6 space-y-4"
@@ -163,128 +152,61 @@ export const PhaseDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Main View Area with Global ViewModeTabs */}
+      {/* Plan Cards Grid Section */}
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h3 className="text-base font-semibold text-white flex items-center gap-2">
-              <ListChecks className="h-4 w-4 text-cyan-400" />
-              Phase Management View
+            <h3 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <ListChecks className="h-4 w-4 text-[var(--accent-primary)]" />
+              Plan Cards ({plans.length})
             </h3>
-            <span className="text-xs text-slate-400 font-mono hidden sm:inline">
+            <span className="text-xs text-[var(--text-muted)] font-mono hidden sm:inline">
               {completedPlans} of {plans.length} plans completed
             </span>
           </div>
-
-          {/* Global View Navigation Switcher */}
-          <ViewModeTabs activeView={viewMode} onViewChange={setViewMode} />
         </div>
 
         {plans.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-slate-500 text-sm">
+          <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-[var(--text-muted)] text-sm">
             No plan files discovered for this phase yet.
           </div>
         ) : (
-          <div className="transition-all duration-150">
-            {viewMode === 'graph' && (
-              <div className="h-[520px] w-full rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden relative shadow-inner">
-                <GraphCanvas
-                  phase={activePhase}
-                  onNodeSelect={(plan) => {
-                    const pathGuess = getPlanDocumentPath(plan.phase, plan.id);
-                    openDocument(pathGuess);
-                  }}
-                />
-              </div>
-            )}
-
-            {viewMode === '3d' && (
-              <div className="h-[650px] w-full rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden relative shadow-inner">
-                <SpatialUniverseView />
-              </div>
-            )}
-
-            {viewMode === 'macro' && (
-              <div className="h-[650px] w-full rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden relative shadow-inner">
-                <MacroGraphCanvas />
-              </div>
-            )}
-
-            {viewMode === 'grid' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {plans.map((plan) => (
-                  <PlanCard key={plan.id} plan={plan} />
-                ))}
-              </div>
-            )}
-
-            {viewMode === 'kanban' && (
-              <div className="h-[620px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
-                <KanbanBoard />
-              </div>
-            )}
-
-            {viewMode === 'gantt' && (
-              <div className="h-[620px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
-                <GanttChart
-                  phase={activePhase}
-                  onSelectPlan={(planId) => {
-                    const path = getPlanDocumentPath(activePhase.slug, planId);
-                    openDocument(path);
-                  }}
-                />
-              </div>
-            )}
-
-            {viewMode === 'workload' && (
-              <div className="min-h-[520px] w-full rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
-                <WorkloadMatrix plans={plans} />
-              </div>
-            )}
-
-            {viewMode === 'tree' && (
-              <div className="min-h-[520px] w-full">
-                <ProjectTreeView />
-              </div>
-            )}
-
-            {viewMode === 'list' && (
-              <div className="min-h-[520px] w-full">
-                <ProjectListView />
-              </div>
-            )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {plans.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} />
+            ))}
           </div>
         )}
       </div>
 
       {/* Project-wide decisions and blockers overview */}
       {projectSnapshot?.state && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/40 space-y-2">
-            <h4 className="text-xs uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[var(--border-subtle)]">
+          <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 space-y-2">
+            <h4 className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               Recent Decisions
             </h4>
             {projectSnapshot.state.decisions?.length > 0 ? (
-              <ul className="space-y-1 text-xs text-slate-300">
+              <ul className="space-y-1 text-xs text-[var(--text-primary)]">
                 {projectSnapshot.state.decisions.slice(-3).map((d, i) => (
-                  <li key={i} className="line-clamp-1 font-mono text-[11px] text-slate-400">
+                  <li key={i} className="line-clamp-1 font-mono text-[11px] text-[var(--text-muted)]">
                     • {d}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-slate-500 italic">No decisions recorded yet.</p>
+              <p className="text-xs text-[var(--text-muted)] italic">No decisions recorded yet.</p>
             )}
           </div>
 
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/40 space-y-2">
-            <h4 className="text-xs uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5">
+          <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 space-y-2">
+            <h4 className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
               Active Blockers
             </h4>
             {projectSnapshot.state.blockers?.length > 0 ? (
-              <ul className="space-y-1 text-xs text-rose-300">
+              <ul className="space-y-1 text-xs text-rose-400">
                 {projectSnapshot.state.blockers.map((b, i) => (
                   <li key={i} className="line-clamp-1 font-mono text-[11px]">
                     • {b}
