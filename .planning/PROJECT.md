@@ -10,38 +10,47 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 ## Current State
 
-- **Latest Shipped Version:** v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine (Shipped 2026-11-24)
-- **Active Milestone:** v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge (In Planning)
+- **Latest Shipped Version:** v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge (Shipped 2026-11-24)
+- **Active Milestone:** v1.4 Morphological Theme Engine & Structural Component Geometry (In Planning)
 
-## Milestone v1.3: Poly-Harness Command Center, Health Station & Workflow Bridge
+## Current Milestone: v1.4 Morphological Theme Engine & Structural Component Geometry
 
-### Goal
-Empower developers working across heterogeneous AI harnesses (Antigravity, Claude Code, OpenCode, Pi, Ilmucode, etc.) to monitor health, audit agent provenance, run deterministic GSD lifecycle operations, and seamlessly copy ready-to-execute workflow payloads without violating desktop agent sandboxes or risking account restrictions.
+**Goal:** Advance beyond CSS color tokens into a physical/morphological theme architecture—delivering distinct structural component geometry (asymmetric cut tabs, chamfered cards, dynamic HUD corner brackets, and mechanical switch controls) across all themes.
 
-### Scope & Core Capabilities
-1. **GSD Health Station & Diagnostics (Powered by `gsd-tools check`)**:
-   - Dedicated integrity panel running deterministic checks (schema drift, codebase/context drift, gap analysis, orphan plan detection).
-   - Real-time Health Index scoring and 1-click deterministic repairs.
-2. **Contextual Action Palette & 1-Click Payload Bridge**:
-   - Context-aware action recommendations based on `gsd-tools smart-entry` and live phase state.
-   - Interactive command launcher that prepares exact slash commands and prompt payloads with 1-click clipboard copy and audio-visual confirmation.
-3. **Multi-Harness Flight Recorder & Git Provenance**:
-   - Inspects git history and phase metadata to identify and display which agent harness (Antigravity, OpenCode, Pi, etc.) executed which commits, plans, and phases.
-   - Chronological agent flight log integrated into the UI.
-4. **Visual Phase & Milestone Workbench**:
-   - Deterministic phase management UI (add, insert, complete, renumber) calling `gsd-tools` backend APIs with instant live SSE reflection.
+**Target features:**
+- Morphological Geometry Token & CSS Architecture (`standard`, `chamfered`, `technical`, `cad`)
+- Structural Primitives & Cutout UI Components (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`)
+- Pervasive View & Navigation Adoption (Header tabs, Drawer, Status bar, Modals)
+- Theme Customizer / Geometry Preview Station
 
 ---
 
-## Future Milestone Considerations (v1.4 Candidate Ideas)
+## Future Milestone Considerations (v1.5 Candidate Ideas)
 
-1. **Morphological / Physical Geometric Theme Engine**:
-   - Advanced theme engine extending beyond CSS color tokens to physically alter element geometry and structural representation (e.g. customized button shapes, asymmetric polygon tabs, dynamic HUD brackets, chamfered cards, and mechanical switch controls across all themes similar to the Wipeout design system).
-2. **Real-time Team Collaboration Broadcast**:
+1. **Real-time Team Collaboration Broadcast**:
    - Multi-user presence, remote cursor indicators, and live broadcast of phase comments/annotations via WebSocket/SSE.
+2. **Dynamic Canvas Zoom & Minimap Engine**:
+   - Hardware-accelerated minimap viewport navigation for dense 2D plan and macro graphs.
 
 ## Context
 
 - Visualizes projects structured under `@opengsd/gsd-core` conventions.
 - Works either as a containerized app mounted to any repository or as a standalone server running adjacent to `gsd-core`.
 - High standard of UI craft (Operate mode: density, immediate scanability, keyboard accessibility, 150-250ms feedback transitions).
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
