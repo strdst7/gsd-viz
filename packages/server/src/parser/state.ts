@@ -3,6 +3,8 @@ import { parseFrontmatter } from './frontmatter.js';
 
 interface RawStateFrontmatter {
   gsd_state_version?: string;
+  milestone?: string;
+  milestone_name?: string;
   status?: string;
   progress?: {
     total_phases?: number;
@@ -74,9 +76,26 @@ export function parseState(rawContent: string): ProjectState {
     }
   }
 
+  // Extract body milestone if present
+  let milestone = data.milestone;
+  let milestone_name = data.milestone_name;
+  if (!milestone) {
+    const fmMilestoneMatch = content.match(/^milestone:\s*["']?([^"'\r\n]+)["']?/m);
+    if (fmMilestoneMatch) {
+      milestone = fmMilestoneMatch[1].trim();
+    } else {
+      const bodyMilestoneMatch = content.match(/(?:\*\*Current\s*milestone:\*\*|##\s*Current\s*Milestone|Milestone:)\s*([^\r\n*]+)/i);
+      if (bodyMilestoneMatch) {
+        milestone = bodyMilestoneMatch[1].trim();
+      }
+    }
+  }
+
   return {
     activePhase,
     activePlan,
+    milestone,
+    milestone_name,
     currentPosition,
     decisions,
     blockers,

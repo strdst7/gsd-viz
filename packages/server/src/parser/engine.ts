@@ -104,7 +104,11 @@ export class PlanningParserEngine {
     ).length;
 
     // Discover and parse all phase directories and plans
-    const phases = await this.discoverAndParsePhases(phasesDirPath, roadmapData.phases);
+    const phases = await this.discoverAndParsePhases(
+      phasesDirPath,
+      roadmapData.phases,
+      stateData.activePhase
+    );
 
     // Update phase/plan counts if not already present
     if (stateData.metrics.totalPhases === 0) {
@@ -132,8 +136,8 @@ export class PlanningParserEngine {
       // Fallback to directory name
     }
 
-    // Discover milestones from .planning/MILESTONES.md, .planning/milestones/ and active ROADMAP.md
-    const milestones = await this.discoverMilestones(roadmapData, phases);
+    // Discover milestones from .planning/MILESTONES.md, .planning/milestones/, active ROADMAP.md, and STATE.md
+    const milestones = await this.discoverMilestones(roadmapData, phases, stateData);
 
     return {
       workspaceRoot: this.workspaceRoot,
@@ -150,8 +154,14 @@ export class PlanningParserEngine {
    * Discovers and structures historical/archived milestones alongside the active milestone.
    */
   private async discoverMilestones(
-    activeRoadmap: { name: string; phases: Phase[] },
-    allPhases: Phase[]
+    activeRoadmap: {
+      name: string;
+      activeMilestone?: { id: string; name: string; version?: string; status: any };
+      milestoneEntries?: Array<{ id: string; name: string; version?: string; status: any }>;
+      phases: Phase[];
+    },
+    allPhases: Phase[],
+    stateData?: { milestone?: string; milestone_name?: string }
   ): Promise<any[]> {
     const milestones: any[] = [];
     const phasesByNumber = new Map<string | number, Phase>();
@@ -214,6 +224,7 @@ export class PlanningParserEngine {
           if (rawArchived) {
             const parsedArchived = parseRoadmap(rawArchived);
             mPhases = parsedArchived.phases.map((p) => {
+              // Try to find matching phase from allPhases if it belongs to this milestone
               const live = phasesByNumber.get(p.number);
               return live || p;
             });
@@ -232,33 +243,64 @@ export class PlanningParserEngine {
       }
     }
 
-    // 3. Active milestone from active ROADMAP.md
-    const activeTitle = activeRoadmap.name || '';
-    const activeMatch = activeTitle.match(/^(?:Milestone\s+)?(v[0-9A-Za-z_.-]+)(?:\s*[-—:\s]+(.*))?/i);
-    const activeId = activeMatch ? activeMatch[1] : 'v1.1';
-    const activeName = activeMatch && activeMatch[2] ? `${activeId} — ${activeMatch[2].trim()}` : (activeTitle || `${activeId} Active`);
+    // 3. Populate any additional milestones declared in ROADMAP.md list
+    if (activeRoadmap.milestoneEntries) {
+      for (const entry of activeRoadmap.milestoneEntries) {
+        const existing = milestones.find((m) => m.id === entry.id);
+        if (!existing) {
+          milestones.push({
+            id: entry.id,
+            name: entry.name,
+            version: entry.version || entry.id,
+            status: entry.status,
+            phases: [],
+          });
+        }
+      }
+    }
+
+    // 4. Resolve Active Milestone: from ROADMAP activeMilestone or STATE.md
+    let activeId: string | null = null;
+    let activeName: string | null = null;
+
+    if (activeRoadmap.activeMilestone) {
+      activeId = activeRoadmap.activeMilestone.id;
+      activeName = activeRoadmap.activeMilestone.name;
+    } else if (stateData?.milestone) {
+      activeId = stateData.milestone;
+      activeName = stateData.milestone_name ? `${activeId} — ${stateData.milestone_name}` : `${activeId} Active`;
+    }
 
     const activePhases = activeRoadmap.phases.map((p) => {
       const live = phasesByNumber.get(p.number);
       return live || p;
     });
 
-    const activeMilestoneComplete =
-      activePhases.length > 0 && activePhases.every((p) => p.status === 'completed');
+    if (activeId) {
+      const activeMilestoneComplete =
+        activePhases.length > 0 && activePhases.every((p) => p.status === 'completed');
 
-    // Avoid duplicate if active milestone ID was already processed
-    const existingIdx = milestones.findIndex((m) => m.id === activeId);
-    if (existingIdx !== -1) {
-      milestones[existingIdx].phases = activePhases;
-      milestones[existingIdx].status = activeMilestoneComplete ? 'completed' : 'in-progress';
-    } else {
-      milestones.push({
-        id: activeId,
-        name: activeName,
-        version: activeId,
-        status: activeMilestoneComplete ? 'completed' : 'in-progress',
-        phases: activePhases,
-      });
+      const existingIdx = milestones.findIndex((m) => m.id === activeId);
+      if (existingIdx !== -1) {
+        if (activePhases.length > 0) {
+          milestones[existingIdx].phases = activePhases;
+        }
+        // Only mark complete if all phases are actually completed
+        if (!activeMilestoneComplete && milestones[existingIdx].status === 'completed') {
+          // If ROADMAP has active phases that are in-progress/planned, mark in-progress
+          if (activePhases.some((p) => p.status !== 'completed')) {
+            milestones[existingIdx].status = 'in-progress';
+          }
+        }
+      } else {
+        milestones.push({
+          id: activeId,
+          name: activeName || `${activeId} Active`,
+          version: activeId,
+          status: activeMilestoneComplete ? 'completed' : 'in-progress',
+          phases: activePhases,
+        });
+      }
     }
 
     // If no milestones found at all, fallback to default single milestone
@@ -277,7 +319,8 @@ export class PlanningParserEngine {
 
   private async discoverAndParsePhases(
     phasesDirPath: string,
-    roadmapPhases: Phase[]
+    roadmapPhases: Phase[],
+    activePhaseSlug?: string | null
   ): Promise<Phase[]> {
     const phasesMap = new Map<string | number, Phase>();
     for (const p of roadmapPhases) {
@@ -361,6 +404,19 @@ export class PlanningParserEngine {
               }
             }
           }
+        } else if (plans.some((p) => p.status === 'in-progress' || p.status === 'completed')) {
+          phase.status = 'in-progress';
+        }
+      }
+
+      // If phase matches activePhase from STATE.md and is not completed, ensure it is in-progress
+      if (activePhaseSlug && phase.status === 'planned') {
+        const normalizedActive = activePhaseSlug.toLowerCase();
+        if (
+          phase.slug.toLowerCase() === normalizedActive ||
+          String(phase.number) === normalizedActive.replace(/^0+/, '').split('-')[0]
+        ) {
+          phase.status = 'in-progress';
         }
       }
 

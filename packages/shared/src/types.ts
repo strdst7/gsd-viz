@@ -83,6 +83,8 @@ export type ProjectMetrics = z.infer<typeof ProjectMetricsSchema>;
 export const ProjectStateSchema = z.object({
   activePhase: z.string().nullable().default(null),
   activePlan: z.string().nullable().default(null),
+  milestone: z.string().optional(),
+  milestone_name: z.string().optional(),
   currentPosition: z.string().optional(),
   decisions: z.array(z.string()).default([]),
   blockers: z.array(z.string()).default([]),

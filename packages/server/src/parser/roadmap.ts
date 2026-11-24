@@ -6,6 +6,18 @@ import type { Phase, Status } from '@gsd-viz/shared';
 export interface ParsedRoadmap {
   name: string;
   overview?: string;
+  activeMilestone?: {
+    id: string;
+    name: string;
+    version?: string;
+    status: Status;
+  };
+  milestoneEntries?: Array<{
+    id: string;
+    name: string;
+    version?: string;
+    status: Status;
+  }>;
   phases: Phase[];
 }
 
@@ -18,6 +30,8 @@ export function parseRoadmap(content: string): ParsedRoadmap {
   let projectName = 'gsd-viz';
   let overview = '';
   const phasesMap = new Map<number | string, Phase>();
+  let activeMilestone: ParsedRoadmap['activeMilestone'] = undefined;
+  const milestoneEntries: NonNullable<ParsedRoadmap['milestoneEntries']> = [];
 
   // Extract Title from first H1
   const h1 = tree.children.find((node: any) => node.type === 'heading' && node.depth === 1);
@@ -40,6 +54,21 @@ export function parseRoadmap(content: string): ParsedRoadmap {
       if (node.depth === 2) {
         currentSection = headingText.toLowerCase();
         currentPhaseDetail = null;
+
+        // Check for Milestone section header (e.g. "## Milestone v1.2: Unified Shell Architecture...")
+        const mHeadingMatch = headingText.match(/^Milestone\s+(v[0-9A-Za-z_.-]+)(?:\s*[-—:\s]+(.*))?/i);
+        if (mHeadingMatch) {
+          const mId = mHeadingMatch[1];
+          const mTitle = mHeadingMatch[2] ? mHeadingMatch[2].trim() : headingText;
+          if (!activeMilestone) {
+            activeMilestone = {
+              id: mId,
+              name: `${mId} — ${mTitle}`,
+              version: mId,
+              status: 'in-progress',
+            };
+          }
+        }
       } else if (node.depth === 3) {
         // e.g. "Phase 1: Core E2E Walking Skeleton"
         const phaseMatch = headingText.match(/Phase\s+([0-9A-Za-z_-]+):\s*(.*)/i);
@@ -58,6 +87,34 @@ export function parseRoadmap(content: string): ParsedRoadmap {
       }
     } else if (node.type === 'paragraph' && currentSection.includes('overview') && !overview) {
       overview = extractText(node).trim();
+    } else if (node.type === 'list' && currentSection.includes('milestones')) {
+      // Milestones checklist: - [ ] **v1.2 Unified Shell...** or - [x] **v1.0 Baseline...**
+      for (const item of node.children) {
+        const itemText = extractText(item).trim();
+        const isChecked = item.checked === true;
+        const status: Status = isChecked ? 'completed' : 'in-progress';
+
+        // Note: extractText strips markdown asterisks, so itemText is e.g. "v1.0 Baseline - Initial release."
+        const match = itemText.match(/^(v[0-9A-Za-z_.-]+)(?:\s*[-—:\s]+(.*))?/i);
+        if (match) {
+          const mId = match[1];
+          const mDesc = match[2] ? match[2].trim() : '';
+          const mName = mDesc ? `${mId} — ${mDesc}` : mId;
+
+          const entry = {
+            id: mId,
+            name: mName,
+            version: mId,
+            status,
+          };
+          milestoneEntries.push(entry);
+
+          // If this is an unchecked/in-progress milestone, track it as activeMilestone candidate
+          if (!isChecked && !activeMilestone) {
+            activeMilestone = entry;
+          }
+        }
+      }
     } else if (node.type === 'list' && currentSection.includes('phases') && !currentPhaseDetail) {
       // Phase checklist: - [ ] **Phase X: Name** - Description
       for (const item of node.children) {
@@ -169,6 +226,20 @@ export function parseRoadmap(content: string): ParsedRoadmap {
         .map((r) => r.trim())
         .filter(Boolean);
     }
+
+    const statusMatch = fullText.match(/(?:\*\*Status\*\*|Status):\s*([^\n\r]+)/i);
+    if (statusMatch) {
+      const s = statusMatch[1].toLowerCase();
+      if (s.includes('complete')) {
+        phase.status = 'completed';
+      } else if (s.includes('progress') || s.includes('active')) {
+        phase.status = 'in-progress';
+      } else if (s.includes('block')) {
+        phase.status = 'blocked';
+      } else {
+        phase.status = 'planned';
+      }
+    }
   }
 
   const sortedPhases = Array.from(phasesMap.values()).sort((a, b) => {
@@ -181,6 +252,8 @@ export function parseRoadmap(content: string): ParsedRoadmap {
   return {
     name: projectName,
     overview,
+    activeMilestone,
+    milestoneEntries: milestoneEntries.length > 0 ? milestoneEntries : undefined,
     phases: sortedPhases,
   };
 }

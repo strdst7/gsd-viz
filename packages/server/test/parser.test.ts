@@ -141,14 +141,15 @@ Status: In progress
       assert.ok(summaryJson.totalPhases > 0);
       assert.ok(summaryJson.state);
 
-      // 3. GET /api/phases/1
+      // 3. GET /api/phases/:firstAvailablePhaseNumber
+      const targetPhaseNum = projJson.phases[0].number;
       const phaseRes = await server.inject({
         method: 'GET',
-        url: '/api/phases/1',
+        url: `/api/phases/${targetPhaseNum}`,
       });
       assert.strictEqual(phaseRes.statusCode, 200);
       const phaseJson = phaseRes.json();
-      assert.strictEqual(Number(phaseJson.number), 1);
+      assert.strictEqual(Number(phaseJson.number), Number(targetPhaseNum));
       assert.ok(phaseJson.plans.length > 0);
     } finally {
       await server.close();
