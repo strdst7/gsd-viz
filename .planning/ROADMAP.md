@@ -121,7 +121,10 @@ Plans:
   1. Rapidly hovering across dense tab bars and interactive controls triggers throttled hover audio (maximum 1 per 60ms) and caps active synthesizer voices to at most 4 concurrent nodes without audio crackle or garbage collection pauses.
   2. All audio synthesizer oscillators and gain nodes self-terminate using native `osc.onended` callbacks upon sound completion, producing zero memory leakage over sustained navigation sessions.
   3. Pressing and releasing `MechanicalToggle` produces sub-16ms dual-tone acoustic feedback: an immediate mechanical relay strike on `pointerdown` and a distinct tactile latch release on `pointerup`.
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 26-01-PLAN.md — 4-Voice Concurrency Limiting, Oldest-Voice Stealing & Hover Debounce
+- [ ] 26-02-PLAN.md — Dual-Tone Mechanical Switch Profiles & Tactile Synchronization
 **UI hint**: yes
 
 ### Phase 27: Pervasive Shell & View-Mode Component Adoption
@@ -154,6 +157,6 @@ Plans:
 |---|---|---|---|---|
 | 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 0/2 | In progress | - |
 | 25. Polymorphic Structural Primitives Suite | v1.4 | 0/3 | In progress | - |
-| 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 0/TBD | Not started | - |
+| 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 0/2 | In progress | - |
 | 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 0/TBD | Not started | - |
 | 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 0/TBD | Not started | - |
