@@ -207,9 +207,14 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                           </div>
 
                           <div className="flex flex-col truncate min-w-0">
-                            <span className="truncate text-xs font-semibold">
-                              {theme.name}
-                            </span>
+                            <div className="flex items-center space-x-1.5">
+                              <span className="truncate text-xs font-semibold">
+                                {theme.name}
+                              </span>
+                              <span className="text-[8px] font-mono uppercase tracking-wider px-1 py-0.5 rounded border border-[var(--border-subtle)]/70 opacity-75 shrink-0">
+                                {theme.geometry}
+                              </span>
+                            </div>
                             <span
                               className={`text-[10px] truncate max-w-[140px] ${
                                 isWipeoutLayout
