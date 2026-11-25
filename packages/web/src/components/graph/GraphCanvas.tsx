@@ -1,9 +1,8 @@
-import React, { useMemo, useState, useCallback, useRef } from 'react';
+import React, { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
   useNodesState,
   useEdgesState,
   ReactFlowInstance,
@@ -20,6 +19,10 @@ import {
 } from './layout/dagre-layout.ts';
 import { useProjectStore } from '../../store/project-store.ts';
 import { getPlanDocumentPath } from '../../utils/plan-path.ts';
+import { ReactFlowViewportDriver } from './viewport/react-flow-driver.ts';
+import { ThemedMinimapHousing } from './viewport/ThemedMinimapHousing.tsx';
+import { computeGraphBounds } from './viewport/viewport-matrix.ts';
+import type { RadarNodeItem, RadarEdgeItem } from './viewport/radar-rasterizer.ts';
 
 const nodeTypes: NodeTypes = {
   planNode: PlanCardNode,
@@ -40,6 +43,9 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   const reactFlowInstance = useRef<ReactFlowInstance<PlanNodeType, DependencyEdgeType> | null>(null);
   const openDocument = useProjectStore((s) => s.openDocument);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const showMinimap = useProjectStore((s) => s.showMinimap);
+  const toggleMinimap = useProjectStore((s) => s.toggleMinimap);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Compute base graph elements and apply initial Dagre layout
   const initialElements = useMemo(() => {
@@ -49,6 +55,65 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
   const [nodes, setNodes, onNodesChange] = useNodesState<PlanNodeType>(initialElements.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<DependencyEdgeType>(initialElements.edges);
+
+  // Global hotkey 'M' toggle listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'm' || e.key === 'M') {
+        const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || (e.target as HTMLElement)?.isContentEditable) {
+          return;
+        }
+        toggleMinimap();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleMinimap]);
+
+  // Compute graph bounds for viewport driver
+  const graphBounds = useMemo(() => {
+    return computeGraphBounds(
+      nodes.map((n) => ({
+        position: n.position,
+        width: 180,
+        height: 70,
+      }))
+    );
+  }, [nodes]);
+
+  // Initialize Viewport Driver
+  const viewportDriver = useMemo(() => {
+    return new ReactFlowViewportDriver({
+      getInstance: () => reactFlowInstance.current as any,
+      getBounds: () => graphBounds,
+      getContainer: () => containerRef.current,
+    });
+  }, [graphBounds]);
+
+  // Transform nodes & edges to Radar items
+  const radarNodes: RadarNodeItem[] = useMemo(() => {
+    return nodes.map((n) => ({
+      id: n.id,
+      position: n.position,
+      status: n.data?.plan?.status || 'pending',
+      width: 180,
+      height: 70,
+    }));
+  }, [nodes]);
+
+  const radarEdges: RadarEdgeItem[] = useMemo(() => {
+    const nodePosMap = new Map(nodes.map((n) => [n.id, n.position]));
+    const result: RadarEdgeItem[] = [];
+    for (const e of edges) {
+      const src = nodePosMap.get(e.source);
+      const tgt = nodePosMap.get(e.target);
+      if (src && tgt) {
+        result.push({ sourcePos: src, targetPos: tgt });
+      }
+    }
+    return result;
+  }, [nodes, edges]);
 
   // Sync state if phase data changes externally (SSE updates), preserving user selection
   React.useEffect(() => {
@@ -137,13 +202,15 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   );
 
   return (
-    <div className="w-full h-full min-h-[550px] relative flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div ref={containerRef} className="w-full h-full min-h-[550px] relative flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <GraphToolbar
         currentDirection={direction}
         onApplyLayout={handleApplyLayout}
         onFitView={handleFitView}
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
+        showMinimap={showMinimap}
+        onToggleMinimap={toggleMinimap}
       />
 
       <div className="flex-1 w-full h-full relative min-h-[500px]">
@@ -170,25 +237,19 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
             className="!bg-[var(--bg-surface)] !border !border-[var(--border-subtle)] !rounded-lg !shadow-xl [&>button]:!bg-[var(--bg-muted)] [&>button]:!border-[var(--border-subtle)] [&>button]:!text-[var(--text-primary)] [&>button:hover]:!bg-[var(--accent-primary)]/20"
             showInteractive={false}
           />
-          <MiniMap
-            nodeStrokeWidth={3}
-            nodeColor={(node) => {
-              const planNode = node as PlanNodeType;
-              switch (planNode.data?.plan?.status) {
-                case 'completed':
-                  return '#10b981';
-                case 'in-progress':
-                  return 'var(--accent-primary)';
-                case 'blocked':
-                  return '#f43f5e';
-                default:
-                  return 'var(--border-subtle)';
-              }
-            }}
-            maskColor="rgba(0, 0, 0, 0.6)"
-            className="!bg-[var(--bg-surface)] !border !border-[var(--border-subtle)] !rounded-xl overflow-hidden shadow-2xl"
-          />
         </ReactFlow>
+
+        {/* Themed Minimap Housing Docked in Bottom Right */}
+        {showMinimap && (
+          <div className="absolute bottom-4 right-4 z-20">
+            <ThemedMinimapHousing
+              driver={viewportDriver}
+              nodes={radarNodes}
+              edges={radarEdges}
+              size={{ width: 220, height: 140 }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

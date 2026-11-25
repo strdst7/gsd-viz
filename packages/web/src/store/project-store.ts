@@ -131,6 +131,11 @@ export interface ProjectStoreState {
   recentWorkspaceRoots: string[];
   isScanModalOpen: boolean;
 
+  // Minimap Navigation State (Phase 37 / THEME-02)
+  showMinimap: boolean;
+  toggleMinimap: () => void;
+  setShowMinimap: (show: boolean) => void;
+
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
   selectMilestone: (milestoneId: string | null) => void;
@@ -192,6 +197,11 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   isSwitching: false,
   recentWorkspaceRoots: getInitialWorkspaceRoots(),
   isScanModalOpen: false,
+
+  // Minimap Navigation Defaults
+  showMinimap: true,
+  toggleMinimap: () => set((state) => ({ showMinimap: !state.showMinimap })),
+  setShowMinimap: (show) => set({ showMinimap: show }),
 
   setSnapshot: (snapshot) => {
     set((prev) => {

@@ -6,6 +6,7 @@ import {
   RotateCcw,
   ZoomIn,
   ZoomOut,
+  Map,
 } from 'lucide-react';
 import type { LayoutDirection } from './layout/dagre-layout.ts';
 
@@ -15,6 +16,8 @@ export interface GraphToolbarProps {
   onFitView: () => void;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
+  showMinimap?: boolean;
+  onToggleMinimap?: () => void;
 }
 
 export const GraphToolbar: React.FC<GraphToolbarProps> = ({
@@ -23,6 +26,8 @@ export const GraphToolbar: React.FC<GraphToolbarProps> = ({
   onFitView,
   onZoomIn,
   onZoomOut,
+  showMinimap = true,
+  onToggleMinimap,
 }) => {
   return (
     <div
@@ -102,6 +107,21 @@ export const GraphToolbar: React.FC<GraphToolbarProps> = ({
           className="p-1.5 transition-colors cursor-pointer text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-muted)] rounded-lg"
         >
           <ZoomOut className="h-4 w-4" />
+        </button>
+      )}
+      {/* Minimap toggle button */}
+      {onToggleMinimap && (
+        <button
+          type="button"
+          onClick={onToggleMinimap}
+          title={`Toggle Minimap (M) - ${showMinimap ? 'Enabled' : 'Disabled'}`}
+          className={`p-1.5 transition-colors cursor-pointer rounded-lg ${
+            showMinimap
+              ? 'text-[var(--accent-primary)] bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
+          }`}
+        >
+          <Map className="h-4 w-4" />
         </button>
       )}
     </div>
