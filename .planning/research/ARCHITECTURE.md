@@ -1,622 +1,315 @@
-# Architecture Research: Morphological Theme Engine & Structural Component Geometry
+# Architecture Research: Dynamic Canvas Viewport & Graph Minimap Engine
 
-**Domain:** High-Performance Visual Telemetry Station & Dashboard (`gsd-viz`)  
-**Milestone:** v1.4 Morphological Theme Engine & Structural Component Geometry  
-**Researched:** 2026-11-24  
+**Domain:** High-Performance Visual Telemetry Station & Graph Navigation (`gsd-viz`)  
+**Milestone:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine  
+**Researched:** 2026-11-25  
 **Confidence:** HIGH  
 
 ---
 
 ## Executive Architectural Summary
 
-In milestones v1.0 through v1.3, `gsd-viz` established a comprehensive visualization suite (2D DAGs, 3D spatial galaxies, Gantt timelines, Kanban boards, Flight Recorder, and Health Station) supported by an 11-theme palette system. However, theme styling currently operates almost exclusively at the **color token level** (`--bg-canvas`, `--bg-surface`, `--accent-primary`), while structural geometry (chamfered cuts, technical corner brackets, and monospace telemetry) remains isolated in ad-hoc, hardcoded branches (e.g. `isGeometric = activeTheme === 'wipeout' || ...` in `ViewModeTabs.tsx`, `Header.tsx`, and `PlanInspectorDrawer.tsx`).
+In milestones v1.0 through v1.5, `gsd-viz` established rich interactive graph experiences: the 2D Plan DAG using `@xyflow/react` (`GraphCanvas.tsx`), the Macro Dependency DAG using `@antv/g6` (`MacroGraphCanvas.tsx`), and a 3D spatial phase galaxy (`Graph3DCanvas.tsx`). Visual styles were unified under a morphological token cascade (`data-theme` and `data-geometry`) supporting 18 themes and 10 geometry types (e.g. `cad`, `crt`, `chamfered`, `tactile`).
 
-Milestone v1.4 transitions `gsd-viz` into a **true physical and morphological design system**. Rather than treating non-rectangular aesthetics as theme-specific hacks, v1.4 establishes a unified **Morphological Theme Engine** that decouples geometry from color tokens and provides a library of polymorphic React primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`). 
+However, navigation across extensive project graphs suffers from critical architectural limitations:
+1. **Engine Divergence & Inconsistent Viewport Controls:** `@xyflow/react` uses an embedded SVG `<MiniMap>` while `@antv/g6` uses an internal G6 v5 canvas plugin (`type: 'minimap'`). These built-in minimaps cannot share styling, cannot project theme-accurate morphological chrome (e.g. CAD crosshair reticles, CRT amber scanline tints, Wipeout chamfers, or Dieter Rams tactile borders), and lack unified interaction mechanics.
+2. **Viewport Dragging Overhead & React Re-render Bottlenecks:** Naive two-way coordinate synchronization via Zustand or React component state at 60 FPS causes catastrophic React component tree re-renders and layout recalculations across large node trees.
+3. **Dense Graph Scale Inefficiencies (100+ Nodes):** In dense multi-phase graphs, rendering full DOM/SVG nodes inside minimaps introduces severe DOM thrashing. Downscaled nodes require a high-efficiency Canvas 2D rasterization pipeline that renders simplified status radar glyphs/dots (`completed`, `running`, `blocked`, `pending`) rather than heavy composite components.
 
-This architecture guarantees:
-1. **Zero-Reflow Morphological Swapping:** Theme and geometry transitions alter only composited paint properties (`clip-path`, `background-color`, pseudo-element transforms), preserving layout bounding boxes and eliminating layout thrashing.
-2. **Sharp, Continuous Borders on Non-Rectangular Shapes:** Solves the classic CSS diagonal clipping flaw via an engineered **Dual-Layer Nested Clip-Path Border Engine**, avoiding blurry multi-layer drop-shadows or high-overhead SVG resize observers.
-3. **Decoupled Visual Shell vs. Interaction Viewport:** Isolates clipping masks to surface backgrounds so that modals, drawers, and nested dropdowns never truncate popovers, tooltips, or scrollbars.
-4. **Universal Adoption Across All 11 Themes:** Maps every theme into one of four distinct morphological families (`standard`, `chamfered`, `technical`, `cad`).
-
----
-
-## Standard Architecture
-
-### System Overview
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       Morphological Theme Engine                            │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  Root Controller (useProjectStore: activeTheme, uxMode)                     │
-│  DOM Target: <html data-theme="[id]" data-geometry="[family]">              │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                  CSS Custom Property Foundation (index.css)                  │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  Color Tokens            Morphological Tokens      Typography & Sizing      │
-│  --bg-canvas             --geo-radius              --theme-font-headline    │
-│  --bg-surface            --geo-chamfer-size        --theme-font-body        │
-│  --accent-primary        --geo-clip-card           --theme-font-mono        │
-│  --border-subtle         --geo-bracket-display     --geo-border-width       │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                 Polymorphic Component Primitives Layer                      │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐  ┌───────────┐  │
-│  │   PolygonTab   │  │  ChamferCard   │  │MechanicalToggle│  │ HudFrame  │  │
-│  └───────┬────────┘  └───────┬────────┘  └───────┬────────┘  └─────┬─────┘  │
-│          │                   │                   │                 │        │
-└──────────┴───────────────────┴───────────────────┴─────────────────┴────────┘
-                                       │
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                 Layout & Interactive Surfaces Integration                   │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  MasterLayout:  Header  •  Sidebar  •  ViewModeTabs  •  BottomTelemetryBar  │
-│  Modals:        HealthStationModal  •  CommandPalette  •  CreatePhaseModal  │
-│  Drawers:       PlanInspectorDrawer  •  MarkdownDrawer                      │
-│  Canvas Nodes:  React Flow Plan Nodes  •  Kanban Cards  •  Alert Banners     │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Component Responsibilities
-
-| Component / Subsystem | Responsibility | Implementation Mechanism |
-|---|---|---|
-| **Morphological Token Engine** | Determines active geometric mode from `THEMES` definition; synchronizes `data-theme` and `data-geometry` attributes on document root. | Reactive Zustand listener in `App.tsx` or `useThemeSync` hook. |
-| **CSS Geometry Contract** | Defines variable defaults, geometry families, and fallback cascades. Guarantees bounding box dimensions remain identical across all modes. | CSS custom properties in `packages/web/src/index.css` scoped by `[data-geometry="..."]`. |
-| **`PolygonTab`** | Polymorphic tab navigation button. Renders standard rounded pills, asymmetric chamfer tabs, or bracketed monospace HUD tabs. Handles active highlights, keyboard ARIA, and telemetry audio. | Double-clip SVG/CSS polygon hybrid with `button` semantics and click telemetry audio. |
-| **`ChamferCard`** | Universal container primitive replacing raw `div` cards. Renders rectangular, single-corner cut, dual-corner cut, or bracketed frames with continuous 1px/2px borders. | Dual-layer container (`outer border carrier` + `inner content container`) with synchronized clip-path. |
-| **`MechanicalToggle`** | Tactile operational mode switch (replacing standard pill switches in `ModeToggle` and audio toggles). Adapts between capsule slider, industrial angled switch, and technical rocker switch. | CSS state machine with CSS transitions and keyboard-accessible radio role. |
-| **`HudFrame`** | Structural enclosing frame for modals, drawers, and major viewport panels. Handles technical corner ticks (┌ ┘), L-brackets, coordinate stamps, and CAD grid lines. | Relative shell with absolute decorative corner markers driven by `--geo-bracket-display`. |
-| **Modal & Drawer Shells** | Wraps `HealthStationModal`, `CommandPalette`, `CreatePhaseModal`, and `PlanInspectorDrawer` in theme-reactive morphological shells while protecting portal tooltips from clipping. | Decoupled background mask layer with separate unclipped content container. |
+Milestone v1.6 introduces a unified, decoupled **Canvas Viewport & Graph Minimap Engine** (`GraphMinimapEngine`). By abstracting canvas viewport math into a standardized coordinate transformation pipeline and decoupling high-frequency dragging gestures into an unbuffered RAF/direct-canvas event loop, the engine achieves rock-solid 60 FPS bidirectional pan/zoom synchronization across both `@xyflow/react` and `@antv/g6` viewports while rendering authentic morphological shells.
 
 ---
 
-## Morphological Geometry Token Architecture
+## System Overview & Architecture Diagram
 
-### 1. The Four Morphological Families
-
-Every theme in `gsd-viz` is assigned one of four canonical geometry families in `packages/web/src/components/theme/theme-types.ts`:
-
-```typescript
-export type ThemeGeometryType = 'standard' | 'chamfered' | 'technical' | 'cad';
+```
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                               Presentation & Shell Layer                                 │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│  GraphCanvas (@xyflow/react)                     MacroGraphCanvas (@antv/g6 v5)         │
+│  ├── ReactFlow Viewport                          ├── G6 Graph Canvas                    │
+│  └── GraphViewportOverlay                        └── MacroViewportOverlay               │
+│      └── UnifiedMinimap (Themed Chrome Shell: CadCrosshairs / HudFrame / Rams Border)    │
+└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                            │
+                                            ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                           Minimap Viewport & Chrome Layer                               │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│  Interactive Minimap Component (`<GraphMinimap />`)                                     │
+│  ├── Viewfinder Rect (Draggable SVG/HTML bounding box with interactive handles)        │
+│  ├── Canvas 2D Radar Layer (High-speed offscreen-buffered node & edge rasterizer)        │
+│  ├── Interactive Event Dispatcher (Pointer capture, click-to-pan, wheel zoom)           │
+│  └── Morphological Reticle Overlay (CAD crosshairs, CRT phosphor tint, scanlines)       │
+└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                            │
+                                            ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                     Coordinate Transformation & Sync Pipeline                           │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│  `ViewportTransformBridge` (Bidirectional coordinate mapping & 60 FPS sync)              │
+│  ├── Graph World Bounding Box Engine (Calculates graph extents [minX, minY, maxX, maxY])│
+│  ├── World-to-Minimap Projection Matrix: [X_mini, Y_mini] = scale * (X_world - minX)   │
+│  ├── Viewfinder Box Derivation: [V_x, V_y, V_w, V_h] = Project(ViewportExtents)         │
+│  ├── Minimap-to-World Inverse Matrix: [X_world, Y_world] = (Pos_mini / scale) + minX   │
+│  └── RAF Direct-Mutation Controller (Bypasses React reconciliation during pan/drag)     │
+└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+                                            │
+                                            ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                           Adapter & Driver Abstraction                                  │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│  `IViewportDriver` Contract (Uniform interface for canvas engines)                       │
+│  ├── `ReactFlowViewportDriver`: hooks into `useReactFlow()` (`setViewport`, `getViewport`)│
+│  └── `G6ViewportDriver`: wraps `graph.zoomTo()`, `graph.translateTo()`, `graph.getView()`│
+└─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Geometry Family | Assigned Themes | Visual Morphology | Structural Tokens |
-|---|---|---|---|
-| **`standard`** | `obsidian`, `cyberpunk`, `paper`, `blueprint` | Smooth rounded rectangles, modern high-density dashboard, subtle glow or clean hairline borders. | `--geo-radius: 0.5rem;`<br>`--geo-chamfer: 0px;`<br>`--geo-clip-card: none;`<br>`--geo-bracket-display: none;` |
-| **`chamfered`** | `wipeout`, `wipeout_light`, `wipeout_dark`, `tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza` | High-speed racing telemetry HUD, sharp angular cuts (10px–12px), asymmetric tabs, 0px radius, high-contrast borders. | `--geo-radius: 0px;`<br>`--geo-chamfer: 10px;`<br>`--geo-clip-card: polygon(...);`<br>`--geo-bracket-display: none;` |
-| **`technical`** | `terminal` | Retro CRT monitor, military HUD console, monospace data density, phosphor green accents, 8x8px L-bracket corners (┌ ┘). | `--geo-radius: 2px;`<br>`--geo-chamfer: 0px;`<br>`--geo-clip-card: none;`<br>`--geo-bracket-display: block;` |
-| **`cad`** | `blueprint_cad` | Architectural drafting table, precision calipers, coordinate registration marks (+), 24px drafting grid, cyan hairline borders. | `--geo-radius: 0px;`<br>`--geo-chamfer: 0px;`<br>`--geo-clip-card: none;`<br>`--geo-bracket-display: block;`<br>`--geo-grid-display: block;` |
+---
 
-### 2. CSS Custom Property Architecture in `index.css`
+## Coordinate Transformation Pipeline
 
-To prevent coupling components to specific theme names, tokens are organized into **Base Variables**, **Geometry Family Rules**, and **Theme Color Bindings**:
+Synchronizing the main graph canvas (where coordinates exist in graph world space $[-\infty, \infty]$ under zoom scale $Z$) with a fixed minimap box (e.g. $220 \times 140\text{ px}$) requires an unambiguous mathematical transformation pipeline.
 
-```css
-/* ==========================================================================
-   Morphological Geometry System - CSS Custom Property Contract
-   ========================================================================== */
+### 1. World Bounds Computation
+The engine computes the enclosing bounding box of all active nodes in the graph:
+$$\text{WorldBounds} = [X_{\min}, Y_{\min}, X_{\max}, Y_{\max}]$$
+$$\text{WorldWidth} = \max(X_{\max} - X_{\min}, 100), \quad \text{WorldHeight} = \max(Y_{\max} - Y_{\min}, 100)$$
 
-:root {
-  /* Baseline Geometry (Standard Fallback) */
-  --geo-radius: 0.5rem;
-  --geo-radius-sm: 0.25rem;
-  --geo-radius-lg: 0.75rem;
-  --geo-chamfer: 0px;
-  --geo-border-width: 1px;
-  --geo-border-color: var(--border-subtle);
-  --geo-bracket-display: none;
-  --geo-bracket-size: 8px;
-  --geo-bracket-color: var(--accent-primary);
-  --geo-grid-display: none;
+With safety padding $\Delta_{\text{pad}}$ (e.g. 10% on each edge) to ensure boundary nodes never clip:
+$$\text{BoundsPadded} = [X_{\min} - \Delta_x, Y_{\min} - \Delta_y, X_{\max} + \Delta_x, Y_{\max} + \Delta_y]$$
 
-  /* Polygon Clip Definitions (Standard = No Clipping) */
-  --geo-clip-card: none;
-  --geo-clip-tab: none;
-  --geo-clip-modal: none;
-}
+### 2. Aspect Ratio & Scale Factor ($S$)
+Given minimap canvas inner dimensions $[W_{\text{mini}}, H_{\text{mini}}]$:
+$$S = \min\left(\frac{W_{\text{mini}}}{\text{WorldWidth}_{\text{padded}}}, \frac{H_{\text{mini}}}{\text{WorldHeight}_{\text{padded}}}\right)$$
 
-/* 1. Chamfered Family (Wipeout & Tokyo Themes) */
-[data-geometry="chamfered"] {
-  --geo-radius: 0px;
-  --geo-radius-sm: 0px;
-  --geo-radius-lg: 0px;
-  --geo-chamfer: 10px;
-  --geo-bracket-display: none;
+Minimap offsets to center the content within the minimap:
+$$O_x = \frac{W_{\text{mini}} - (\text{WorldWidth}_{\text{padded}} \cdot S)}{2}$$
+$$O_y = \frac{H_{\text{mini}} - (\text{WorldHeight}_{\text{padded}} \cdot S)}{2}$$
+
+### 3. Forward Projection: World Space $\rightarrow$ Minimap Space
+For any point or node position $(X_w, Y_w)$:
+$$X_m = O_x + (X_w - X_{\min,\text{padded}}) \cdot S$$
+$$Y_m = O_y + (Y_w - Y_{\min,\text{padded}}) \cdot S$$
+
+### 4. Main Canvas Viewport Extraction
+The main canvas viewport defines what the user currently sees through their screen dimensions $[W_{\text{screen}}, H_{\text{screen}}]$ under zoom level $Z$ and pan offset $(T_x, T_y)$:
+- In React Flow: Screen point $(0, 0)$ maps to World $( -T_x / Z, -T_y / Z )$.
+- Visible World Width: $W_{\text{vis}} = W_{\text{screen}} / Z$.
+- Visible World Height: $H_{\text{vis}} = H_{\text{screen}} / Z$.
+- Visible World Bounding Box:
+  $$V_{\text{world}} = \left[-\frac{T_x}{Z}, -\frac{T_y}{Z}, W_{\text{vis}}, H_{\text{vis}}\right]$$
+
+### 5. Viewfinder Box Projection
+Transforming the visible world bounding box into the minimap viewfinder rect $[V_x, V_y, V_w, V_h]$:
+$$V_x = O_x + \left(-\frac{T_x}{Z} - X_{\min,\text{padded}}\right) \cdot S$$
+$$V_y = O_y + \left(-\frac{T_y}{Z} - Y_{\min,\text{padded}}\right) \cdot S$$
+$$V_w = W_{\text{vis}} \cdot S = \frac{W_{\text{screen}}}{Z} \cdot S$$
+$$V_h = H_{\text{vis}} \cdot S = \frac{H_{\text{screen}}}{Z} \cdot S$$
+
+### 6. Inverse Projection: Minimap Interaction $\rightarrow$ Main Canvas Viewport
+When the user drags the viewfinder or clicks on minimap coordinate $(M_x, M_y)$:
+1. Calculate target center in world space:
+   $$X_{w,\text{center}} = X_{\min,\text{padded}} + \frac{M_x - O_x}{S}$$
+   $$Y_{w,\text{center}} = Y_{\min,\text{padded}} + \frac{M_y - O_y}{S}$$
+2. Convert desired world center back to main canvas translation $(T_x, T_y)$ keeping current zoom $Z$:
+   $$T_x = \frac{W_{\text{screen}}}{2} - X_{w,\text{center}} \cdot Z$$
+   $$T_y = \frac{H_{\text{screen}}}{2} - Y_{w,\text{center}} \cdot Z$$
+3. Dispatch directly to the active driver (`ReactFlowViewportDriver` or `G6ViewportDriver`).
+
+---
+
+## 60 FPS Bidirectional Synchronization Pattern (Direct RAF Decoupling)
+
+A major pitfall in canvas synchronizers is triggering React state updates on pointer move events. Setting `useState` or Zustand updates on every mousemove causes 60 renders per second of parent containers, destroying UI performance.
+
+### Architecture for Fluid Sync:
+1. **Unbuffered RAF Loop for Viewfinder Dragging:**
+   - The interactive viewfinder element utilizes Pointer Events (`onPointerDown`, `setPointerCapture`, `onPointerMove`, `onPointerUp`).
+   - During dragging, pointer coordinates are stored in a mutable ref (`dragDeltaRef`).
+   - A single `requestAnimationFrame` calculates the new world translation and calls driver methods (`driver.setViewportImmediate(x, y, zoom)`).
+   - In React Flow, this invokes `reactFlowInstance.setViewport({ x, y, zoom })` directly without going through React component state.
+   - In AntV G6, this calls `graph.translateTo({ x, y })` / `graph.zoomTo(zoom)` directly.
+   - The viewfinder DOM element is updated immediately via CSS hardware-accelerated transforms:
+     ```typescript
+     viewfinderEl.style.transform = `translate3d(${vx}px, ${vy}px, 0)`;
+     ```
+2. **Reverse Sync (Canvas Pan/Zoom $\rightarrow$ Minimap Viewfinder):**
+   - Main canvas movement events (`onMove` in React Flow, `afterrender` / `viewportchange` in G6) trigger an event listener that updates `viewfinderEl.style.transform` directly, completely avoiding React re-render cycles during user canvas navigation.
+   - State synchronization to Zustand (for telemetry or persistence) occurs strictly debounced on gesture end (`onMoveEnd`, `onPointerUp`).
+
+---
+
+## Thematic & Morphological Styling Engine Harmonization
+
+`gsd-viz` features 18 themes and 10 geometry profiles (`data-geometry`). The minimap engine must not be a plain rounded grey box; it must dynamically morph according to the active theme's physical profile.
+
+| Geometry Profile | Minimap Container Chrome | Viewfinder Reticle Style | Radar Node Aesthetics |
+| :--- | :--- | :--- | :--- |
+| **`cad` / `blueprint_cad`** | Sharp 0px borders, precision corner tick marks (`CadCrosshairs`), blueprint blue background | 1px dotted amber/cyan reticle with center crosshairs ($+$) | Sharp micro-squares ($4\times4\text{px}$) with technical coordinate overlays |
+| **`crt` / `terminal`** | Curved tube bezel mask, phosphor scanlines overlay, vignette glow | High-contrast neon green/amber dashed box with flickering border | Glowing phosphor dots with radial falloff (`ctx.shadowBlur = 4`) |
+| **`chamfered` / `wipeout`** | 45-degree angled chamfered corners (`ChamferCard` with `polygon` clip-path), angled branding tab | Angular chamfered viewfinder with orange/cyan neon border | 45-degree diamond glyphs with directional edge lines |
+| **`tactile` / `dieter_rams`** | 2px solid matte black/beige border, recessed debossed matte canvas, clean functional typography | 1.5px solid Signal Orange (`#EB8008`) viewfinder with zero blur | Minimalist matte circles, Dieter Rams color palette (Orange, Olive, Red, Charcoal) |
+| **`cyberpunk`** | Glitch border accents, high-contrast yellow/cyan dual strokes, angled clip header | Electric yellow glowing box with corner bracket notches | High-intensity neon squares with pulsating alert nodes |
+
+### Morphological Minimap Frame Component Hierarchy
+```
+<MinimapContainer className="morph-minimap-shell" data-geometry={activeGeometry}>
+  {/* Thematic Surface Layer */}
+  {geometry === 'cad' && <CadCrosshairs size={12} />}
+  {geometry === 'chamfered' && <ChamferCardBackground />}
+  {geometry === 'crt' && <div className="crt-scanlines pointer-events-none" />}
   
-  /* Diagonal cut at bottom-right corner */
-  --geo-clip-card: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--geo-chamfer)),
-    calc(100% - var(--geo-chamfer)) 100%,
-    0 100%
-  );
+  {/* 2D Canvas Radar Layer */}
+  <canvas ref={canvasRef} className="minimap-radar-canvas" />
 
-  /* Angled cut at top-right for tabs */
-  --geo-clip-tab: polygon(
-    0 0,
-    calc(100% - var(--geo-chamfer)) 0,
-    100% var(--geo-chamfer),
-    100% 100%,
-    0 100%
-  );
+  {/* Interactive SVG/HTML Viewfinder */}
+  <div ref={viewfinderRef} className="minimap-viewfinder">
+    {geometry === 'cad' && <div className="viewfinder-crosshair-center" />}
+    <div className="viewfinder-handle top-left" />
+    <div className="viewfinder-handle bottom-right" />
+  </div>
 
-  /* Dual cut on modal window (top-left notch, bottom-right chamfer) */
-  --geo-clip-modal: polygon(
-    var(--geo-chamfer) 0,
-    100% 0,
-    100% calc(100% - var(--geo-chamfer)),
-    calc(100% - var(--geo-chamfer)) 100%,
-    0 100%,
-    0 var(--geo-chamfer)
-  );
-}
-
-/* 2. Technical Family (Terminal HUD) */
-[data-geometry="technical"] {
-  --geo-radius: 2px;
-  --geo-radius-sm: 1px;
-  --geo-radius-lg: 2px;
-  --geo-chamfer: 0px;
-  --geo-clip-card: none;
-  --geo-clip-tab: none;
-  --geo-clip-modal: none;
-  --geo-bracket-display: block;
-  --geo-bracket-size: 8px;
-  --geo-bracket-color: var(--accent-primary);
-}
-
-/* 3. CAD Family (Architectural Blueprint CAD) */
-[data-geometry="cad"] {
-  --geo-radius: 0px;
-  --geo-radius-sm: 0px;
-  --geo-radius-lg: 0px;
-  --geo-chamfer: 0px;
-  --geo-clip-card: none;
-  --geo-clip-tab: none;
-  --geo-clip-modal: none;
-  --geo-bracket-display: block;
-  --geo-bracket-size: 10px;
-  --geo-bracket-color: var(--accent-primary);
-  --geo-grid-display: block;
-}
+  {/* Telemetry Status Strip */}
+  <div className="minimap-telemetry-status font-mono text-[9px]">
+    <span>NODES: {nodeCount}</span>
+    <span>ZOOM: {(zoom * 100).toFixed(0)}%</span>
+  </div>
+</MinimapContainer>
 ```
-
-### 3. Layout Invariance & Reflow Storm Elimination
-
-A critical failure mode in dynamic theme engines is **Layout Thrashing (Reflow Storms)**. If changing a theme modifies layout metrics (`width`, `height`, `padding`, `margin`, `display`), the browser must execute an expensive synchronous reflow across the entire DOM tree:
-
-```
-[Theme Switch Event]
-       │
-       ▼
-[Recalculate Style] ──► [Reflow (Layout Calculation)] ──► [Repaint] ──► [Composite]
-                               ▲
-                        (15-45ms stall on large DAGs)
-```
-
-#### Architectural Rule for Zero-Reflow Geometry:
-1. **Outer Dimensions Must Be Constant:** All primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`) maintain strict, invariant outer dimensions across all 4 geometries using CSS `box-sizing: border-box`.
-2. **Interior Padding Safe Harbor:** Internal padding must always account for the maximum chamfer size (`padding-right: calc(var(--geo-chamfer, 0px) + 0.75rem)`). In `standard` mode, this results in slightly roomier margins; in `chamfered` mode, it ensures text and icons never clip into the diagonal slice.
-3. **Composite-Only Property Changes:** `clip-path`, `transform`, `opacity`, and CSS custom property changes that resolve to colors or clip paths operate entirely on the GPU compositing stage without triggering layout recalculation.
 
 ---
 
-## Non-Rectangular Border Rendering Architecture
+## Dense Graph Performance Optimization: Canvas 2D Radar Pipeline
 
-### The Problem: The Diagonal Border Clipping Defect
+For graphs with 100+ nodes (e.g. large macro multi-phase graphs with complex plan DAGs), rendering mini DOM or SVG elements inside the minimap causes unacceptable CPU/GPU overhead. 
 
-When a standard CSS `border` is applied to an element with `clip-path: polygon(...)`, the CSS rendering engine applies the border to the **rectangular bounding box** before clipping. When the polygon cuts off a corner, the border at that corner is discarded, and the interior background is exposed along the diagonal cut. 
+The engine uses an offscreen or single lightweight `<canvas>` 2D context to rasterize the entire graph overview in $< 2\text{ ms}$:
 
-```
-Standard CSS Border + Clip-Path (Defective):
+### Radar Node Status Glyphs
+Each node is rendered as a lightweight status dot/glyph based on its execution state:
+- **`completed`**: Solid Emerald Green (`#10b981`), radius 3px.
+- **`in-progress` / `running`**: Pulsing Accent Primary / Cyan (`var(--accent-primary)`), radius 4px with outer glow.
+- **`blocked`**: High-alert Crimson Red (`#f43f5e`), triangle or square alert glyph.
+- **`pending`**: Muted border subtle (`var(--border-subtle)`), radius 2.5px.
 
-   ┌───────────────────────────\
-   │                           │ \  <-- Diagonal cut has NO BORDER!
-   │      Card Interior        │   \    (Raw clipped pixels exposed)
-   │                           │     \
-   └───────────────────────────┴───────┘
-```
-
-### Comparative Evaluation of Solutions
-
-| Solution Strategy | Rendering Mechanism | Strengths | Critical Weaknesses | Recommendation |
-|---|---|---|---|---|
-| **1. Multi-Layer `filter: drop-shadow()`** | Chains 4 orthogonal drop shadows: `drop-shadow(1px 0 0 #f00) drop-shadow(-1px 0 0 #f00) ...` | Works on single DOM element; follows arbitrary clip-path alpha outline. | Heavy GPU rasterization penalty during scroll/zoom; diagonal lines appear blurry or pixel-stepped on 1x displays; causes repaint storms. | **REJECTED** for primary UI cards and tabs. |
-| **2. Dynamic SVG Stroke Overlay** | An absolute `<svg>` with `<polygon vector-effect="non-scaling-stroke">` positioned over the card. | High visual precision; native stroke controls (`stroke-dasharray`, chamfer offsets). | Requires JavaScript resize observers or strict aspect-ratio locking; non-scaling stroke distorts cut angles when width/height flex; adds DOM node weight. | **RESERVED** for specialized CAD calipers and HUD crosshairs only. |
-| **3. Dual-Layer Nested Clip-Path Engine** | An outer carrier container (`background: var(--geo-border-color)`) clipped by the polygon, wrapping an inner container (`background: var(--bg-surface)`) inset by 1px with matching polygon. | **Zero JavaScript overhead; pure CSS; GPU-composited; 60fps scrolling; razor-sharp on retina and standard screens.** | Requires a 2-element DOM structure or `::before` pseudo-element. | **SELECTED as the Canonical Border Engine.** |
-
-### The Canonical Dual-Layer Border Engine Implementation
-
-In the canonical approach, `ChamferCard` and `PolygonTab` utilize a synchronized dual-layer technique:
-
-```css
-/* Dual-Layer Chamfer Container */
-.morph-card-carrier {
-  position: relative;
-  background-color: var(--geo-border-color);
-  clip-path: var(--geo-clip-card);
-  border-radius: var(--geo-radius);
-  padding: var(--geo-border-width, 1px);
-  transition: background-color 0.15s ease;
-}
-
-.morph-card-inner {
-  width: 100%;
-  height: 100%;
-  background-color: var(--bg-surface);
-  clip-path: var(--geo-clip-card);
-  border-radius: calc(var(--geo-radius) - var(--geo-border-width, 1px));
-}
-```
-
-```
-Dual-Layer Nested Clip Architecture:
-
-  ┌────────────────────────────────────────────────────────┐
-  │ Outer Carrier (background: var(--geo-border-color))   │
-  │   ┌──────────────────────────────────────────────────┐ │
-  │   │ Inner Surface (background: var(--bg-surface))    │ │
-  │   │                                                  │ │
-  │   │ Content (Text, Badges, Charts)                   │ │
-  │   │                                                  \ │
-  │   └───────────────────────────────────────────────────\│ <--- 1px border perimeter
-  └────────────────────────────────────────────────────────\      shines through cleanly!
-```
-
-When `--geo-clip-card` is `none` (in `standard`, `technical`, and `cad` modes), the inner container fills the outer container, and standard `border-radius` handles corner smoothing. In `chamfered` mode, both outer and inner layers are sliced at the exact same polygon coordinates; because the inner layer is offset by 1px via padding, the 1px perimeter of the outer background shines through along **all** edges—including the diagonal chamfer.
+### Edge Downscaling
+- Only primary dependency edges are rendered; transitive or secondary edges are omitted at macro scale to avoid visual soup.
+- Rendered using single-path batching:
+  ```typescript
+  ctx.beginPath();
+  for (const edge of primaryEdges) {
+    ctx.moveTo(edge.sourceX, edge.sourceY);
+    ctx.lineTo(edge.targetX, edge.targetY);
+  }
+  ctx.strokeStyle = edgeColor;
+  ctx.lineWidth = 0.75;
+  ctx.stroke();
+  ```
+- Canvas redraws are triggered **only** when graph topology changes (new nodes/edges, node drag release, status updates), not during viewport panning! Viewport panning merely shifts the lightweight HTML/SVG viewfinder on top of the static raster canvas.
 
 ---
 
-## Composable React Primitives
+## Engine Abstraction: Supporting Both React Flow and AntV G6
 
-### 1. `PolygonTab`
-
-Replaces the hardcoded tab branches in `ViewModeTabs.tsx` and modal tab bars.
+To prevent code duplication, the minimap component operates via a generic `IViewportDriver` interface:
 
 ```typescript
-export interface PolygonTabProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  active?: boolean;
-  geometry?: ThemeGeometryType; // Optional override; defaults to active theme
-  cutSize?: number;             // Default: 8
-  badge?: React.ReactNode;
-  icon?: React.ComponentType<{ className?: string }>;
-  children: React.ReactNode;
+export interface ViewportState {
+  x: number;
+  y: number;
+  zoom: number;
+  width: number;
+  height: number;
+}
+
+export interface GraphBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+export interface IViewportDriver {
+  getViewport(): ViewportState;
+  getGraphBounds(): GraphBounds;
+  getNodesSummary(): Array<{ id: string; x: number; y: number; status: string; label?: string }>;
+  getEdgesSummary(): Array<{ source: { x: number; y: number }; target: { x: number; y: number } }>;
+  setViewportImmediate(x: number, y: number, zoom: number): void;
+  onViewportChange(callback: (viewport: ViewportState) => void): () => void;
+  onGraphUpdate(callback: () => void): () => void;
 }
 ```
 
-#### Behavioral Contract:
-- **`standard`**: Renders a rounded pill/tab (`rounded-md`, smooth background transition, subtle border).
-- **`chamfered`**: Renders with top-right diagonal cut (`polygon(...)`), active high-contrast accent fill, and uppercase tracking.
-- **`technical`**: Renders with sharp 0px corners, top-left bracket glyph `┌`, monospace typography, and phosphor green telemetry highlight.
-- **`cad`**: Renders with 0px corners, drafting crosshair glyph (`+`), and hairline cyan indicator.
-- Automatically triggers `playTelemetrySound('nav')` on click and handles full keyboard accessibility (`aria-selected`, role `tab`).
+### 1. `ReactFlowViewportDriver` (`packages/web/src/components/graph/viewport/ReactFlowViewportDriver.ts`)
+- Wraps `useReactFlow()` (`setViewport`, `getViewport`, `getNodes`, `getEdges`).
+- Extracts world bounding box from `getNodes()`.
+- Replaces default `@xyflow/react` `<MiniMap>` in `GraphCanvas.tsx`.
 
-### 2. `ChamferCard`
-
-The workhorse container primitive for cards, panels, list items, and modal dialogs.
-
-```typescript
-export interface ChamferCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  as?: 'div' | 'article' | 'section' | 'button';
-  variant?: 'surface' | 'muted' | 'interactive' | 'alert';
-  corner?: 'bottom-right' | 'top-right' | 'both' | 'none';
-  cutSize?: number;
-  interactive?: boolean;
-  active?: boolean;
-  children: React.ReactNode;
-}
-```
-
-#### Behavioral Contract:
-- Encapsulates the **Dual-Layer Nested Clip-Path Engine** internally.
-- Accepts `interactive={true}` to support hover lifts, hover border color transitions, and keyboard focus rings.
-- When `corner="none"` or `geometry="standard"`, cleanly falls back to CSS `border-radius` and single-layer rendering to minimize DOM node overhead.
-
-### 3. `MechanicalToggle`
-
-Replaces the standard rounded capsule switch in `ModeToggle.tsx` (Operate vs. Read), audio toggles, and feature flags.
-
-```typescript
-export interface MechanicalToggleProps {
-  value: string;
-  options: Array<{
-    id: string;
-    label: string;
-    icon?: React.ComponentType<{ className?: string }>;
-    title?: string;
-  }>;
-  onChange: (id: string) => void;
-  size?: 'sm' | 'md';
-}
-```
-
-#### Behavioral Contract:
-- **`standard`**: Renders a soft rounded pill container (`rounded-lg bg-[var(--bg-muted)]`) with an internal floating capsule active indicator.
-- **`chamfered`**: Renders an industrial sliding toggle with 45-degree chamfered housing and hard-edged active block.
-- **`technical` / `cad`**: Renders a mechanical rocker switch with monospace state labeling, active indicator LED pip (`w-1.5 h-1.5 rounded-full`), and sharp bracket boundaries.
-
-### 4. `HudFrame`
-
-Structural wrapper for modal dialogs, drawers, and major viewport panels.
-
-```typescript
-export interface HudFrameProps extends React.HTMLAttributes<HTMLDivElement> {
-  title?: string;
-  stamp?: string; // e.g. "SYS-DIAG: 0x4F" or "WAVE-02"
-  brackets?: boolean;
-  crosshairs?: boolean;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-}
-```
-
-#### Behavioral Contract:
-- In `standard` mode: Renders a clean modern dialog frame with subtle border and optional title bar.
-- In `chamfered` mode: Renders an asymmetric cut outer frame with high-contrast header bar.
-- In `technical` / `cad` mode: Emits dynamic corner bracket glyphs (`HudBrackets`), coordinate stamps in the header, and optional CAD grid background overlays (`bg-cad-grid`).
+### 2. `G6ViewportDriver` (`packages/web/src/components/graph/macro/G6ViewportDriver.ts`)
+- Wraps AntV G6 v5 instance (`graph.getView()`, `graph.zoomTo()`, `graph.translateTo()`).
+- Extracts node positions from G6 graph data model.
+- Disables default G6 plugin minimap in `MacroGraphCanvas.tsx` in favor of the unified morphological `<GraphMinimap>`.
 
 ---
 
-## Layout, Modal, and Drawer Integration
-
-### 1. MasterLayout Integration
-
-Currently, `MasterLayout.tsx` and its descendants contain hardcoded checks for Wipeout:
-```tsx
-// Anti-Pattern: Hardcoded theme checks in ViewModeTabs.tsx
-const isGeometric =
-  activeTheme === 'wipeout' ||
-  activeTheme === 'wipeout_light' ||
-  activeTheme === 'wipeout_dark';
-```
-
-#### Target Architecture:
-1. **Remove all `isGeometric` variables** from `ViewModeTabs.tsx`, `Header.tsx`, `Sidebar.tsx`, and `BottomTelemetryBar.tsx`.
-2. Connect `App.tsx` to set both `data-theme` and `data-geometry` on the root `<html>` element.
-3. Replace hardcoded button tags in `ViewModeTabs.tsx` with `<PolygonTab>` primitives.
-4. Replace hardcoded drawer styling in `PlanInspectorDrawer.tsx` with `<HudFrame>` and `<ChamferCard>`.
-
-### 2. Modal Shell Architecture (`HealthStationModal`, `CommandPalette`, `CreatePhaseModal`)
-
-Modals currently use hardcoded `rounded-xl` and Tailwind `bg-slate-900 border-slate-700` classes (e.g. in `CommandPalette.tsx`), ignoring active theme tokens and geometry.
-
-#### The Decoupled Modal Shell Pattern:
-Modals present a specific architectural challenge: applying `clip-path` directly to a scrollable container with popovers causes overflowing elements (custom tooltips, dropdowns) to be clipped.
-
-```
-Modal Architecture (Decoupled Visual Shell):
-
-  ┌────────────────────────────────────────────────────────┐
-  │ Fixed Modal Overlay (backdrop-blur-sm bg-black/60)    │
-  │   ┌──────────────────────────────────────────────────┐ │
-  │   │ HudFrame / ChamferCard Visual Shell               │ │
-  │   │ (Carries clip-path & borders; no overflow-hidden)│ │
-  │   │   ┌────────────────────────────────────────────┐ │ │
-  │   │   │ Unclipped Content Viewport                 │ │ │
-  │   │   │ (Handles internal scroll & popovers)       │ │ │
-  │   │   └────────────────────────────────────────────┘ │ │
-  │   └──────────────────────────────────────────────────┘ │
-  └────────────────────────────────────────────────────────┘
-```
-
-By decoupling the morphological shell (which holds the border and background mask) from the inner content container, modals support:
-- Angled chamfer cuts and technical corner brackets in Wipeout/Tokyo/Terminal modes.
-- Unclipped dropdowns and tooltips that render seamlessly via React Portals.
-- Consistent keyboard handling (`Escape` to close, `Tab` focus trap).
-
-### 3. Drawer Shell Architecture (`PlanInspectorDrawer`, `MarkdownDrawer`)
-
-Drawers dock to the edge of the screen (typically the right viewport border). When rendering chamfered cuts on a drawer:
-- **Only the exposed inner corner (top-left) must be chamfered.**
-- The docked edges (top, right, bottom) must remain strictly rectangular ($0\text{px}$ radius and no chamfer) to maintain a seamless, flush seal against the viewport border.
-
-```css
-/* Drawer Exposed Inner Corner Chamfer */
-.morph-drawer-right {
-  clip-path: polygon(
-    var(--geo-chamfer) 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 var(--geo-chamfer)
-  );
-}
-```
-
----
-
-## Responsive & Viewport Ergonomics
-
-On small mobile viewports ($< 640\text{px}$):
-1. **Chamfer Scale-Down:** A $12\text{px}$ chamfer consumes critical touch area and layout width. The morphological engine applies a media query that scales `--geo-chamfer` down to $6\text{px}$ or collapses it to $0\text{px}$ while preserving color tokens, monospace typography, and telemetry styling.
-2. **Touch Target Enforcement:** All buttons and interactive tabs maintain a minimum interactive hit area of $44 \times 44\text{px}$ (`min-h-[44px]` on mobile) regardless of the visual polygon cut.
-3. **Horizontal Tab Scrolling:** `ViewModeTabs` uses `overflow-x-auto scrollbar-none` with safe padding so that angled tabs never clip during horizontal touch dragging.
-
----
-
-## Recommended Project Structure
+## Recommended Project Structure & Changes
 
 ```
 packages/web/src/
 ├── components/
-│   ├── ui/
-│   │   └── morph/                        # New Morphological Primitives Suite
-│   │       ├── index.ts                  # Public primitive exports
-│   │       ├── PolygonTab.tsx            # Theme-reactive navigation tab
-│   │       ├── ChamferCard.tsx           # Dual-layer chamfered container
-│   │       ├── MechanicalToggle.tsx      # Tactile operational mode toggle
-│   │       ├── HudFrame.tsx              # Enclosing frame with corner telemetry
-│   │       ├── HudBrackets.tsx           # Relocated from wipeout/
-│   │       └── TechBorderCorners.tsx     # Relocated from wipeout/
-│   ├── theme/
-│   │   ├── theme-types.ts                # Updated ThemeDefinition & ThemeGeometryType
-│   │   ├── useThemeSync.ts               # Hook syncing data-theme & data-geometry
-│   │   └── ThemeSelector.tsx             # Cleaned up theme selector
-│   ├── layout/
-│   │   ├── MasterLayout.tsx              # Cleaned layout without isGeometric hacks
-│   │   ├── Header.tsx                    # Header using PolygonTab & HudFrame
-│   │   ├── Sidebar.tsx                   # Phase sidebar using ChamferCard
-│   │   ├── ViewModeTabs.tsx              # Tab navigation using PolygonTab
-│   │   └── BottomTelemetryBar.tsx        # Telemetry bar with theme-reactive indicators
-│   ├── health/
-│   │   └── HealthStationModal.tsx        # Wrapped in HudFrame modal shell
-│   ├── palette/
-│   │   └── CommandPalette.tsx            # Converted to theme tokens & HudFrame
-│   └── drawer/
-│       ├── PlanInspectorDrawer.tsx       # Right-docked drawer using morph geometry
-│       └── MarkdownDrawer.tsx            # Doc drawer using morph geometry
-└── index.css                             # CSS custom property geometry engine
-```
-
-### Structure Rationale:
-- **`components/ui/morph/`**: Houses all low-level geometry primitives. Prevents non-rectangular styles from being duplicated across disparate feature folders (`wipeout/`, `cad/`, `tokyo/`).
-- **`components/theme/useThemeSync.ts`**: Centralizes the DOM synchronization logic for `data-theme` and `data-geometry`, ensuring single-source-of-truth updates.
-- **Feature Folders (`layout/`, `health/`, `palette/`, `drawer/`)**: Consume the primitives directly, eliminating dozens of lines of repetitive boilerplate and ternary theme checks.
-
----
-
-## Architectural Patterns
-
-### Pattern 1: Synchronized Dual-Layer Geometry
-
-**What:** Outer container acts as the border carrier with `padding: var(--geo-border-width)`; inner container holds the content and surface color, sharing the identical clip-path token.  
-**When to use:** Every non-rectangular container requiring a visible border along diagonal cuts (`ChamferCard`, `PolygonTab`).  
-**Trade-offs:** Adds 1 extra DOM wrapper node per card; however, it executes entirely in the CSS compositing pipeline with zero JavaScript calculations or repaint storms.
-
-```tsx
-export const ChamferCard: React.FC<ChamferCardProps> = ({
-  className = '',
-  children,
-  ...props
-}) => {
-  return (
-    <div className={`morph-card-carrier ${className}`} {...props}>
-      <div className="morph-card-inner">
-        {children}
-      </div>
-    </div>
-  );
-};
-```
-
-### Pattern 2: Attribute-Driven Morphological Dispatch
-
-**What:** Binding `data-geometry="standard|chamfered|technical|cad"` on the root `<html>` element alongside `data-theme="[id]"`.  
-**When to use:** When switching themes or operational modes.  
-**Trade-offs:** Zero JavaScript prop-drilling or Context re-renders. CSS variables instantly update styles across thousands of DOM elements in a single style recalculation pass.
-
-```typescript
-// useThemeSync.ts
-export function useThemeSync() {
-  const activeTheme = useProjectStore((s) => s.activeTheme);
-
-  useEffect(() => {
-    const themeDef = THEMES.find((t) => t.id === activeTheme);
-    const geometry = themeDef?.geometry || 'standard';
-
-    document.documentElement.setAttribute('data-theme', activeTheme);
-    document.documentElement.setAttribute('data-geometry', geometry);
-  }, [activeTheme]);
-}
-```
-
-### Pattern 3: Decoupled Visual Shell for Modals
-
-**What:** Separating the non-rectangular geometric backdrop mask from the inner scrollable interactive content layer.  
-**When to use:** Modals (`HealthStationModal`, `CommandPalette`) and drawers (`PlanInspectorDrawer`).  
-**Trade-offs:** Prevents `clip-path` from truncating floating menus, tooltips, or popovers while preserving the high-tech chamfered or bracketed window perimeter.
-
----
-
-## Data Flow
-
-### Theme & Geometry Switch Flow
-
-```
-[User Selects Theme in ThemeSelector]
-                 │
-                 ▼
-[Zustand projectStore.setTheme(id)]
-                 │
-                 ├───────────────────────────────────────────┐
-                 ▼                                           ▼
-[useThemeSync Hook Effect]                     [Persistent Storage / LocalStorage]
-                 │
-                 ▼
-[Update document.documentElement]
-  ├─ data-theme="tokyo_shinjuku"
-  └─ data-geometry="chamfered"
-                 │
-                 ▼
-[Blink / WebKit Style Invalidation Engine]
-  ├─ Resolves --bg-canvas, --bg-surface, --accent-primary
-  └─ Resolves --geo-radius: 0px, --geo-chamfer: 10px, --geo-clip-card: polygon(...)
-                 │
-                 ▼
-[GPU Compositor Thread]
-  └─ Updates clip layers & color textures (60fps, 0ms JS layout reflow)
+│   ├── graph/
+│   │   ├── viewport/                                # [NEW] Unified Viewport & Minimap Subsystem
+│   │   │   ├── types.ts                             # IViewportDriver, ViewportState, MinimapProps
+│   │   │   ├── coordinate-transforms.ts             # World-to-minimap and inverse projection matrix math
+│   │   │   ├── GraphMinimap.tsx                     # Main interactive minimap component
+│   │   │   ├── MinimapViewfinder.tsx                # Draggable viewfinder box with pointer capture & RAF
+│   │   │   ├── MinimapRadarCanvas.tsx               # 2D Canvas node/edge fast rasterizer
+│   │   │   ├── MinimapMorphShell.tsx                # Morphological frame wrapper (CAD, CRT, Chamfer, Rams)
+│   │   │   ├── ReactFlowViewportDriver.ts           # Driver implementation for @xyflow/react
+│   │   │   └── useMinimapGestures.ts                # Click-to-pan, drag-viewfinder, wheel-to-zoom hooks
+│   │   ├── macro/
+│   │   │   ├── MacroGraphCanvas.tsx                 # [MODIFIED] Integrate UnifiedMinimap & G6 driver
+│   │   │   └── G6ViewportDriver.ts                  # [NEW] Driver implementation for AntV G6
+│   │   ├── GraphCanvas.tsx                          # [MODIFIED] Replace default MiniMap with UnifiedMinimap
+│   │   └── GraphToolbar.tsx                         # [MODIFIED] Add minimap toggle button & zoom telemetry
 ```
 
 ---
 
-## Anti-Patterns to Avoid
+## Suggested Build Order & Dependencies
 
-### Anti-Pattern 1: JavaScript ResizeObserver Clip-Path Calculations
-**What people do:** Calculating polygon vertex pixel values in React `useEffect` or `ResizeObserver` loops and writing them as inline `style={{ clipPath: ... }}`.  
-**Why it's wrong:** Triggers severe layout thrashing and script evaluation overhead whenever the window resizes or lists re-render. Introduces visual jitter during responsive transitions.  
-**Do this instead:** Use pure CSS `calc()` inside `polygon()`, e.g., `polygon(0 0, 100% 0, 100% calc(100% - var(--geo-chamfer)), ...)`. The browser handles subpixel calculations natively on the compositor thread.
+1. **Phase 1: Core Mathematical Foundation & Transformation Pipeline**
+   - Implement `coordinate-transforms.ts` with pure unit-tested projection algorithms:
+     - `computeGraphBounds(nodes, padding)`
+     - `worldToMinimap(x, y, bounds, minimapSize)`
+     - `minimapToWorld(mx, my, bounds, minimapSize)`
+     - `calculateViewfinderRect(viewport, bounds, minimapSize)`
+   - Verify non-zero division safety, edge cases (empty graphs, single node, infinite zoom).
 
-### Anti-Pattern 2: Hardcoded Theme Branches in Feature Components
-**What people do:** Writing `if (theme === 'wipeout')` or `isGeometric = theme.startsWith('wipeout')` in UI components.  
-**Why it's wrong:** Breaks all other themes with similar geometry (e.g. Tokyo Shinjuku, Tokyo Akihabara, Blueprint CAD, Terminal HUD). Requires editing dozens of component files every time a new theme is added.  
-**Do this instead:** Query the abstract geometry token or family (`data-geometry` or `themeDef.geometry`). Let the polymorphic primitives handle the rendering.
+2. **Phase 2: Unified Viewport Driver Interface & React Flow Driver**
+   - Define `IViewportDriver` contract.
+   - Implement `ReactFlowViewportDriver`.
+   - Wire driver into `GraphCanvas.tsx` alongside an unbuffered RAF sync loop.
 
-### Anti-Pattern 3: Chaining Multiple `filter: drop-shadow()` for Borders
-**What people do:** Simulating non-rectangular borders by stacking 4 drop-shadow filters on a single clipped container.  
-**Why it's wrong:** Renders blurry diagonal artifacts on standard-DPI screens and causes GPU rasterization bottlenecks, resulting in dropped frames during graph navigation or timeline scrolling.  
-**Do this instead:** Use the **Dual-Layer Nested Clip-Path Engine** (`morph-card-carrier` + `morph-card-inner`).
+3. **Phase 3: High-Performance Canvas 2D Radar Node Engine**
+   - Implement `MinimapRadarCanvas.tsx`.
+   - Support radar node status glyphs (`completed`, `in-progress`, `blocked`, `pending`) with batch rendering.
+   - Add offscreen canvas caching so canvas only rerenders on node change, not during panning.
 
-### Anti-Pattern 4: Direct `clip-path` on Scrollable or Popover Containers
-**What people do:** Placing `clip-path: polygon(...)` directly on a modal dialog element that contains absolute dropdowns, combobox lists, or tooltips.  
-**Why it's wrong:** The browser slices away any child content extending past the polygon perimeter, rendering menus and tooltips invisible or truncated.  
-**Do this instead:** Separate the visual background frame (`HudFrame` / `ChamferCard`) from the inner content container, or render popovers through React Portals (`document.body`).
+4. **Phase 4: Interactive Viewfinder & Gesture Engine**
+   - Implement `MinimapViewfinder.tsx` with smooth pointer-capture dragging and click-to-pan navigation.
+   - Implement wheel-to-zoom over minimap.
+   - Guarantee 60 FPS synchronization without React component re-rendering.
 
----
+5. **Phase 5: Morphological Theme Harmonization**
+   - Implement `MinimapMorphShell.tsx` harmonizing with root `data-geometry` tokens:
+     - CAD crosshairs & corner ticks.
+     - CRT scanline grid & phosphor luminescence.
+     - Wipeout 45-degree chamfers & high-tech telemetry readouts.
+     - Dieter Rams clean minimal borders and tactile orange accents.
 
-## Scaling & Performance Architecture
-
-| Concern | Baseline (Standard Theme) | Active Morphological Engine (Chamfered/CAD) | Mitigation & Optimization |
-|---|---|---|---|
-| **DOM Node Overhead** | 1 container `div` per card | 2 container `div`s per card (dual-layer border) | When `geometry === 'standard'`, `ChamferCard` skips the inner wrapper and renders as a single `div`. |
-| **GPU Compositing Layers** | Minimal layer creation | Clipped layers promoted to GPU textures | Avoid setting `will-change: clip-path` indiscriminately. Apply GPU acceleration only to active interactive surfaces. |
-| **Graph Canvas Performance (React Flow / G6)** | 60fps on 200 nodes | 60fps on 200 nodes | Canvas nodes consume SVG/CSS tokens directly. Complex macro DAGs (1,000+ nodes) disable non-essential corner bracket DOM nodes via `--geo-bracket-display: none`. |
-| **Theme Switch Latency** | $< 16\text{ms}$ (1 frame) | $< 16\text{ms}$ (1 frame) | Zero JS tree re-renders; attribute change triggers immediate native CSS custom property resolution. |
-
----
-
-## Sources
-
-- W3C CSS Masking Module Level 1 (`clip-path`, `polygon()`, `calc()` coordinate resolution).
-- Chromium Compositor Architecture: GPU Layer Promotion & Paint Invalidation Guidelines.
-- The Designers Republic (tDR) & Studio Liverpool: AG-Racing Telemetry HUD Visual Architecture.
-- `gsd-viz` Codebase Audit:
-  - `packages/web/src/components/theme/theme-types.ts`
-  - `packages/web/src/index.css`
-  - `packages/web/src/components/layout/MasterLayout.tsx`
-  - `packages/web/src/components/layout/ViewModeTabs.tsx`
-  - `packages/web/src/components/wipeout/WipeoutCutBox.tsx`
-  - `packages/web/src/components/wipeout/HudBrackets.tsx`
-
----
-*Architecture research document for Milestone v1.4 (Morphological Theme Engine & Structural Component Geometry)*  
-*Target repository:* `C:/Users/C-Fu/Documents/gsd-viz`
+6. **Phase 6: AntV G6 Integration & Macro Graph Verification**
+   - Implement `G6ViewportDriver.ts`.
+   - Remove legacy G6 minimap plugin from `MacroGraphCanvas.tsx` and attach `GraphMinimap`.
+   - Verify performance on 100+ node macro dependency graphs.
