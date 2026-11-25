@@ -102,7 +102,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 - [x] **Phase 34: Spatial Projection & Pure Viewport Math Matrix** - Mathematically verified bounding box and coordinate projection engine (`worldToMinimap`, `minimapToWorld`, `calculateViewfinderRect`) preserving aspect ratio with negative coordinate support.
 - [x] **Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync** - Unified `IViewportDriver` contract, `ReactFlowViewportDriver`, click-to-pan, wheel zoom, and RAF-decoupled bidirectional sync with concurrency lock.
 - [x] **Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling** - Sub-2ms Canvas 2D batch rasterizer for 100+ nodes, mini radar status glyphs, dependency corridor rendering, and Retina scaling.
-- [ ] **Phase 37: Thematic & Morphological Framing Shell** - Thematic and morphological framing shell (`data-geometry`: CAD, CRT, Wipeout, Rams), interactive viewfinder overlay with pointer capture, collapse/expand toggle ('M' hotkey), and audio telemetry cues.
+- [x] **Phase 37: Thematic & Morphological Framing Shell** - Thematic and morphological framing shell (`data-geometry`: CAD, CRT, Wipeout, Rams), interactive viewfinder overlay with pointer capture, collapse/expand toggle ('M' hotkey), and audio telemetry cues.
 - [ ] **Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification** - `G6ViewportDriver` implementation, Macro DAG integration replacing legacy unstyled plugin, 100+ node stress testing, and cross-theme visual regression verification.
 
 ---
@@ -146,15 +146,11 @@ Plans:
 - [x] 36-02-PLAN.md — RadarCanvas & Unified GraphMinimap Component
 **UI hint**: yes
 
-### Phase 37: Thematic & Morphological Framing Shell
-**Goal**: Wrap the minimap in a polymorphic morphological shell matching active theme geometries (`data-geometry`: CAD crosshairs, CRT scanlines/tint, Wipeout chamfers, Dieter Rams tactile bezels) with full keyboard toggleability ('M') and tactile audio telemetry feedback.
-**Depends on**: Phase 36
-**Requirements**: THEME-01, THEME-02, THEME-03
-**Success Criteria** (what must be TRUE):
-  1. Minimap container and viewfinder border visually transform to match active theme geometry profiles (chamfered cuts, CAD corner calipers, CRT scanline glow, Dieter Rams orange borders) with zero clipping or layout shift.
-  2. User can toggle, dock, or collapse the minimap instantly using the 'M' keyboard shortcut or the header control button.
-  3. User hears subtle telemetry audio cues (blip/click) when snapping to graph boundaries or recentering via minimap click.
-**Plans**: TBD
+**Plans**: 2 plans completed
+
+Plans:
+- [x] 37-01-PLAN.md — ThemedMinimapHousing Component & Telemetry Audio
+- [x] 37-02-PLAN.md — Store showMinimap, GraphToolbar Toggle & Hotkey M Wiring
 **UI hint**: yes
 
 ### Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification
