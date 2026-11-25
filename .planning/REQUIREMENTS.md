@@ -1,59 +1,52 @@
-# Requirements — Milestone v1.5: Authentic Thematic Morphologies & Expanded UI Style Engine
+# Requirements: v1.6 Dynamic Canvas Viewport & Graph Minimap Engine
 
-## Milestone Goal
+## Milestone Scope
 
-Transform the visual appearance and structural component geometries across `gsd-viz` so every theme authentically embodies its namesake and origin from `sample_themes`. Expand the morphological token engine with new geometry profiles, refactor existing themes to match their true visual signatures (CRT scanlines, cyberpunk notches, editorial serif stamps, CAD precision drafting), integrate 6 new authentic themes directly inspired by `sample_themes`, introduce bespoke themed UI controls (VU meters, audit stamps, chevron tickers, rocker switches), and upgrade the Theme Preview Station with comprehensive accessibility and contrast verification.
-
----
-
-## Requirements
-
-### 1. Morphological Geometry Engine Expansion (MORPH)
-- [x] **REQ-MORPH-01**: Expand `ThemeGeometryType` in `theme-types.ts` and root `data-geometry` cascade in `index.css` to support new morphology profiles (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`).
-- [x] **REQ-MORPH-02**: Define CSS custom properties for custom clip-paths, borders, CRT scanlines, screen curvature, and accent tickers (`--geo-clip-card`, `--geo-radius`, `--geo-border-style`, `--geo-shadow`, `--geo-scanlines`, `--geo-accent-ticker`) in `index.css`.
-- [x] **REQ-MORPH-03**: Upgrade polymorphic primitives (`ChamferCard`, `PolygonTab`, `HudFrame`) to render expanded morphology geometries (dual-angle notches, 3D beveled borders, CRT frames, asymmetric monolith chamfers) seamlessly without layout shift (CLS = 0).
-
-### 2. Authentic Thematic Refactoring of Existing Themes (STYLE)
-- [x] **REQ-STYLE-01**: Refactor `cyberpunk` with dual-angle 45° notch slots, neon cyan/magenta tier frames, cyber grid overlays, and `JetBrains Mono` / `Space Mono` typography.
-- [x] **REQ-STYLE-02**: Refactor `terminal` with authentic CRT phosphor green aesthetics: scanline overlay, glowing text-shadow, convex screen vignette, flashing block cursor, and `VT323` / `Chivo Mono` typography.
-- [x] **REQ-STYLE-03**: Refactor `paper` with authentic editorial publication aesthetics: `Newsreader` serif headlines, warm ivory canvas (`#fcfbf7`), hairline rule dividers, and forensic ink/wax audit stamps.
-- [x] **REQ-STYLE-04**: Refactor `blueprint_cad` and `blueprint` with authentic ISO CAD drafting spec-sheet aesthetics: 24px precision drafting grid, cyan drafting lines, crosshair calipers, and drawing title block headers.
-- [x] **REQ-STYLE-05**: Refactor `wipeout_light`, `wipeout_dark`, and Tokyo themes (`tokyo_shinjuku`, `tokyo_akihabara`, `tokyo_ginza`) with bespoke angled chamfers, high-contrast racing telemetry badges, and neon radiance.
-
-### 3. New Authentic Themes Sourced from Sample Themes (THEME)
-- [x] **REQ-THEME-01**: Implement `imperial_bridge` theme from `imperial_bridge_tactical_console.html` with monolithic 40px asymmetric chamfers, stark gloss black & clinical white, blood-red illuminated tracks, repeating chevron tickers (`▲▼▲▼▲▼`), and `Orbitron` / `Share Tech Mono`.
-- [x] **REQ-THEME-02**: Implement `sgi_irix` theme from `irix_6_5_4dwm_unix_workstation_simulator.html` with classic 90s SGI Indigo/O2 Motif 4Dwm 3D beveled borders, copper/teal palette, and `IBM Plex Sans` / `Chivo Mono`.
-- [x] **REQ-THEME-03**: Implement `dieter_rams` theme from `neo-brutalist-dieter-rams.html` with soft matte beige & black surfaces, signal orange (`#eb8008`) physical accents, circular perforated speaker grilles, and `Plus Jakarta Sans`.
-- [x] **REQ-THEME-04**: Implement `scada_defense` theme from `strategic_defense_telemetry_scada_command_console.html` with DEFCON status matrix, hexagonal radar displays, bunker military telemetry, and `Chakra Petch` / `Orbitron`.
-- [x] **REQ-THEME-05**: Implement `analog_audio` theme from `analog_audio_mastering_tape_deck_simulator.html` with dark gunmetal faceplates, warm amber glowing bulb backlights, analog needle meters, and `Playfair Display` / `Chivo Mono`.
-- [x] **REQ-THEME-06**: Implement `plc_factory` theme from `japanese_industrial_plc_factory_hmi_simulator.html` with industrial grey/beige casing, membrane buttons, segmented LCD displays, yellow/black hazard stripes, and `Teko` / `Noto Sans JP`.
-
-### 4. Bespoke Themed UI Controls & Tactile Elements (CTRL)
-- [x] **REQ-CTRL-01**: Implement `AnalogMeter` / `VuMeter` component with dynamic needle deflection and peak LED bars for audio and telemetry themes.
-- [x] **REQ-CTRL-02**: Implement `AuditStampBadge` component with rotated border ink/wax stamps ("CONFIDENTIAL", "AUDITED", "PASSED") for editorial and paper themes.
-- [x] **REQ-CTRL-03**: Implement `ChevronTicker` / `StatusTrack` component for military and imperial bridge tactical consoles.
-- [x] **REQ-CTRL-04**: Implement `SpeakerGrille` & `RockerSwitch` tactile components for Dieter Rams appliance styling.
-
-### 5. Geometry & Theme Preview Station Upgrade & Verification (PREV)
-- [x] **REQ-PREV-01**: Upgrade `GeometryPreviewStation` and `ThemeSelector` to showcase all 17 authentic themes and their respective morphology types with interactive controls.
-- [x] **REQ-PREV-02**: Automated WCAG 2.2 AA contrast compliance test suite across all 17 themes (light, dark, CRT, high-contrast, editorial).
-- [x] **REQ-PREV-03**: Automated unit & integration tests verifying CLS stability (zero shift across all geometry profiles), zero runtime crashes, and clean theme switching.
+Provide responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views in `gsd-viz`.
 
 ---
 
-## Future Requirements (Deferred to v1.6+)
+## Active Requirements
 
-- **REQ-FUT-01**: Real-time team presence and remote cursors broadcast via WebSocket/SSE.
-- **REQ-FUT-02**: Hardware-accelerated minimap viewport navigation for 2D Plan and Macro graphs.
-- **REQ-FUT-03**: User-customizable polygon cut depths and custom angle sliders in UI settings.
+### Spatial Projection & Coordinate Transform Engine (COORD)
+
+- [ ] **COORD-01**: User can navigate coordinates seamlessly via a mathematically verified bounding box and projection matrix between graph world coordinates and minimap local coordinates, preserving aspect ratio with safety padding.
+- [ ] **COORD-02**: System handles negative and displaced node coordinates (from Dagre/force layouts) without clipping or distortion in the minimap viewport.
+
+### Viewport Driver Abstraction & Bidirectional Synchronization (SYNC)
+
+- [ ] **SYNC-01**: User can drag the viewport viewfinder box with 60 FPS bidirectional synchronization to the main canvas view without feedback stutter or event recursion loops.
+- [ ] **SYNC-02**: User can click anywhere on the minimap to smoothly recenter the main canvas viewport onto that graph location.
+- [ ] **SYNC-03**: User can scroll the mouse wheel over the minimap to zoom the main canvas in/out centered at the cursor coordinate.
+- [ ] **SYNC-04**: System supports a unified `IViewportDriver` contract bridging both 2D Plan DAG (@xyflow/react) and Macro DAG (@antv/g6).
+
+### Dense Graph Canvas 2D Radar Engine (RADAR)
+
+- [ ] **RADAR-01**: User can monitor dense graphs (100+ nodes) with <2ms frame times via a Canvas 2D batch rasterizer that downscales nodes into micro geometric primitives.
+- [ ] **RADAR-02**: User can instantly discern plan statuses in the minimap via high-contrast mini radar status glyphs (completed green, in-progress pulse ring, blocked red, pending muted).
+- [ ] **RADAR-03**: System supports crisp display across high-DPI screens via automatic `window.devicePixelRatio` scaling.
+
+### Thematic & Morphological Framing (THEME)
+
+- [ ] **THEME-01**: User sees the minimap container and framing dynamically harmonized with active theme geometry profiles (`data-geometry`: CAD crosshairs, CRT scanlines/tint, Wipeout chamfers, Dieter Rams tactile borders).
+- [ ] **THEME-02**: User can toggle, collapse, and dock the minimap using a keyboard shortcut ('M') or a header control button.
+- [ ] **THEME-03**: User receives subtle audio-tactile telemetry feedback (clicks/blips) when snapping to boundaries or recentering.
+
+---
+
+## Future Requirements (Deferred)
+
+- **COLLAB-01**: Real-time team presence, remote cursors, and spatial broadcast indicators on minimap.
+- **TOUCH-01**: Multi-touch pinch-to-zoom gestures directly within the minimap viewport box for mobile and tablet touchscreens.
+- **CONTOUR-01**: Heatmap density contours indicating cluster bottlenecks and phase concurrency in the minimap background.
 
 ---
 
 ## Out of Scope
 
-- 3D WebGL cosmos node geometry changes (Three.js instanced meshes remain unchanged).
-- CSS Canvas 2D card rendering (rejected due to text accessibility and memory overhead).
-- Third-party heavy animation libraries (Framer Motion / Arwes rejected to preserve zero bundle weight and avoid React 19 incompatibilities).
+- **Interactive Node Editing in Minimap**: Node dragging, editing, or selection is intentionally prohibited within the minimap to prevent accidental graph mutations and coordinate jitter.
+- **Rendering Full DOM Nodes / Rich Text Inside Minimap**: Rendering HTML card DOM or text inside the minimap is excluded to prevent DOM thrashing and preserve 60 FPS performance on 100+ node graphs.
+- **Global React State for Viewport Coordinates**: High-frequency mouse movements will bypass top-level Zustand/React Context re-renders via RAF and direct DOM `translate3d` transforms.
 
 ---
 
@@ -61,24 +54,15 @@ Transform the visual appearance and structural component geometries across `gsd-
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| REQ-MORPH-01 | Phase 29 | Complete |
-| REQ-MORPH-02 | Phase 29 | Complete |
-| REQ-MORPH-03 | Phase 29 | Complete |
-| REQ-STYLE-01 | Phase 30 | Complete |
-| REQ-STYLE-02 | Phase 30 | Complete |
-| REQ-STYLE-03 | Phase 30 | Complete |
-| REQ-STYLE-04 | Phase 30 | Complete |
-| REQ-STYLE-05 | Phase 30 | Complete |
-| REQ-THEME-01 | Phase 31 | Complete |
-| REQ-THEME-02 | Phase 31 | Complete |
-| REQ-THEME-03 | Phase 31 | Complete |
-| REQ-THEME-04 | Phase 31 | Complete |
-| REQ-THEME-05 | Phase 31 | Complete |
-| REQ-THEME-06 | Phase 31 | Complete |
-| REQ-CTRL-01 | Phase 32 | Complete |
-| REQ-CTRL-02 | Phase 32 | Complete |
-| REQ-CTRL-03 | Phase 32 | Complete |
-| REQ-CTRL-04 | Phase 32 | Complete |
-| REQ-PREV-01 | Phase 33 | Complete |
-| REQ-PREV-02 | Phase 33 | Complete |
-| REQ-PREV-03 | Phase 33 | Complete |
+| COORD-01 | TBD | Pending |
+| COORD-02 | TBD | Pending |
+| SYNC-01 | TBD | Pending |
+| SYNC-02 | TBD | Pending |
+| SYNC-03 | TBD | Pending |
+| SYNC-04 | TBD | Pending |
+| RADAR-01 | TBD | Pending |
+| RADAR-02 | TBD | Pending |
+| RADAR-03 | TBD | Pending |
+| THEME-01 | TBD | Pending |
+| THEME-02 | TBD | Pending |
+| THEME-03 | TBD | Pending |
