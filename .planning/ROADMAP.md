@@ -101,7 +101,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 
 - [x] **Phase 34: Spatial Projection & Pure Viewport Math Matrix** - Mathematically verified bounding box and coordinate projection engine (`worldToMinimap`, `minimapToWorld`, `calculateViewfinderRect`) preserving aspect ratio with negative coordinate support.
 - [x] **Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync** - Unified `IViewportDriver` contract, `ReactFlowViewportDriver`, click-to-pan, wheel zoom, and RAF-decoupled bidirectional sync with concurrency lock.
-- [ ] **Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling** - Sub-2ms Canvas 2D batch rasterizer for 100+ nodes, mini radar status glyphs, dependency corridor rendering, and Retina scaling.
+- [x] **Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling** - Sub-2ms Canvas 2D batch rasterizer for 100+ nodes, mini radar status glyphs, dependency corridor rendering, and Retina scaling.
 - [ ] **Phase 37: Thematic & Morphological Framing Shell** - Thematic and morphological framing shell (`data-geometry`: CAD, CRT, Wipeout, Rams), interactive viewfinder overlay with pointer capture, collapse/expand toggle ('M' hotkey), and audio telemetry cues.
 - [ ] **Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification** - `G6ViewportDriver` implementation, Macro DAG integration replacing legacy unstyled plugin, 100+ node stress testing, and cross-theme visual regression verification.
 
@@ -139,15 +139,11 @@ Plans:
 - [x] 35-02-PLAN.md — useViewportSync Hook & InteractiveViewfinder Component
 **UI hint**: yes
 
-### Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling
-**Goal**: Deliver a high-performance Canvas 2D batch rasterizer that downscales 100+ node graphs into micro geometric primitives and high-contrast status glyphs under 2ms per frame, crisp on high-DPI Retina screens.
-**Depends on**: Phase 35
-**Requirements**: RADAR-01, RADAR-02, RADAR-03
-**Success Criteria** (what must be TRUE):
-  1. User can navigate dense 100+ node graphs with the minimap maintaining <2ms rasterization frame times, rendering independently from main canvas viewport drags.
-  2. Plan node statuses are immediately identifiable in the minimap via high-contrast status glyphs (completed green, active pulsing ring, blocked red, pending muted).
-  3. Minimap canvas renders sharp, crisp lines and glyphs on high-DPI displays without blurriness by applying `window.devicePixelRatio` scaling.
-**Plans**: TBD
+**Plans**: 2 plans completed
+
+Plans:
+- [x] 36-01-PLAN.md — Canvas 2D Radar Rasterizer & Retina Scaling
+- [x] 36-02-PLAN.md — RadarCanvas & Unified GraphMinimap Component
 **UI hint**: yes
 
 ### Phase 37: Thematic & Morphological Framing Shell
