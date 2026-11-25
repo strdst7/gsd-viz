@@ -117,7 +117,11 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
   1. Unit tests verify `computeGraphBounds` calculates accurate bounding envelopes for both positive and negative/displaced Dagre/force coordinates with configured safety margins.
   2. `worldToMinimap` and `minimapToWorld` transform coordinates bidirectionally with zero coordinate skew or aspect ratio distortion across varying minimap aspect ratios.
   3. `calculateViewfinderRect` clamps and dimensions the viewfinder rectangle correctly against the current canvas zoom scale and camera offset without out-of-bounds coordinate overflow.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 34-01-PLAN.md — Spatial & Viewport Data Types & Graph World Bounds Calculation
+- [ ] 34-02-PLAN.md — Bidirectional Coordinate Matrix, Viewfinder Derivation & Unit Test Suite
 
 ### Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync
 **Goal**: Establish a unified `IViewportDriver` interface with concrete `ReactFlowViewportDriver` implementation, decoupling viewport dragging from React state via `requestAnimationFrame` and an interaction source lock to guarantee fluid 60 FPS bidirectional camera synchronization with zero event feedback loops.
