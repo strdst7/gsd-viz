@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { ReactFlowViewportDriver } from '../src/components/graph/viewport/react-flow-driver';
-import { CanvasViewport, GraphBounds, Point } from '../src/components/graph/viewport/viewport-types';
+import { CanvasViewport, GraphBounds } from '../src/components/graph/viewport/viewport-types';
 
 describe('ReactFlowViewportDriver (SYNC-02, SYNC-03, SYNC-04)', () => {
   const dummyBounds: GraphBounds = {
