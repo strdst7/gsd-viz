@@ -10,22 +10,23 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 ## Current State
 
-- **Latest Shipped Version:** v1.4 Morphological Theme Engine & Structural Component Geometry (Shipped 2026-11-24)
-- **Active Milestone:** v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine (In Planning)
+- **Latest Shipped Version:** v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine (Shipped 2026-11-25)
+- **Active Milestone:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine (In Planning)
 
-## Current Milestone: v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine
+## Current Milestone: v1.6 Dynamic Canvas Viewport & Graph Minimap Engine
 
-**Goal:** Transform the visual styles and component geometries across gsd-viz so every theme authentically embodies its namesake and origin from `sample_themes`, featuring custom shapes, authentic typography, textured surfaces, specialized controls, and expanded theme definitions.
+**Goal:** Provide responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views.
 
 **Target features:**
-- Morphological Geometry Profiles expansion (CRT scanlines/glow, Cyber notches, Editorial serif/stamps, SGI 3D bevels, Imperial monolithic chamfers, Dieter Rams tactile appliances)
-- Authentic theme styling for existing themes (Cyberpunk, Terminal CRT, Crisp Paper, Obsidian, Blueprint CAD, Wipeout, Tokyo)
-- Six new authentic themes sourced directly from `sample_themes` (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`)
-- Bespoke themed UI controls (VU meters, rotary knobs, CRT scanline toggles, mechanical rocker switches, audit stamps)
-- Interactive Theme Preview Station upgrade with live morphology controls and WCAG AA contrast verification
+- Interactive downscaled minimap component with viewport viewfinder box and click-to-pan navigation
+- Bidirectional viewport dragging synchronization between minimap viewfinder and main canvas coordinates (fluid 60 FPS)
+- Thematic and morphological styling dynamically harmonized with active theme geometry profiles (CAD crosshairs, CRT tint, Wipeout chamfers, Dieter Rams tactile borders)
+- Dense graph performance optimization via Canvas 2D / simplified node downscaling for 100+ nodes
+- Mini radar node status glyphs/dots (completed, running, blocked, pending) for instant macro situational awareness
 
 ## Milestone History
 
+- **v1.5 — Authentic Thematic Morphologies & Expanded UI Style Engine (Shipped 2026-11-25)**: Transformed visual styling and component geometries across all views with custom morphological profiles, six new authentic themes (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`), bespoke physical UI controls (VU meters, rotary knobs, scanline toggles, rocker switches), and enhanced theme preview station.
 - **v1.4 — Morphological Theme Engine & Structural Component Geometry (Shipped 2026-11-24)**: Root `data-geometry` cascade, polymorphic structural primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `CadCrosshairs`, `DiagnosticCallout`), hardened Web Audio synthesis with polyphony limiting, pervasive shell integration with decoupled modal shells, and interactive Geometry Preview Station.
 - **v1.3 — Poly-Harness Command Center, Health Station & Workflow Bridge (Shipped 2026-11-24)**: Multi-harness provenance, GSD health diagnostics & auto-remediation, contextual action recommendations, and bidirectional phase creation.
 - **v1.2 — Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine (Shipped 2026-11-24)**

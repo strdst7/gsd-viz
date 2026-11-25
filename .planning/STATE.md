@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.5
-milestone_name: Authentic Thematic Morphologies & Expanded UI Style Engine
-status: Awaiting next milestone
-stopped_at: Phase 33 complete — all phases complete
-last_updated: "2026-11-24T19:27:45.478Z"
+milestone: v1.6
+milestone_name: Dynamic Canvas Viewport & Graph Minimap Engine
+status: planning
+last_updated: "2026-11-25T02:55:19.899Z"
 last_activity: 2026-11-25
-last_activity_desc: Milestone v1.5 completed and archived
-state_head: 66dc1b59a413dcec5b77467193730a7da89713fb
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
-current_phase: 33
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -29,10 +25,11 @@ See: .planning/PROJECT.md (updated 2026-11-25)
 
 ## Current Position
 
-Phase: Milestone v1.5 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-25 — Milestone v1.5 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-25 — Milestone v1.6 started
+
 
 ## Performance Metrics
 
