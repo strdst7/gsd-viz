@@ -56,10 +56,10 @@ Provide responsive, hardware-accelerated canvas minimap navigation, viewport tra
 |-------------|-------|--------|
 | COORD-01 | Phase 34 | Complete |
 | COORD-02 | Phase 34 | Complete |
-| SYNC-01 | Phase 35 | Pending |
-| SYNC-02 | Phase 35 | Pending |
-| SYNC-03 | Phase 35 | Pending |
-| SYNC-04 | Phase 35 | Pending |
+| SYNC-01 | Phase 35 | Complete |
+| SYNC-02 | Phase 35 | Complete |
+| SYNC-03 | Phase 35 | Complete |
+| SYNC-04 | Phase 35 | Complete |
 | RADAR-01 | Phase 36 | Pending |
 | RADAR-02 | Phase 36 | Pending |
 | RADAR-03 | Phase 36 | Pending |
