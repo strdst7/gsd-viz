@@ -1,33 +1,8 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.6",
+  "milestone": "v1.6 — Dynamic Canvas Viewport & Graph Minimap Engine",
   "phases": [
-    {
-      "number": "24",
-      "name": "Morphological Token Engine & CSS Geometry Foundation",
-      "status": "pending"
-    },
-    {
-      "number": "25",
-      "name": "Polymorphic Structural Primitives Suite",
-      "status": "pending"
-    },
-    {
-      "number": "26",
-      "name": "Telemetry Audio Engine Hardening & Tactile Synchronization",
-      "status": "pending"
-    },
-    {
-      "number": "27",
-      "name": "Pervasive Shell & View-Mode Component Adoption",
-      "status": "pending"
-    },
-    {
-      "number": "28",
-      "name": "Geometry Preview Station & Comprehensive Verification",
-      "status": "pending"
-    },
     {
       "number": "29",
       "name": "Morphological Geometry Engine Expansion & Primitive Upgrades",
@@ -52,12 +27,37 @@
       "number": "33",
       "name": "Geometry Preview Station Upgrade, Contrast & Comprehensive Verification",
       "status": "complete"
+    },
+    {
+      "number": "34",
+      "name": "Spatial Projection & Pure Viewport Math Matrix",
+      "status": "pending"
+    },
+    {
+      "number": "35",
+      "name": "Viewport Driver Abstraction & Bidirectional 60 FPS Sync",
+      "status": "pending"
+    },
+    {
+      "number": "36",
+      "name": "Dense Graph Canvas 2D Radar Engine & High-DPI Scaling",
+      "status": "pending"
+    },
+    {
+      "number": "37",
+      "name": "Thematic & Morphological Framing Shell",
+      "status": "pending"
+    },
+    {
+      "number": "38",
+      "name": "Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 5 · 0% · executing"
   },
-  "updated_at": "2026-11-25T02:55:19.907Z"
+  "updated_at": "2026-11-25T04:04:37.805Z"
 }

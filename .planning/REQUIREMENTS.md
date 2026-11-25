@@ -54,8 +54,8 @@ Provide responsive, hardware-accelerated canvas minimap navigation, viewport tra
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| COORD-01 | Phase 34 | Pending |
-| COORD-02 | Phase 34 | Pending |
+| COORD-01 | Phase 34 | Complete |
+| COORD-02 | Phase 34 | Complete |
 | SYNC-01 | Phase 35 | Pending |
 | SYNC-02 | Phase 35 | Pending |
 | SYNC-03 | Phase 35 | Pending |

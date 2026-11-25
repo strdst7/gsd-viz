@@ -99,7 +99,7 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 
 **Milestone Goal:** Provide responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views in `gsd-viz`.
 
-- [ ] **Phase 34: Spatial Projection & Pure Viewport Math Matrix** - Mathematically verified bounding box and coordinate projection engine (`worldToMinimap`, `minimapToWorld`, `calculateViewfinderRect`) preserving aspect ratio with negative coordinate support.
+- [x] **Phase 34: Spatial Projection & Pure Viewport Math Matrix** - Mathematically verified bounding box and coordinate projection engine (`worldToMinimap`, `minimapToWorld`, `calculateViewfinderRect`) preserving aspect ratio with negative coordinate support.
 - [ ] **Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync** - Unified `IViewportDriver` contract, `ReactFlowViewportDriver`, click-to-pan, wheel zoom, and RAF-decoupled bidirectional sync with concurrency lock.
 - [ ] **Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling** - Sub-2ms Canvas 2D batch rasterizer for 100+ nodes, mini radar status glyphs, dependency corridor rendering, and Retina scaling.
 - [ ] **Phase 37: Thematic & Morphological Framing Shell** - Thematic and morphological framing shell (`data-geometry`: CAD, CRT, Wipeout, Rams), interactive viewfinder overlay with pointer capture, collapse/expand toggle ('M' hotkey), and audio telemetry cues.
@@ -120,8 +120,8 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 **Plans**: 2 plans
 
 Plans:
-- [ ] 34-01-PLAN.md — Spatial & Viewport Data Types & Graph World Bounds Calculation
-- [ ] 34-02-PLAN.md — Bidirectional Coordinate Matrix, Viewfinder Derivation & Unit Test Suite
+- [x] 34-01-PLAN.md — Spatial & Viewport Data Types & Graph World Bounds Calculation
+- [x] 34-02-PLAN.md — Bidirectional Coordinate Matrix, Viewfinder Derivation & Unit Test Suite
 
 ### Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync
 **Goal**: Establish a unified `IViewportDriver` interface with concrete `ReactFlowViewportDriver` implementation, decoupling viewport dragging from React state via `requestAnimationFrame` and an interaction source lock to guarantee fluid 60 FPS bidirectional camera synchronization with zero event feedback loops.
