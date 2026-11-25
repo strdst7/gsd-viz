@@ -8,7 +8,7 @@
 - ✅ **v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge** - Phases 20-23 (shipped 2026-11-24)
 - ✅ **v1.4 Morphological Theme Engine & Structural Component Geometry** - Phases 24-28 (shipped 2026-11-24)
 - ✅ **v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine** - Phases 29-33 (shipped 2026-11-25)
-- 📋 **v1.6 Real-time Collaboration & Dynamic Canvas Navigation** - Future
+- 🚧 **v1.6 Dynamic Canvas Viewport & Graph Minimap Engine** - Phases 34-38 (in progress)
 
 ---
 
@@ -82,78 +82,86 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 
 </details>
 
+<details>
+<summary>✅ v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine (Phases 29-33) - SHIPPED 2026-11-25</summary>
+
+- [x] Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades
+- [x] Phase 30: Authentic Thematic Refactoring of Existing Themes
+- [x] Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes
+- [x] Phase 32: Bespoke Themed UI Controls & Tactile Elements
+- [x] Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification
+
+</details>
+
 ---
 
-### 🚧 Milestone v1.5: Authentic Thematic Morphologies & Expanded UI Style Engine
+### 🚧 Milestone v1.6: Dynamic Canvas Viewport & Graph Minimap Engine
 
-**Milestone Goal:** Transform the visual appearance and structural component geometries across `gsd-viz` so every theme authentically embodies its namesake and origin from `sample_themes`. Expand the morphological token engine with new geometry profiles, refactor existing themes to match their true visual signatures (CRT scanlines, cyberpunk notches, editorial serif stamps, CAD precision drafting), integrate 6 new authentic themes directly inspired by `sample_themes`, introduce bespoke themed UI controls (VU meters, audit stamps, chevron tickers, rocker switches), and upgrade the Theme Preview Station with comprehensive accessibility and contrast verification.
+**Milestone Goal:** Provide responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views in `gsd-viz`.
 
-- [x] **Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades** - Support expanded ThemeGeometryTypes (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), custom clip-paths, borders, scanlines, and zero-CLS primitive upgrades. (completed 2026-11-25)
-- [x] **Phase 30: Authentic Thematic Refactoring of Existing Themes** - Overhaul `cyberpunk`, `terminal`, `paper`, `blueprint_cad`, `wipeout_light`, `wipeout_dark`, and `tokyo_*` to match their exact sample origins. (completed 2026-11-25)
-- [x] **Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes** - Implement and register `imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, and `plc_factory`. (completed 2026-11-25)
-- [x] **Phase 32: Bespoke Themed UI Controls & Tactile Elements** - Build specialized interactive themed controls (`VuMeter`, `AuditStampBadge`, `ChevronTicker`, `SpeakerGrille`, `RockerSwitch`). (completed 2026-11-25)
-- [x] **Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification** - Upgrade preview station for all 17 themes, run WCAG 2.2 AA contrast tests, CLS stability audits, and end-to-end theme switching test suites. (completed 2026-11-25)
+- [ ] **Phase 34: Spatial Projection & Pure Viewport Math Matrix** - Mathematically verified bounding box and coordinate projection engine (`worldToMinimap`, `minimapToWorld`, `calculateViewfinderRect`) preserving aspect ratio with negative coordinate support.
+- [ ] **Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync** - Unified `IViewportDriver` contract, `ReactFlowViewportDriver`, click-to-pan, wheel zoom, and RAF-decoupled bidirectional sync with concurrency lock.
+- [ ] **Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling** - Sub-2ms Canvas 2D batch rasterizer for 100+ nodes, mini radar status glyphs, dependency corridor rendering, and Retina scaling.
+- [ ] **Phase 37: Thematic & Morphological Framing Shell** - Thematic and morphological framing shell (`data-geometry`: CAD, CRT, Wipeout, Rams), interactive viewfinder overlay with pointer capture, collapse/expand toggle ('M' hotkey), and audio telemetry cues.
+- [ ] **Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification** - `G6ViewportDriver` implementation, Macro DAG integration replacing legacy unstyled plugin, 100+ node stress testing, and cross-theme visual regression verification.
 
 ---
 
 ## Phase Details
 
-### Phase 29: Morphological Geometry Engine Expansion & Primitive Upgrades
-**Goal**: Expand `ThemeGeometryType` and CSS custom properties to support rich morphology types (`crt`, `cyberpunk`, `editorial`, `motif`, `monolithic`, `tactile`, `scada`, `industrial`), and upgrade `ChamferCard`, `PolygonTab`, and `HudFrame` to support these geometries with CLS = 0.
-**Depends on**: Phase 28
-**Requirements**: REQ-MORPH-01, REQ-MORPH-02, REQ-MORPH-03
+### Phase 34: Spatial Projection & Pure Viewport Math Matrix
+**Goal**: Deliver a pure, fully tested mathematical projection matrix that computes dynamic graph world bounding boxes, handles negative coordinate offsets without clipping, and translates coordinates bidirectionally between world space and minimap local pixels while strictly preserving aspect ratio.
+**Depends on**: Phase 33
+**Requirements**: COORD-01, COORD-02
 **Success Criteria** (what must be TRUE):
-  1. `ThemeGeometryType` includes the full morphology palette, and root `data-geometry` accurately cascades to `<html>`.
-  2. CSS variables for custom clip-paths, borders, CRT scanlines, and screen curvature resolve dynamically under each `data-geometry` scope in `index.css`.
-  3. `ChamferCard`, `PolygonTab`, and `HudFrame` seamlessly adapt their internal rendering (3D bevels, notches, CRT frames, asymmetric monolith chamfers) without layout shifts or text clipping.
-**Plans**: 2/2 plans complete
+  1. Unit tests verify `computeGraphBounds` calculates accurate bounding envelopes for both positive and negative/displaced Dagre/force coordinates with configured safety margins.
+  2. `worldToMinimap` and `minimapToWorld` transform coordinates bidirectionally with zero coordinate skew or aspect ratio distortion across varying minimap aspect ratios.
+  3. `calculateViewfinderRect` clamps and dimensions the viewfinder rectangle correctly against the current canvas zoom scale and camera offset without out-of-bounds coordinate overflow.
+**Plans**: TBD
+
+### Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync
+**Goal**: Establish a unified `IViewportDriver` interface with concrete `ReactFlowViewportDriver` implementation, decoupling viewport dragging from React state via `requestAnimationFrame` and an interaction source lock to guarantee fluid 60 FPS bidirectional camera synchronization with zero event feedback loops.
+**Depends on**: Phase 34
+**Requirements**: SYNC-01, SYNC-02, SYNC-03, SYNC-04
+**Success Criteria** (what must be TRUE):
+  1. Main canvas panning immediately and smoothly translates the minimap viewfinder box at 60 FPS.
+  2. Dragging the minimap viewfinder box updates the main React Flow canvas camera without event jitter, dropped frames, or ping-pong recursive updates.
+  3. Clicking any point on the minimap smoothly recenters the main canvas camera onto that corresponding graph coordinate.
+  4. Scrolling the mouse wheel over the minimap zooms the main canvas centered on the hovered minimap location.
+**Plans**: TBD
 **UI hint**: yes
 
-### Phase 30: Authentic Thematic Refactoring of Existing Themes
-**Goal**: Overhaul existing themes (`cyberpunk`, `terminal`, `paper`, `blueprint_cad`, `wipeout_light`, `wipeout_dark`, `tokyo_*`) so they display the exact styling, typography, CRT effects, notches, rules, and colors from their origin files in `sample_themes`.
-**Depends on**: Phase 29
-**Requirements**: REQ-STYLE-01, REQ-STYLE-02, REQ-STYLE-03, REQ-STYLE-04, REQ-STYLE-05
+### Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling
+**Goal**: Deliver a high-performance Canvas 2D batch rasterizer that downscales 100+ node graphs into micro geometric primitives and high-contrast status glyphs under 2ms per frame, crisp on high-DPI Retina screens.
+**Depends on**: Phase 35
+**Requirements**: RADAR-01, RADAR-02, RADAR-03
 **Success Criteria** (what must be TRUE):
-  1. `cyberpunk` renders dual-angle 45° notch slots, neon cyan/magenta tier frames, and `JetBrains Mono` / `Space Mono` typography.
-  2. `terminal` renders authentic CRT phosphor green aesthetics with scanline overlay, glowing text-shadow, convex screen vignette, and `VT323` / `Chivo Mono` typography.
-  3. `paper` renders authentic editorial publication aesthetics with `Newsreader` serif headlines, warm ivory canvas, hairline dividers, and forensic audit stamps.
-  4. `blueprint_cad` and `blueprint` render authentic ISO CAD drafting spec-sheet aesthetics with 24px precision grid, cyan drafting lines, crosshair calipers, and drawing title blocks.
-  5. `wipeout_light`, `wipeout_dark`, and Tokyo themes adhere 100% to their AG-racing and neon origins.
-**Plans**: 2/2 plans complete
+  1. User can navigate dense 100+ node graphs with the minimap maintaining <2ms rasterization frame times, rendering independently from main canvas viewport drags.
+  2. Plan node statuses are immediately identifiable in the minimap via high-contrast status glyphs (completed green, active pulsing ring, blocked red, pending muted).
+  3. Minimap canvas renders sharp, crisp lines and glyphs on high-DPI displays without blurriness by applying `window.devicePixelRatio` scaling.
+**Plans**: TBD
 **UI hint**: yes
 
-### Phase 31: Fleet Expansion — Six New Authentic Themes from Sample Themes
-**Goal**: Implement and register 6 brand new authentic themes (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`) into `theme-types.ts`, `index.css`, and application state.
-**Depends on**: Phase 30
-**Requirements**: REQ-THEME-01, REQ-THEME-02, REQ-THEME-03, REQ-THEME-04, REQ-THEME-05, REQ-THEME-06
+### Phase 37: Thematic & Morphological Framing Shell
+**Goal**: Wrap the minimap in a polymorphic morphological shell matching active theme geometries (`data-geometry`: CAD crosshairs, CRT scanlines/tint, Wipeout chamfers, Dieter Rams tactile bezels) with full keyboard toggleability ('M') and tactile audio telemetry feedback.
+**Depends on**: Phase 36
+**Requirements**: THEME-01, THEME-02, THEME-03
 **Success Criteria** (what must be TRUE):
-  1. All 6 new themes are fully registered in `theme-types.ts`, `THEMES`, `VALID_THEMES`, and the theme selector UI.
-  2. Each new theme features complete CSS custom token definitions in `index.css` matching the color palette, fonts, and geometry of its sample file.
-  3. Users can switch between all 17 themes seamlessly without runtime errors or missing CSS properties.
-**Plans**: 2/2 plans complete
+  1. Minimap container and viewfinder border visually transform to match active theme geometry profiles (chamfered cuts, CAD corner calipers, CRT scanline glow, Dieter Rams orange borders) with zero clipping or layout shift.
+  2. User can toggle, dock, or collapse the minimap instantly using the 'M' keyboard shortcut or the header control button.
+  3. User hears subtle telemetry audio cues (blip/click) when snapping to graph boundaries or recentering via minimap click.
+**Plans**: TBD
 **UI hint**: yes
 
-### Phase 32: Bespoke Themed UI Controls & Tactile Elements
-**Goal**: Build specialized interactive themed controls (`VuMeter`, `AuditStampBadge`, `ChevronTicker`, `SpeakerGrille`, `RockerSwitch`) to bring physical tactile flavor to the specialized themes.
-**Depends on**: Phase 31
-**Requirements**: REQ-CTRL-01, REQ-CTRL-02, REQ-CTRL-03, REQ-CTRL-04
+### Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification
+**Goal**: Integrate the unified minimap engine into the Macro DAG (`MacroGraphCanvas.tsx`) via `G6ViewportDriver`, replacing the legacy unstyled G6 plugin, and verify end-to-end performance and visual consistency across all views and themes.
+**Depends on**: Phase 37
+**Requirements**: None (Validates and completes poly-engine integration across SYNC-04, COORD-01, RADAR-01, THEME-01)
 **Success Criteria** (what must be TRUE):
-  1. `AnalogMeter` / `VuMeter` provides realistic needle deflection and LED peak bars for audio and telemetry themes.
-  2. `AuditStampBadge` renders rotated ink/wax stamp seals for editorial and paper themes.
-  3. `ChevronTicker` / `StatusTrack` renders repeating glyph tracks for military and imperial bridge tactical consoles.
-  4. `SpeakerGrille` and `RockerSwitch` provide authentic Dieter Rams industrial appliance tactile styling.
-**Plans**: 2/2 plans complete
-**UI hint**: yes
-
-### Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification
-**Goal**: Upgrade `GeometryPreviewStation` and `ThemeSelector` for all 17 themes, run WCAG 2.2 AA contrast tests, CLS stability audits, and end-to-end theme switching test suites.
-**Depends on**: Phase 32
-**Requirements**: REQ-PREV-01, REQ-PREV-02, REQ-PREV-03
-**Success Criteria** (what must be TRUE):
-  1. `GeometryPreviewStation` showcases all 17 themes and morphology profiles with interactive controls to preview components and tactile widgets.
-  2. Automated test suites pass verifying WCAG 2.2 AA contrast compliance (>4.5:1 for body text, >3:1 for large text/borders) across all 17 themes.
-  3. Automated CLS tests verify zero layout shift when cycling rapidly through all themes and geometry profiles.
-**Plans**: 2/2 plans complete
+  1. Macro DAG view in `MacroGraphCanvas.tsx` renders the new unified minimap with full click-to-pan, dragging, and radar node status indicators.
+  2. Switching between 2D Plan DAG (`@xyflow/react`) and Macro DAG (`@antv/g6`) maintains identical minimap interaction ergonomics, shortcuts, and styling.
+  3. Automated end-to-end test suite validates smooth navigation, memory stability, and zero visual regressions across all 17 themes and 100+ node macro graphs.
+**Plans**: TBD
 **UI hint**: yes
 
 ---
@@ -162,13 +170,13 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |---|---|---|---|---|
-| 24. Morphological Token Engine & CSS Geometry Foundation | v1.4 | 2/2 | Completed | Nov 24, 2026 |
-| 25. Polymorphic Structural Primitives Suite | v1.4 | 3/3 | Completed | Nov 24, 2026 |
-| 26. Telemetry Audio Engine Hardening & Tactile Synchronization | v1.4 | 2/2 | Completed | Nov 24, 2026 |
-| 27. Pervasive Shell & View-Mode Component Adoption | v1.4 | 3/3 | Completed | Nov 24, 2026 |
-| 28. Geometry Preview Station & Comprehensive Verification | v1.4 | 2/2 | Completed | Nov 24, 2026 |
-| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete    | 2026-11-25 |
-| 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 2/2 | Complete    | 2026-11-25 |
-| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 2/2 | Complete    | 2026-11-25 |
-| 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 2/2 | Complete    | 2026-11-25 |
+| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete | 2026-11-25 |
+| 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 2/2 | Complete | 2026-11-25 |
+| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 2/2 | Complete | 2026-11-25 |
+| 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 2/2 | Complete | 2026-11-25 |
 | 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | v1.5 | 2/2 | Complete | 2026-11-25 |
+| 34. Spatial Projection & Pure Viewport Math Matrix | v1.6 | 0/2 | Not started | - |
+| 35. Viewport Driver Abstraction & Bidirectional 60 FPS Sync | v1.6 | 0/2 | Not started | - |
+| 36. Dense Graph Canvas 2D Radar Engine & High-DPI Scaling | v1.6 | 0/2 | Not started | - |
+| 37. Thematic & Morphological Framing Shell | v1.6 | 0/2 | Not started | - |
+| 38. Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification | v1.6 | 0/2 | Not started | - |

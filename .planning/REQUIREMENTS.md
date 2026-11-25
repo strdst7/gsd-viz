@@ -54,15 +54,15 @@ Provide responsive, hardware-accelerated canvas minimap navigation, viewport tra
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| COORD-01 | TBD | Pending |
-| COORD-02 | TBD | Pending |
-| SYNC-01 | TBD | Pending |
-| SYNC-02 | TBD | Pending |
-| SYNC-03 | TBD | Pending |
-| SYNC-04 | TBD | Pending |
-| RADAR-01 | TBD | Pending |
-| RADAR-02 | TBD | Pending |
-| RADAR-03 | TBD | Pending |
-| THEME-01 | TBD | Pending |
-| THEME-02 | TBD | Pending |
-| THEME-03 | TBD | Pending |
+| COORD-01 | Phase 34 | Pending |
+| COORD-02 | Phase 34 | Pending |
+| SYNC-01 | Phase 35 | Pending |
+| SYNC-02 | Phase 35 | Pending |
+| SYNC-03 | Phase 35 | Pending |
+| SYNC-04 | Phase 35 | Pending |
+| RADAR-01 | Phase 36 | Pending |
+| RADAR-02 | Phase 36 | Pending |
+| RADAR-03 | Phase 36 | Pending |
+| THEME-01 | Phase 37 | Pending |
+| THEME-02 | Phase 37 | Pending |
+| THEME-03 | Phase 37 | Pending |
