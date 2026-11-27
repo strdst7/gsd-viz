@@ -122,19 +122,21 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
       return {
         type: 'dagre',
         rankdir: 'LR',
-        nodesep: 25,
-        ranksep: 50,
+        nodesep: 40,
+        ranksep: 80,
+        align: 'DL',
       };
     } else if (type === 'concentric') {
       return {
         type: 'concentric',
-        nodeSize: 80,
+        nodeSize: 120,
+        equidistant: true,
       };
     } else {
       return {
         type: 'force',
-        linkDistance: 120,
-        nodeStrength: -200,
+        linkDistance: 160,
+        nodeStrength: -350,
       };
     }
   }, []);

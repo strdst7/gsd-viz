@@ -115,7 +115,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
   - Define `IGraphPlugin` interface and implement central `GraphPluginRegistry`.
   - Isolate React Flow (2D Plan), AntV G6 (Macro DAG), and Three.js (3D Cosmos) into decoupled modules.
   - Wrap each graph renderer in an isolated `GraphPluginErrorBoundary` and wire dynamic registration to `ViewModeTabs.tsx` and `MasterLayout.tsx`.
-- [ ] **Phase 40: Macro DAG Topology & Visual Realization Engine**
+- [x] **Phase 40: Macro DAG Topology & Visual Realization Engine**
   - Implement implicit topological edge synthesis for phase sequences and milestone waves in `g6-adapter.ts`.
   - Redesign G6 nodes into high-contrast, informative Phase and Milestone card components with progress indicators and status glows.
   - Implement hierarchical rank separation in Dagre/Concentric layouts to eliminate node overlap and squished layout columns.

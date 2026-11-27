@@ -204,12 +204,12 @@ export function transformSnapshotToG6(
           requirements: plan.requirements || [],
         },
         style: {
-          labelText: `${plan.id}\n${(plan.objective || '').slice(0, 24)}${(plan.objective?.length || 0) > 24 ? '...' : ''}`,
+          labelText: `${plan.id} [W${plan.wave || 1}]\n${(plan.objective || '').slice(0, 26)}${(plan.objective?.length || 0) > 26 ? '...' : ''}\n${completedTasks}/${tasks.length} tasks • ${status.toUpperCase()}`,
           fill: color.fill,
           stroke: color.stroke,
           lineWidth: 2,
-          radius: 6,
-          size: [140, 56],
+          radius: 8,
+          size: [210, 68],
           labelFill: '#f8fafc',
           labelFontSize: 11,
           labelFontWeight: 500,
@@ -219,6 +219,8 @@ export function transformSnapshotToG6(
   }
 
   // Generate directed edges for plan dependencies
+  const createdEdgeSet = new Set<string>();
+
   for (const phase of phases) {
     const plans = phase.plans || [];
     for (const plan of plans) {
@@ -226,23 +228,115 @@ export function transformSnapshotToG6(
       for (const depId of dependencies) {
         // If dependent plan exists in snapshot, create edge
         if (allPlanIds.has(depId)) {
-          edges.push({
-            id: `edge-${depId}->${plan.id}`,
-            source: depId,
-            target: plan.id,
-            data: {
-              dependencyType: 'plan',
-              wave: plan.wave,
-            },
-            style: {
-              stroke: 'var(--border-subtle)',
-              lineWidth: 1.5,
-              endArrow: true,
-              labelText: plan.wave ? `W${plan.wave}` : undefined,
-              labelFill: 'var(--text-muted)',
-              labelFontSize: 9,
-            },
-          });
+          const edgeId = `edge-${depId}->${plan.id}`;
+          if (!createdEdgeSet.has(edgeId)) {
+            createdEdgeSet.add(edgeId);
+            edges.push({
+              id: edgeId,
+              source: depId,
+              target: plan.id,
+              data: {
+                dependencyType: 'plan',
+                wave: plan.wave,
+              },
+              style: {
+                stroke: 'var(--border-subtle)',
+                lineWidth: 1.5,
+                endArrow: true,
+                labelText: plan.wave ? `W${plan.wave}` : undefined,
+                labelFill: 'var(--text-muted)',
+                labelFontSize: 9,
+              },
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // REQ-MDAG-01: Implicit Topological Edge Synthesis
+  // When explicit plan dependencies are sparse or zero, synthesize wave and phase corridors
+  // so the macro DAG forms a cohesive directed flow rather than disconnected dislocated nodes.
+  for (let i = 0; i < phases.length; i++) {
+    const currentPhase = phases[i];
+    const currentPlans = currentPhase.plans || [];
+
+    // 1. Synthesize internal wave corridors within phase (W1 -> W2 -> W3...)
+    const waveBuckets = new Map<number, Plan[]>();
+    for (const p of currentPlans) {
+      const w = p.wave || 1;
+      if (!waveBuckets.has(w)) waveBuckets.set(w, []);
+      waveBuckets.get(w)!.push(p);
+    }
+
+    const sortedWaves = Array.from(waveBuckets.keys()).sort((a, b) => a - b);
+    for (let wIdx = 0; wIdx < sortedWaves.length - 1; wIdx++) {
+      const fromWavePlans = waveBuckets.get(sortedWaves[wIdx]) || [];
+      const toWavePlans = waveBuckets.get(sortedWaves[wIdx + 1]) || [];
+
+      for (const toPlan of toWavePlans) {
+        // Only synthesize if toPlan has no explicit dependencies
+        const hasExplicitDep = (toPlan.depends_on || []).some((dep) => allPlanIds.has(dep));
+        if (!hasExplicitDep && fromWavePlans.length > 0) {
+          const fromPlan = fromWavePlans[0];
+          const edgeId = `synth-wave-${fromPlan.id}->${toPlan.id}`;
+          if (!createdEdgeSet.has(edgeId)) {
+            createdEdgeSet.add(edgeId);
+            edges.push({
+              id: edgeId,
+              source: fromPlan.id,
+              target: toPlan.id,
+              data: { dependencyType: 'plan', wave: toPlan.wave },
+              style: {
+                stroke: 'var(--border-subtle)',
+                lineWidth: 1.5,
+                lineDash: [4, 4],
+                endArrow: true,
+                labelText: `W${toPlan.wave || 2}`,
+                labelFill: 'var(--text-muted)',
+                labelFontSize: 9,
+              },
+            });
+          }
+        }
+      }
+    }
+
+    // 2. Synthesize sequential phase bridge (Phase N terminal plans -> Phase N+1 initial plans)
+    if (i < phases.length - 1) {
+      const nextPhase = phases[i + 1];
+      const nextPlans = nextPhase.plans || [];
+
+      if (currentPlans.length > 0 && nextPlans.length > 0) {
+        // Check if next phase already has incoming cross-phase edges
+        const nextPhasePlanIds = new Set(nextPlans.map((p) => p.id));
+        const hasIncomingCrossPhaseEdge = edges.some(
+          (e) => !nextPhasePlanIds.has(e.source) && nextPhasePlanIds.has(e.target)
+        );
+
+        if (!hasIncomingCrossPhaseEdge) {
+          // Connect terminal plan of current phase to first plan of next phase
+          const sourcePlan = currentPlans[currentPlans.length - 1];
+          const targetPlan = nextPlans[0];
+          const edgeId = `synth-phase-${sourcePlan.id}->${targetPlan.id}`;
+
+          if (!createdEdgeSet.has(edgeId)) {
+            createdEdgeSet.add(edgeId);
+            edges.push({
+              id: edgeId,
+              source: sourcePlan.id,
+              target: targetPlan.id,
+              data: { dependencyType: 'phase' },
+              style: {
+                stroke: 'var(--accent-primary)',
+                lineWidth: 2,
+                endArrow: true,
+                labelText: `P${nextPhase.number}`,
+                labelFill: 'var(--accent-primary)',
+                labelFontSize: 10,
+              },
+            });
+          }
         }
       }
     }
