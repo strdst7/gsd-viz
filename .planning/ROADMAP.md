@@ -123,7 +123,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
   - Purge all hardcoded Tailwind radius classes (`rounded-*`) from `Sidebar.tsx` and shell surfaces, migrating to `--theme-corner-radius` and morphological primitives.
   - Purge all hardcoded blue utility classes from `PlanInspectorDrawer.tsx`, `MarkdownDrawer.tsx`, and `DrawerHeader.tsx`, replacing with semantic theme tokens.
   - Enforce global typography cascade across all shell headers, sidebar items, and drawer titles.
-- [ ] **Phase 42: Theme Invariant Automated Scanner & AST Verification Suite**
+- [x] **Phase 42: Theme Invariant Automated Scanner & AST Verification Suite**
   - Implement automated scanner test (`test/theme-invariants.test.ts`) that asserts zero forbidden hardcoded Tailwind rounded or color utilities in shell components.
   - Add regression guards ensuring any newly introduced components strictly consume morphological tokens.
 - [ ] **Phase 43: Multi-Touch & Mobile Viewport Navigation**
