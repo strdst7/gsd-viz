@@ -111,7 +111,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 
 ### 🟡 v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine (Phases 39-43)
 
-- [ ] **Phase 39: Modular Graph Plugin Architecture & Error Boundaries**
+- [x] **Phase 39: Modular Graph Plugin Architecture & Error Boundaries**
   - Define `IGraphPlugin` interface and implement central `GraphPluginRegistry`.
   - Isolate React Flow (2D Plan), AntV G6 (Macro DAG), and Three.js (3D Cosmos) into decoupled modules.
   - Wrap each graph renderer in an isolated `GraphPluginErrorBoundary` and wire dynamic registration to `ViewModeTabs.tsx` and `MasterLayout.tsx`.
