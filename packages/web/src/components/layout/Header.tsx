@@ -56,7 +56,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
             <div className="flex flex-col">
               <span className="font-semibold text-sm tracking-tight text-[var(--text-primary)] flex items-center gap-1.5">
                 gsd-viz
-                <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]">
+                <span
+                  style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                  className="text-[10px] uppercase font-mono px-1.5 py-0.2 bg-[var(--bg-muted)] text-[var(--accent-primary)] border border-[var(--border-subtle)]"
+                >
                   preview
                 </span>
               </span>
@@ -73,7 +76,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
               playTelemetrySound('nav');
               setIsScanModalOpen(true);
             }}
-            className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-muted)] hover:opacity-90 border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] font-mono transition-all cursor-pointer"
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
+            className="hidden md:flex items-center space-x-1.5 px-2.5 py-1 bg-[var(--bg-muted)] hover:opacity-90 border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] font-mono transition-all cursor-pointer"
             title="Scan Workspace / Switch Repositories"
           >
             <FolderGit2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
@@ -90,13 +94,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
               if (onOpenPalette) onOpenPalette();
             }}
             type="button"
-            className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-[var(--bg-muted)] hover:opacity-90 border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all shadow-inner cursor-pointer"
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.5rem)' }}
+            className="w-full flex items-center justify-between px-3 py-1.5 bg-[var(--bg-muted)] hover:opacity-90 border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all shadow-inner cursor-pointer"
           >
             <div className="flex items-center space-x-2">
               <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>Search phases, plans, requirements...</span>
             </div>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] rounded border border-[var(--border-subtle)]">
+            <kbd
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className="px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
+            >
               ⌘K
             </kbd>
           </button>
@@ -111,7 +119,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
                 playTelemetrySound('click');
                 onToggleHud();
               }}
-              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)] hover:border-[var(--accent-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.5rem)' }}
+              className="p-2 border border-[var(--border-subtle)] bg-[var(--bg-muted)] hover:border-[var(--accent-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
               title="Toggle Plan Telemetry HUD ([Tab])"
             >
               <Cpu className="h-4 w-4" />
@@ -143,7 +152,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
                 playTelemetrySound('click');
                 setIsAlertsOpen((prev) => !prev);
               }}
-              className={`relative p-2 rounded-lg border transition-all cursor-pointer ${
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.5rem)' }}
+              className={`relative p-2 border transition-all cursor-pointer ${
                 isAlertsOpen
                   ? 'bg-[var(--bg-muted)] border-[var(--accent-primary)] text-[var(--accent-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-muted)] hover:border-[var(--text-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -153,7 +163,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
               <Bell className="h-4 w-4" />
               {alertCount > 0 && (
                 <span
-                  className={`absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-mono font-bold text-white shadow-md ${
+                  style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                  className={`absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center px-1 text-[9px] font-mono font-bold text-white shadow-md ${
                     hasCritical ? 'bg-rose-500 animate-pulse' : 'bg-amber-500 text-black'
                   }`}
                 >

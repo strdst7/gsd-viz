@@ -62,12 +62,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           ? 'bg-[#12141a] border-white text-white'
           : isWipeout
           ? 'bg-neutral-100 border-black text-black'
-          : 'bg-slate-950/90 border-slate-800 text-slate-100'
+          : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)]'
       }`}
     >
       {/* File Details */}
       <div className="flex items-center space-x-2.5 truncate max-w-[45%]">
-        <FileText className={`h-4 w-4 shrink-0 ${isWipeout ? 'text-[#ff001e]' : 'text-cyan-400'}`} />
+        <FileText className={`h-4 w-4 shrink-0 ${isWipeout ? 'text-[#ff001e]' : 'text-[var(--accent-primary)]'}`} />
         <div className="truncate">
           <span
             className={`text-xs font-semibold truncate block ${
@@ -75,7 +75,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
                 ? 'text-white font-condensed font-black uppercase'
                 : isWipeout
                 ? 'text-black font-condensed font-black uppercase'
-                : 'text-slate-100'
+                : 'text-[var(--text-primary)]'
             }`}
           >
             {fileName}
@@ -86,7 +86,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
                 ? 'text-gray-400 font-mono-tech'
                 : isWipeout
                 ? 'text-neutral-500 font-mono-tech'
-                : 'text-slate-500'
+                : 'text-[var(--text-muted)]'
             }`}
             title={filePath}
           >
@@ -97,29 +97,31 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
 
       {/* Center View Mode Toggle Tabs */}
       <div
+        style={{ borderRadius: 'var(--theme-corner-radius, 0.5rem)' }}
         className={`flex items-center p-0.5 border ${
           isWipeoutDark
             ? 'bg-[#1a1d26] border-white text-white rounded-none'
             : isWipeout
             ? 'bg-white border-black rounded-none'
-            : 'bg-slate-900 border-slate-800 rounded-lg'
+            : 'bg-[var(--bg-muted)] border-[var(--border-subtle)]'
         }`}
       >
         <button
           type="button"
           onClick={() => onViewModeChange('rendered')}
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
           className={`flex items-center space-x-1.5 px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
             viewMode === 'rendered'
               ? isWipeoutDark
                 ? 'bg-white text-black font-extrabold'
                 : isWipeout
                 ? 'bg-black text-white font-bold'
-                : 'bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm rounded-md'
+                : 'bg-[var(--accent-glow)] text-[var(--accent-primary)] border border-[var(--accent-primary)] shadow-sm'
               : isWipeoutDark
               ? 'text-gray-300 hover:text-white font-mono-tech'
               : isWipeout
               ? 'text-neutral-700 hover:text-black font-mono-tech'
-              : 'text-slate-400 hover:text-slate-200 rounded-md'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           <FileText className="h-3 w-3" />
@@ -128,18 +130,19 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         <button
           type="button"
           onClick={() => onViewModeChange('raw')}
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
           className={`flex items-center space-x-1.5 px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
             viewMode === 'raw'
               ? isWipeoutDark
                 ? 'bg-white text-black font-extrabold'
                 : isWipeout
                 ? 'bg-black text-white font-bold'
-                : 'bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm rounded-md'
+                : 'bg-[var(--accent-glow)] text-[var(--accent-primary)] border border-[var(--accent-primary)] shadow-sm'
               : isWipeoutDark
               ? 'text-gray-300 hover:text-white font-mono-tech'
               : isWipeout
               ? 'text-neutral-700 hover:text-black font-mono-tech'
-              : 'text-slate-400 hover:text-slate-200 rounded-md'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           <Code className="h-3 w-3" />
@@ -154,12 +157,13 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           onClick={handleCopy}
           disabled={!rawContent}
           title="Copy raw markdown"
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
           className={`p-1.5 transition-colors disabled:opacity-40 cursor-pointer ${
             isWipeoutDark
               ? 'text-gray-300 hover:text-white hover:bg-neutral-800 rounded-none'
               : isWipeout
               ? 'text-neutral-700 hover:text-black hover:bg-neutral-200 rounded-none'
-              : 'rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
           }`}
         >
           {copied ? (
@@ -174,27 +178,29 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             type="button"
             onClick={onToggleCollab}
             title={isCollabOpen ? 'Hide Discussion' : 'Show Discussion & Annotations'}
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
             className={`relative p-1.5 transition-colors flex items-center gap-1 cursor-pointer ${
               isCollabOpen
                 ? isWipeoutDark
                   ? 'bg-red-950 text-[#ff001e] border border-red-500 font-bold'
                   : isWipeout
                   ? 'bg-red-50 text-[#ff001e] border border-[#ff001e] font-bold'
-                  : 'bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm rounded-md'
+                  : 'bg-[var(--accent-glow)] text-[var(--accent-primary)] border border-[var(--accent-primary)] shadow-sm'
                 : isWipeoutDark
                 ? 'text-gray-300 hover:text-white hover:bg-neutral-800'
                 : isWipeout
                 ? 'text-neutral-700 hover:text-black hover:bg-neutral-200'
-                : 'rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
             }`}
           >
             <MessageSquare className="h-4 w-4" />
             {commentCount > 0 && (
               <span
+                style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
                 className={`text-[10px] font-mono px-1 font-bold ${
                   isWipeout
                     ? 'bg-[#ff001e] text-white rounded-none'
-                    : 'rounded-full bg-cyan-500 text-slate-950'
+                    : 'bg-[var(--accent-primary)] text-[var(--bg-canvas)]'
                 }`}
               >
                 {commentCount}
@@ -207,12 +213,13 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           type="button"
           onClick={onToggleFullScreen}
           title={isFullScreen ? 'Exit fullscreen' : 'Expand to fullscreen'}
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
           className={`p-1.5 transition-colors cursor-pointer ${
             isWipeoutDark
               ? 'text-gray-300 hover:text-white hover:bg-neutral-800 rounded-none'
               : isWipeout
               ? 'text-neutral-700 hover:text-black hover:bg-neutral-200 rounded-none'
-              : 'rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
           }`}
         >
           {isFullScreen ? (
@@ -222,18 +229,19 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           )}
         </button>
 
-        <div className={`h-4 w-px mx-0.5 ${isWipeoutDark ? 'bg-neutral-700' : isWipeout ? 'bg-neutral-300' : 'bg-slate-800'}`} />
+        <div className={`h-4 w-px mx-0.5 ${isWipeoutDark ? 'bg-neutral-700' : isWipeout ? 'bg-neutral-300' : 'bg-[var(--border-subtle)]'}`} />
 
         <button
           type="button"
           onClick={onClose}
           title="Close drawer (Esc)"
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
           className={`p-1.5 transition-colors cursor-pointer ${
             isWipeoutDark
               ? 'text-gray-300 hover:text-[#ff001e] hover:bg-red-950 rounded-none'
               : isWipeout
               ? 'text-neutral-700 hover:text-[#ff001e] hover:bg-red-50 rounded-none'
-              : 'rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-800/80'
+              : 'text-[var(--text-muted)] hover:text-rose-400 hover:bg-[var(--bg-muted)]'
           }`}
         >
           <X className="h-4 w-4" />

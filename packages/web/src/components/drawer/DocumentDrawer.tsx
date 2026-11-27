@@ -64,7 +64,8 @@ export const DocumentDrawer: React.FC = () => {
         <button
           type="button"
           onClick={closeDrawer}
-          className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
+          className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
@@ -80,7 +81,10 @@ export const DocumentDrawer: React.FC = () => {
         )}
 
         {error && (
-          <div className="p-4 rounded-lg bg-rose-950/30 border border-rose-800/50 text-rose-300">
+          <div
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.5rem)' }}
+            className="p-4 bg-rose-950/30 border border-rose-800/50 text-rose-300"
+          >
             <p className="font-semibold text-xs mb-1">Preview Notice</p>
             <p className="text-[11px] text-slate-400 leading-relaxed">
               {error}

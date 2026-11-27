@@ -121,7 +121,7 @@ export const MarkdownDrawer: React.FC = () => {
             ? 'bg-[#0b0c10] border-l-2 border-white text-white'
             : isWipeout
             ? 'bg-white border-l-2 border-black text-black'
-            : 'bg-slate-900 border-l border-slate-800 text-slate-100'
+            : 'bg-[var(--bg-surface)] border-l border-[var(--border-subtle)] text-[var(--text-primary)]'
         } ${drawerWidthClass}`}
       >
         {/* Header */}
@@ -148,7 +148,7 @@ export const MarkdownDrawer: React.FC = () => {
                   ? 'bg-[#12141a] border-neutral-700 text-white'
                   : isWipeout
                   ? 'bg-neutral-50 border-neutral-200'
-                  : 'border-slate-800/80 bg-slate-950/40'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/30'
               }`}
             >
               <TableOfContents headings={headings} />
@@ -174,13 +174,16 @@ export const MarkdownDrawer: React.FC = () => {
           )}
 
           {error && (
-            <div className={`p-4 border space-y-2 ${
-              isWipeoutDark
-                ? 'bg-red-950 border-2 border-[#ff001e] text-white rounded-none'
-                : isWipeout
-                ? 'bg-red-50 border-2 border-[#ff001e] text-black rounded-none'
-                : 'rounded-xl bg-rose-950/30 border-rose-800/60 text-rose-300'
-            }`}>
+            <div
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.75rem)' }}
+              className={`p-4 border space-y-2 ${
+                isWipeoutDark
+                  ? 'bg-red-950 border-2 border-[#ff001e] text-white rounded-none'
+                  : isWipeout
+                  ? 'bg-red-50 border-2 border-[#ff001e] text-black rounded-none'
+                  : 'bg-rose-950/30 border-rose-800/60 text-rose-300'
+              }`}
+            >
               <div className="flex items-center space-x-2">
                 <AlertCircle className={`h-4 w-4 shrink-0 ${isWipeout ? 'text-[#ff001e]' : 'text-rose-400'}`} />
                 <span className={`font-semibold text-xs ${isWipeout ? 'font-condensed font-bold uppercase' : ''}`}>Error Loading Document</span>
@@ -203,13 +206,16 @@ export const MarkdownDrawer: React.FC = () => {
                   />
                 </>
               ) : (
-                <div className={`font-mono text-xs p-4 border overflow-x-auto ${
-                  isWipeoutDark
-                    ? 'bg-black text-white border-2 border-white rounded-none'
-                    : isWipeout
-                    ? 'bg-neutral-900 text-white border-2 border-black rounded-none'
-                    : 'text-slate-300 bg-slate-950 rounded-xl border-slate-800'
-                }`}>
+                <div
+                  style={{ borderRadius: 'var(--theme-corner-radius, 0.75rem)' }}
+                  className={`font-mono text-xs p-4 border overflow-x-auto ${
+                    isWipeoutDark
+                      ? 'bg-black text-white border-2 border-white rounded-none'
+                      : isWipeout
+                      ? 'bg-neutral-900 text-white border-2 border-black rounded-none'
+                      : 'text-[var(--text-primary)] bg-[var(--bg-canvas)] border-[var(--border-subtle)]'
+                  }`}
+                >
                   <pre className="whitespace-pre-wrap leading-relaxed selection:bg-[#ff001e] selection:text-white">
                     {rawContent}
                   </pre>

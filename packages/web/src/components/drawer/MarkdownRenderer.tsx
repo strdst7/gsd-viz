@@ -139,20 +139,24 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
   return (
     <div
-      className={`markdown-body prose ${proseInvert} prose-slate ${modeTypography}
+      style={{
+        fontFamily: 'var(--theme-font-body, inherit)',
+        borderRadius: 'var(--theme-corner-radius, 0px)',
+      }}
+      className={`markdown-body prose ${proseInvert} ${modeTypography}
         prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-inherit
-        prose-h1:text-lg sm:prose-h1:text-xl prose-h1:border-b prose-h1:border-slate-800 prose-h1:pb-2 prose-h1:mb-3
-        prose-h2:text-sm sm:prose-h2:text-base prose-h2:border-b prose-h2:border-slate-800/60 prose-h2:pb-1 prose-h2:mt-4 prose-h2:mb-2
-        prose-h3:text-xs sm:prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-h3:text-cyan-400
+        prose-h1:text-lg sm:prose-h1:text-xl prose-h1:border-b prose-h1:border-[var(--border-subtle)] prose-h1:pb-2 prose-h1:mb-3
+        prose-h2:text-sm sm:prose-h2:text-base prose-h2:border-b prose-h2:border-[var(--border-subtle)]/60 prose-h2:pb-1 prose-h2:mt-4 prose-h2:mb-2
+        prose-h3:text-xs sm:prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-h3:text-[var(--accent-primary)]
         prose-p:text-inherit prose-p:my-2.5
         prose-ul:my-2.5 prose-ul:pl-4 prose-li:my-1
-        prose-code:text-[11px] sm:prose-code:text-xs prose-code:bg-slate-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-cyan-300
-        prose-pre:bg-slate-950 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-lg prose-pre:p-3 prose-pre:my-3
+        prose-code:text-[11px] sm:prose-code:text-xs prose-code:bg-[var(--bg-muted)] prose-code:px-1 prose-code:py-0.5 prose-code:text-[var(--accent-primary)]
+        prose-pre:bg-[var(--bg-canvas)] prose-pre:border prose-pre:border-[var(--border-subtle)] prose-pre:p-3 prose-pre:my-3
         prose-table:border-collapse prose-table:my-3 prose-table:w-full
-        prose-th:border prose-th:border-slate-800 prose-th:bg-slate-900/80 prose-th:p-2 prose-th:text-left prose-th:text-slate-200
-        prose-td:border prose-td:border-slate-800 prose-td:p-2 prose-td:text-slate-300
-        prose-blockquote:border-l-2 prose-blockquote:border-cyan-500 prose-blockquote:pl-3 prose-blockquote:italic prose-blockquote:text-slate-400
-        prose-a:text-cyan-400 prose-a:underline hover:prose-a:text-cyan-300
+        prose-th:border prose-th:border-[var(--border-subtle)] prose-th:bg-[var(--bg-muted)]/80 prose-th:p-2 prose-th:text-left prose-th:text-[var(--text-primary)]
+        prose-td:border prose-td:border-[var(--border-subtle)] prose-td:p-2 prose-td:text-[var(--text-muted)]
+        prose-blockquote:border-l-2 prose-blockquote:border-[var(--accent-primary)] prose-blockquote:pl-3 prose-blockquote:italic prose-blockquote:text-[var(--text-muted)]
+        prose-a:text-[var(--accent-primary)] prose-a:underline hover:prose-a:opacity-80
         ${className}`}
       dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
     />

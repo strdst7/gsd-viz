@@ -88,7 +88,10 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
               className="flex items-center space-x-1 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               title="Toggle Plan HUD Inspector"
             >
-              <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[10px] font-mono">
+              <kbd
+                style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                className="px-1.5 py-0.5 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[10px] font-mono"
+              >
                 Tab
               </kbd>
               <span>Plan HUD</span>
@@ -97,7 +100,10 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
 
           {/* Search Shortcut Hint */}
           <div className="hidden sm:flex items-center space-x-1">
-            <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[10px] font-mono">
+            <kbd
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className="px-1.5 py-0.5 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[10px] font-mono"
+            >
               /
             </kbd>
             <span>Palette</span>
@@ -117,7 +123,8 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
               ledColor="emerald"
             />
             <kbd
-              className="hidden sm:inline-block px-1 py-0.2 rounded bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[9px] font-mono ml-0.5"
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className="hidden sm:inline-block px-1 py-0.2 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[9px] font-mono ml-0.5"
               title="Keyboard Shortcut [M]"
             >
               M

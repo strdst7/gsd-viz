@@ -8,11 +8,19 @@ describe('Theme Invariant Automated Scanner Suite (Phase 42 REQ-THEME-04)', () =
 
   const filesToCheck = [
     'src/components/layout/Sidebar.tsx',
+    'src/components/layout/Header.tsx',
+    'src/components/layout/BottomTelemetryBar.tsx',
     'src/components/drawer/PlanInspectorDrawer.tsx',
+    'src/components/drawer/DrawerHeader.tsx',
+    'src/components/drawer/MarkdownDrawer.tsx',
+    'src/components/drawer/TableOfContents.tsx',
+    'src/components/drawer/MarkdownRenderer.tsx',
   ];
 
   it('guarantees zero hardcoded rounded utility classes in shell navigation and inspector components', () => {
-    const forbiddenRadiusPattern = /\brounded-(sm|md|lg|xl|2xl|3xl|full)\b|\brounded\b/g;
+    // Matches hardcoded rounded, rounded-sm/md/lg/xl/2xl/3xl, but permits rounded-none (used for chamfer/wipeout overrides)
+    // and rounded-full (used for status indicator circular LEDs / pings)
+    const forbiddenRadiusPattern = /\brounded-(sm|md|lg|xl|2xl|3xl)\b|\brounded(?!\-full|\-none)\b/g;
 
     for (const relPath of filesToCheck) {
       const fullPath = path.join(rootDir, relPath);
