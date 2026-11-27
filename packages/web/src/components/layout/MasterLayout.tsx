@@ -8,6 +8,12 @@ import { MarkdownDrawer } from '../drawer/MarkdownDrawer.tsx';
 import { HealthStationModal } from '../health/HealthStationModal.tsx';
 import { BottomTelemetryBar } from './BottomTelemetryBar.tsx';
 import { playTelemetrySound, toggleSound } from '../wipeout/telemetry-sound.ts';
+import { GraphPluginRegistry } from '../graph/plugins/registry.ts';
+import { GraphPluginErrorBoundary } from '../graph/plugins/GraphPluginErrorBoundary.tsx';
+import { registerDefaultGraphPlugins } from '../graph/plugins/init.ts';
+
+// Initialize default graph plugins
+registerDefaultGraphPlugins();
 
 // Specialized Views
 import { FleetOverview } from '../fleet/FleetOverview.tsx';
@@ -106,23 +112,34 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
 
   // Render active primary view
   const renderViewport = () => {
+    // Check if activeView corresponds to a registered graph plugin
+    const pluginId = activeView === '3d' ? 'cosmos' : activeView;
+    const registeredPlugin = GraphPluginRegistry.get(pluginId);
+
+    if (registeredPlugin) {
+      const PluginComponent = registeredPlugin.component;
+      return (
+        <GraphPluginErrorBoundary
+          pluginId={registeredPlugin.id}
+          pluginName={registeredPlugin.label}
+          onReset={() => setActiveView('graph')}
+        >
+          <PluginComponent
+            phase={activePhase!}
+            onNodeSelect={(plan: any) => {
+              if (plan?.id) {
+                setSelectedPlanId(plan.id);
+                setIsHudOpen(true);
+              }
+            }}
+          />
+        </GraphPluginErrorBoundary>
+      );
+    }
+
     switch (activeView) {
       case 'fleet':
         return <FleetOverview />;
-      case 'graph':
-        return (
-          <GraphCanvas
-            phase={activePhase!}
-            onNodeSelect={(plan) => {
-              setSelectedPlanId(plan.id);
-              setIsHudOpen(true);
-            }}
-          />
-        );
-      case '3d':
-        return <SpatialUniverseView />;
-      case 'macro':
-        return <MacroGraphCanvas />;
       case 'flight':
         return <FlightRecorderView />;
       case 'grid':
@@ -146,7 +163,21 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
       case 'list':
         return <ProjectListView />;
       default:
-        return <GraphCanvas />;
+        return (
+          <GraphPluginErrorBoundary
+            pluginId="graph"
+            pluginName="2D Graph"
+            onReset={() => setActiveView('graph')}
+          >
+            <GraphCanvas
+              phase={activePhase!}
+              onNodeSelect={(plan) => {
+                setSelectedPlanId(plan.id);
+                setIsHudOpen(true);
+              }}
+            />
+          </GraphPluginErrorBoundary>
+        );
     }
   };
 
