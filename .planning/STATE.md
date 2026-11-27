@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.6
-milestone_name: Dynamic Canvas Viewport & Graph Minimap Engine
-status: Awaiting next milestone
-stopped_at: All phases complete for v1.6 (Phases 34-38)
-last_updated: "2026-11-27T11:44:31.072Z"
+milestone: v2.0
+milestone_name: Modular Graph Micro-Architecture & Universal Design Invariant Engine
+status: In Planning
+stopped_at: Milestone v2.0 initialized (Phases 39-43)
+last_updated: "2026-11-27T12:05:00.000Z"
 last_activity: 2026-11-27
-last_activity_desc: Milestone v1.6 completed and archived
-state_head: 85dab4885e3b0c5db3eb1dc0b6a1b99342c523b3
+last_activity_desc: Milestone v2.0 initialized with scoped requirements and 5-phase roadmap
+state_head: ""
 progress:
   total_phases: 5
-  completed_phases: 5
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
-current_phase: 38
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+current_phase: 39
 ---
 
 # Project State
@@ -24,51 +24,29 @@ current_phase: 38
 See: [.planning/PROJECT.md](file:///C:/Users/C-Fu/Documents/gsd-viz/.planning/PROJECT.md) (updated 2026-11-27)
 
 **Core value:** Empower developers and teams to effortlessly understand, track, and navigate complex vibe-coded software engineering projects through instant, interactive 2D/3D visualizations and contextual analytics without ever altering the underlying `.planning` source truth.
-**Current milestone:** v1.6 (Archived)
-**Current focus:** Ready for `/gsd-new-milestone`
+**Current milestone:** v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine
+**Current focus:** Ready to discuss or plan Phase 39 (Modular Graph Plugin Architecture & Error Boundaries)
 
 ## Current Position
 
-
-Phase: Milestone v1.6 archived
+Phase: 39 - Modular Graph Plugin Architecture & Error Boundaries
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-27 — Milestone v1.6 completed, archived and tagged v1.6
+Status: In Planning
+Last activity: 2026-11-27 — Milestone v2.0 initialized
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 30 (across all milestones)
-- Average duration: - min
-- Total execution time: - hours
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | 2/2 | - | - |
-| 30. Authentic Thematic Refactoring of Existing Themes | 2/2 | - | - |
-| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | 2/2 | - | - |
-| 32. Bespoke Themed UI Controls & Tactile Elements | 2/2 | - | - |
-| 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | 2/2 | - | - |
-| 34. Spatial Projection & Pure Viewport Math Matrix | 2/2 | - | - |
-| 35. Viewport Driver Abstraction & Bidirectional 60 FPS Sync | 2/2 | - | - |
-| 36. Dense Graph Canvas 2D Radar Engine & High-DPI Scaling | 2/2 | - | - |
-| 37. Thematic & Morphological Framing Shell | 2/2 | - | - |
-| 38. Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification | 2/2 | - | - |
-
-**Recent Trend:**
-- Last 5 plans: Complete v1.5
-- Trend: Ready to begin milestone v1.6 execution
+- Total plans completed: 30 (across previous milestones)
+- Milestone v2.0 target: 5 phases (Phases 39-43)
 
 ## Accumulated Context
 
 ### Decisions
 
-- [Milestone v1.6 Architecture]: Decided on zero new runtime npm dependencies. Uses `@xyflow/react` and `@antv/g6` built-in viewport methods with decoupled Canvas 2D and Pointer Events.
-- [Milestone v1.6 Synchronization]: High-frequency viewport sync decoupled from React component state via RAF and direct DOM `translate3d` transforms; `interactionSourceRef` concurrency lock prevents bidirectional ping-pong recursion loops.
-- [Milestone v1.6 Rendering]: Two-layer minimap design: static Canvas 2D status radar behind, lightweight interactive HTML/SVG viewfinder in front. Canvas redraws only on topology change, never on pan/zoom.
-- [Milestone v1.6 Morphology]: Minimap container framing dynamically driven by root `data-geometry` and CSS custom variables (`--theme-clip-cut`, CAD crosshairs, CRT tint/scanlines).
+- [Milestone v2.0 Architecture]: Formalized `IGraphPlugin` micro-architecture so graph renderers (React Flow, AntV G6, Three.js) are fully isolated and hot-swappable plugins rather than coupled monolithic views.
+- [Milestone v2.0 Macro Topology]: Added implicit topological edge synthesis when plan-level `depends_on` is absent, preventing 0-edge dislocated graph columns.
+- [Milestone v2.0 Theme Invariants]: Purging all raw Tailwind corner-radius (`rounded-*`) and hardcoded blue utilities from shell components, enforced by an automated AST/grep test scanner.
 
 ### Pending Todos
 
@@ -76,25 +54,14 @@ None yet.
 
 ### Blockers/Concerns
 
-None yet.
-
-## Deferred Items
-
-Items acknowledged and deferred at milestone close, most recent first:
-
-| Category | Item | Status | Deferred At | Milestone |
-|----------|------|--------|-------------|-----------|
-| Future Feature | Real-time team presence & remote cursors via WebSocket/SSE | Deferred | 2026-11-24 | v1.4 Kickoff (to v1.7+) |
-| Future Feature | Multi-touch pinch-to-zoom gestures directly within minimap | Deferred | 2026-11-25 | v1.6 Kickoff (to v1.7+) |
-| Future Feature | Heatmap density contours indicating cluster bottlenecks | Deferred | 2026-11-25 | v1.6 Kickoff (to v1.7+) |
+None.
 
 ## Session Continuity
 
-Last session: 2026-11-25 11:00 UTC+8
-Stopped at: Roadmap created for v1.6 (Phases 34-38)
+Last session: 2026-11-27 20:05 UTC+8
+Stopped at: Milestone v2.0 initialized (Phases 39-43)
 Resume file: [.planning/ROADMAP.md](file:///C:/Users/C-Fu/Documents/gsd-viz/.planning/ROADMAP.md)
 
 ## Operator Next Steps
 
-
-- Start the next milestone with /gsd-new-milestone
+- Run `/gsd-discuss-phase 39` or `/gsd-plan-phase 39` to plan Phase 39: Modular Graph Plugin Architecture & Error Boundaries.

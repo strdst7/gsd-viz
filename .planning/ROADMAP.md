@@ -9,6 +9,7 @@
 - ✅ **v1.4 Morphological Theme Engine & Structural Component Geometry** - Phases 24-28 (shipped 2026-11-24)
 - ✅ **v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine** - Phases 29-33 (shipped 2026-11-25)
 - ✅ **v1.6 Dynamic Canvas Viewport & Graph Minimap Engine** - Phases 34-38 (shipped 2026-11-27)
+- 🟡 **v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine** - Phases 39-43 (in planning)
 
 ---
 
@@ -108,6 +109,27 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 
 </details>
 
+### 🟡 v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine (Phases 39-43)
+
+- [ ] **Phase 39: Modular Graph Plugin Architecture & Error Boundaries**
+  - Define `IGraphPlugin` interface and implement central `GraphPluginRegistry`.
+  - Isolate React Flow (2D Plan), AntV G6 (Macro DAG), and Three.js (3D Cosmos) into decoupled modules.
+  - Wrap each graph renderer in an isolated `GraphPluginErrorBoundary` and wire dynamic registration to `ViewModeTabs.tsx` and `MasterLayout.tsx`.
+- [ ] **Phase 40: Macro DAG Topology & Visual Realization Engine**
+  - Implement implicit topological edge synthesis for phase sequences and milestone waves in `g6-adapter.ts`.
+  - Redesign G6 nodes into high-contrast, informative Phase and Milestone card components with progress indicators and status glows.
+  - Implement hierarchical rank separation in Dagre/Concentric layouts to eliminate node overlap and squished layout columns.
+- [ ] **Phase 41: Universal Theme & Morphology Invariant Purge**
+  - Purge all hardcoded Tailwind radius classes (`rounded-*`) from `Sidebar.tsx` and shell surfaces, migrating to `--theme-corner-radius` and morphological primitives.
+  - Purge all hardcoded blue utility classes from `PlanInspectorDrawer.tsx`, `MarkdownDrawer.tsx`, and `DrawerHeader.tsx`, replacing with semantic theme tokens.
+  - Enforce global typography cascade across all shell headers, sidebar items, and drawer titles.
+- [ ] **Phase 42: Theme Invariant Automated Scanner & AST Verification Suite**
+  - Implement automated scanner test (`test/theme-invariants.test.ts`) that asserts zero forbidden hardcoded Tailwind rounded or color utilities in shell components.
+  - Add regression guards ensuring any newly introduced components strictly consume morphological tokens.
+- [ ] **Phase 43: Multi-Touch & Mobile Viewport Navigation**
+  - Add pinch-to-zoom and two-finger pan gesture handling to the minimap viewfinder and main graph canvases.
+  - Adapt telemetry inspector drawers and sidebars for smooth touch collapse, expansion, and drag on tablets/mobile.
+
 ---
 
 ## Progress
@@ -121,3 +143,4 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 | v1.4 Morphological Theme Engine & Structural Component Geometry | Complete | 2026-11-24 |
 | v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine | Complete | 2026-11-25 |
 | v1.6 Dynamic Canvas Viewport & Graph Minimap Engine | Complete | 2026-11-27 |
+| v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine | In Planning | - |
