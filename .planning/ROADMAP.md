@@ -8,7 +8,7 @@
 - ✅ **v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge** - Phases 20-23 (shipped 2026-11-24)
 - ✅ **v1.4 Morphological Theme Engine & Structural Component Geometry** - Phases 24-28 (shipped 2026-11-24)
 - ✅ **v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine** - Phases 29-33 (shipped 2026-11-25)
-- 🚧 **v1.6 Dynamic Canvas Viewport & Graph Minimap Engine** - Phases 34-38 (in progress)
+- ✅ **v1.6 Dynamic Canvas Viewport & Graph Minimap Engine** - Phases 34-38 (shipped 2026-11-27)
 
 ---
 
@@ -91,92 +91,33 @@ See [.planning/milestones/v1.4-ROADMAP.md](milestones/v1.4-ROADMAP.md) for full 
 - [x] Phase 32: Bespoke Themed UI Controls & Tactile Elements
 - [x] Phase 33: Geometry Preview Station Upgrade, Contrast & Comprehensive Verification
 
+See [.planning/milestones/v1.5-ROADMAP.md](milestones/v1.5-ROADMAP.md) for full execution records.
+
 </details>
 
----
+<details>
+<summary>✅ v1.6 Dynamic Canvas Viewport & Graph Minimap Engine (Phases 34-38) - SHIPPED 2026-11-27</summary>
 
-### 🚧 Milestone v1.6: Dynamic Canvas Viewport & Graph Minimap Engine
+- [x] Phase 34: Spatial Projection & Pure Viewport Math Matrix
+- [x] Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync
+- [x] Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling
+- [x] Phase 37: Thematic & Morphological Framing Shell
+- [x] Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification
 
-**Milestone Goal:** Provide responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views in `gsd-viz`.
+See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full execution records.
 
-- [x] **Phase 34: Spatial Projection & Pure Viewport Math Matrix** - Mathematically verified bounding box and coordinate projection engine (`worldToMinimap`, `minimapToWorld`, `calculateViewfinderRect`) preserving aspect ratio with negative coordinate support.
-- [x] **Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync** - Unified `IViewportDriver` contract, `ReactFlowViewportDriver`, click-to-pan, wheel zoom, and RAF-decoupled bidirectional sync with concurrency lock.
-- [x] **Phase 36: Dense Graph Canvas 2D Radar Engine & High-DPI Scaling** - Sub-2ms Canvas 2D batch rasterizer for 100+ nodes, mini radar status glyphs, dependency corridor rendering, and Retina scaling.
-- [x] **Phase 37: Thematic & Morphological Framing Shell** - Thematic and morphological framing shell (`data-geometry`: CAD, CRT, Wipeout, Rams), interactive viewfinder overlay with pointer capture, collapse/expand toggle ('M' hotkey), and audio telemetry cues.
-- [ ] **Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification** - `G6ViewportDriver` implementation, Macro DAG integration replacing legacy unstyled plugin, 100+ node stress testing, and cross-theme visual regression verification.
-
----
-
-## Phase Details
-
-### Phase 34: Spatial Projection & Pure Viewport Math Matrix
-**Goal**: Deliver a pure, fully tested mathematical projection matrix that computes dynamic graph world bounding boxes, handles negative coordinate offsets without clipping, and translates coordinates bidirectionally between world space and minimap local pixels while strictly preserving aspect ratio.
-**Depends on**: Phase 33
-**Requirements**: COORD-01, COORD-02
-**Success Criteria** (what must be TRUE):
-  1. Unit tests verify `computeGraphBounds` calculates accurate bounding envelopes for both positive and negative/displaced Dagre/force coordinates with configured safety margins.
-  2. `worldToMinimap` and `minimapToWorld` transform coordinates bidirectionally with zero coordinate skew or aspect ratio distortion across varying minimap aspect ratios.
-  3. `calculateViewfinderRect` clamps and dimensions the viewfinder rectangle correctly against the current canvas zoom scale and camera offset without out-of-bounds coordinate overflow.
-**Plans**: 2 plans
-
-Plans:
-- [x] 34-01-PLAN.md — Spatial & Viewport Data Types & Graph World Bounds Calculation
-- [x] 34-02-PLAN.md — Bidirectional Coordinate Matrix, Viewfinder Derivation & Unit Test Suite
-
-### Phase 35: Viewport Driver Abstraction & Bidirectional 60 FPS Sync
-**Goal**: Establish a unified `IViewportDriver` interface with concrete `ReactFlowViewportDriver` implementation, decoupling viewport dragging from React state via `requestAnimationFrame` and an interaction source lock to guarantee fluid 60 FPS bidirectional camera synchronization with zero event feedback loops.
-**Depends on**: Phase 34
-**Requirements**: SYNC-01, SYNC-02, SYNC-03, SYNC-04
-**Success Criteria** (what must be TRUE):
-  1. Main canvas panning immediately and smoothly translates the minimap viewfinder box at 60 FPS.
-  2. Dragging the minimap viewfinder box updates the main React Flow canvas camera without event jitter, dropped frames, or ping-pong recursive updates.
-  3. Clicking any point on the minimap smoothly recenters the main canvas camera onto that corresponding graph coordinate.
-  4. Scrolling the mouse wheel over the minimap zooms the main canvas centered on the hovered minimap location.
-**Plans**: 2 plans completed
-
-Plans:
-- [x] 35-01-PLAN.md — IViewportDriver contract & ReactFlowViewportDriver
-- [x] 35-02-PLAN.md — useViewportSync Hook & InteractiveViewfinder Component
-**UI hint**: yes
-
-**Plans**: 2 plans completed
-
-Plans:
-- [x] 36-01-PLAN.md — Canvas 2D Radar Rasterizer & Retina Scaling
-- [x] 36-02-PLAN.md — RadarCanvas & Unified GraphMinimap Component
-**UI hint**: yes
-
-**Plans**: 2 plans completed
-
-Plans:
-- [x] 37-01-PLAN.md — ThemedMinimapHousing Component & Telemetry Audio
-- [x] 37-02-PLAN.md — Store showMinimap, GraphToolbar Toggle & Hotkey M Wiring
-**UI hint**: yes
-
-### Phase 38: Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification
-**Goal**: Integrate the unified minimap engine into the Macro DAG (`MacroGraphCanvas.tsx`) via `G6ViewportDriver`, replacing the legacy unstyled G6 plugin, and verify end-to-end performance and visual consistency across all views and themes.
-**Depends on**: Phase 37
-**Requirements**: None (Validates and completes poly-engine integration across SYNC-04, COORD-01, RADAR-01, THEME-01)
-**Success Criteria** (what must be TRUE):
-  1. Macro DAG view in `MacroGraphCanvas.tsx` renders the new unified minimap with full click-to-pan, dragging, and radar node status indicators.
-  2. Switching between 2D Plan DAG (`@xyflow/react`) and Macro DAG (`@antv/g6`) maintains identical minimap interaction ergonomics, shortcuts, and styling.
-  3. Automated end-to-end test suite validates smooth navigation, memory stability, and zero visual regressions across all 17 themes and 100+ node macro graphs.
-**Plans**: TBD
-**UI hint**: yes
+</details>
 
 ---
 
 ## Progress
 
-| Phase | Milestone | Plans Complete | Status | Completed |
-|---|---|---|---|---|
-| 29. Morphological Geometry Engine Expansion & Primitive Upgrades | v1.5 | 2/2 | Complete | 2026-11-25 |
-| 30. Authentic Thematic Refactoring of Existing Themes | v1.5 | 2/2 | Complete | 2026-11-25 |
-| 31. Fleet Expansion — Six New Authentic Themes from Sample Themes | v1.5 | 2/2 | Complete | 2026-11-25 |
-| 32. Bespoke Themed UI Controls & Tactile Elements | v1.5 | 2/2 | Complete | 2026-11-25 |
-| 33. Geometry Preview Station Upgrade, Contrast & Comprehensive Verification | v1.5 | 2/2 | Complete | 2026-11-25 |
-| 34. Spatial Projection & Pure Viewport Math Matrix | v1.6 | 0/2 | Not started | - |
-| 35. Viewport Driver Abstraction & Bidirectional 60 FPS Sync | v1.6 | 0/2 | Not started | - |
-| 36. Dense Graph Canvas 2D Radar Engine & High-DPI Scaling | v1.6 | 0/2 | Not started | - |
-| 37. Thematic & Morphological Framing Shell | v1.6 | 0/2 | Not started | - |
-| 38. Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification | v1.6 | 0/2 | Not started | - |
+| Milestone | Status | Shipped Date |
+|---|---|---|
+| v1.0 Baseline Visual Management Station | Complete | 2026-11-10 |
+| v1.1 Multi-Repo Hub & Wipeout Geometry Theme Engine | Complete | 2026-11-24 |
+| v1.2 Unified Shell Architecture, Geometric Themes & Telemetry Audio Engine | Complete | 2026-11-24 |
+| v1.3 Poly-Harness Command Center, Health Station & Workflow Bridge | Complete | 2026-11-24 |
+| v1.4 Morphological Theme Engine & Structural Component Geometry | Complete | 2026-11-24 |
+| v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine | Complete | 2026-11-25 |
+| v1.6 Dynamic Canvas Viewport & Graph Minimap Engine | Complete | 2026-11-27 |

@@ -85,4 +85,36 @@ describe('Content API route: /api/content and /api/file', () => {
     await server.close();
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
+
+  it('resolves archived milestone phase documents transparently', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'gsd-content-test-'));
+    // Setup archived milestone structure: .planning/milestones/v1.5-phases/29-morphological-.../29-01-PLAN.md
+    const archivedPlanDir = path.join(
+      tmpDir,
+      '.planning',
+      'milestones',
+      'v1.5-phases',
+      '29-morphological-geometry-engine-expansion-primitive-upgrades'
+    );
+    await fs.mkdir(archivedPlanDir, { recursive: true });
+    await fs.writeFile(
+      path.join(archivedPlanDir, '29-01-PLAN.md'),
+      '# Phase 29 Plan 1\n\nArchived plan content',
+      'utf-8'
+    );
+
+    const { server } = await createServer({ workspaceRoot: tmpDir });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/api/content?path=.planning/phases/29-morphological-geometry-engine-expansion-primitive-upgrades/29-01-PLAN.md',
+    });
+
+    assert.equal(response.statusCode, 200);
+    const body = JSON.parse(response.body);
+    assert.ok(body.content.includes('Archived plan content'));
+
+    await server.close();
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
 });

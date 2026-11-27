@@ -94,6 +94,7 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
             const phasesIdx = parts.lastIndexOf('phases');
             if (phasesIdx !== -1 && phasesIdx + 1 < parts.length) {
               const requestedDir = parts[phasesIdx + 1];
+              const fileName = parts.slice(phasesIdx + 2).join(path.sep);
               const phasesDirPath = parts.slice(0, phasesIdx + 1).join(path.sep);
               try {
                 const dirEntries = await fs.readdir(phasesDirPath);
@@ -118,6 +119,47 @@ export const contentApiRoutes: FastifyPluginAsync<ContentApiOptions> = async (
                 }
               } catch {
                 // Ignore readdir errors
+              }
+
+              // If still not found, check archived milestone phases folders (.planning/milestones/*-phases/)
+              if (!repairedPath) {
+                const milestonesDir = path.join(currentWorkspaceRoot, '.planning', 'milestones');
+                try {
+                  const mEntries = await fs.readdir(milestonesDir);
+                  const archivedPhaseDirs = mEntries.filter((e) => e.endsWith('-phases'));
+                  const reqNumMatch = requestedDir.match(/^0*([0-9]+)/);
+                  const reqNum = reqNumMatch ? reqNumMatch[1] : null;
+
+                  for (const archDir of archivedPhaseDirs) {
+                    const archPath = path.join(milestonesDir, archDir);
+                    const phaseDirs = await fs.readdir(archPath).catch(() => []);
+                    const matchedPhaseDir = phaseDirs.find((pd) => {
+                      if (pd === requestedDir) return true;
+                      if (reqNum) {
+                        const entryNumMatch = pd.match(/^0*([0-9]+)/);
+                        if (entryNumMatch && entryNumMatch[1] === reqNum) {
+                          return true;
+                        }
+                      }
+                      return pd.startsWith(requestedDir) || requestedDir.startsWith(pd);
+                    });
+
+                    if (matchedPhaseDir) {
+                      const candidate = path.join(archPath, matchedPhaseDir, fileName);
+                      try {
+                        const candidateStats = await fs.stat(candidate);
+                        if (candidateStats.isFile()) {
+                          repairedPath = candidate;
+                          break;
+                        }
+                      } catch {
+                        // Keep searching
+                      }
+                    }
+                  }
+                } catch {
+                  // Ignore if milestones directory does not exist
+                }
               }
             }
           }

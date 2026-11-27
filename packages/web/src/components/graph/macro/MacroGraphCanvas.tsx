@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Graph, NodeEvent } from '@antv/g6';
 import { useProjectStore } from '../../../store/project-store.ts';
 import {
@@ -8,6 +8,10 @@ import {
 } from './g6-adapter.ts';
 import { MacroToolbar } from './MacroToolbar.tsx';
 import { Loader2 } from 'lucide-react';
+import { G6ViewportDriver } from '../viewport/g6-driver.ts';
+import { ThemedMinimapHousing } from '../viewport/ThemedMinimapHousing.tsx';
+import { computeGraphBounds } from '../viewport/viewport-matrix.ts';
+import type { RadarNodeItem, RadarEdgeItem } from '../viewport/radar-rasterizer.ts';
 
 export interface MacroGraphCanvasProps {
   className?: string;
@@ -22,21 +26,94 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const simulatedPlanStatuses = useProjectStore((s) => s.simulatedPlanStatuses);
   const openDocument = useProjectStore((s) => s.openDocument);
+  const showMinimap = useProjectStore((s) => s.showMinimap);
+  const toggleMinimap = useProjectStore((s) => s.toggleMinimap);
 
   const [isLoading, setIsLoading] = useState(true);
   const [layoutType, setLayoutType] = useState<'dagre' | 'concentric' | 'force'>('dagre');
-  const [showMinimap, setShowMinimap] = useState(true);
   const [nodeCount, setNodeCount] = useState(0);
   const [edgeCount, setEdgeCount] = useState(0);
 
+  // Global hotkey 'M' toggle listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'm' || e.key === 'M') {
+        const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || (e.target as HTMLElement)?.isContentEditable) {
+          return;
+        }
+        toggleMinimap();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleMinimap]);
+
   // Transform snapshot to G6 data model
-  const graphData: MacroGraphData = React.useMemo(() => {
+  const graphData: MacroGraphData = useMemo(() => {
     return transformSnapshotToG6(projectSnapshot, simulatedPlanStatuses);
   }, [projectSnapshot, simulatedPlanStatuses]);
 
   useEffect(() => {
     setNodeCount(graphData.nodes.length);
     setEdgeCount(graphData.edges.length);
+  }, [graphData]);
+
+  // Compute graph bounds for viewport driver
+  const graphBounds = useMemo(() => {
+    return computeGraphBounds(
+      graphData.nodes.map((n: any) => ({
+        position: {
+          x: typeof n.style?.x === 'number' ? n.style.x : 0,
+          y: typeof n.style?.y === 'number' ? n.style.y : 0,
+        },
+        width: typeof n.style?.size === 'number' ? n.style.size : 80,
+        height: typeof n.style?.size === 'number' ? n.style.size : 80,
+      }))
+    );
+  }, [graphData]);
+
+  // Initialize Viewport Driver
+  const viewportDriver = useMemo(() => {
+    return new G6ViewportDriver({
+      getGraph: () => graphRef.current,
+      getBounds: () => graphBounds,
+      getContainer: () => containerRef.current,
+    });
+  }, [graphBounds]);
+
+  // Transform nodes & edges to Radar items
+  const radarNodes: RadarNodeItem[] = useMemo(() => {
+    return graphData.nodes.map((n: any) => ({
+      id: n.id,
+      position: {
+        x: typeof n.style?.x === 'number' ? n.style.x : 0,
+        y: typeof n.style?.y === 'number' ? n.style.y : 0,
+      },
+      status: n.data?.status || 'pending',
+      width: typeof n.style?.size === 'number' ? n.style.size : 80,
+      height: typeof n.style?.size === 'number' ? n.style.size : 80,
+    }));
+  }, [graphData]);
+
+  const radarEdges: RadarEdgeItem[] = useMemo(() => {
+    const nodePosMap = new Map<string, { x: number; y: number }>();
+    for (const node of graphData.nodes as any[]) {
+      nodePosMap.set(node.id, {
+        x: typeof node.style?.x === 'number' ? node.style.x : 0,
+        y: typeof node.style?.y === 'number' ? node.style.y : 0,
+      });
+    }
+
+    const edges: RadarEdgeItem[] = [];
+    for (const e of graphData.edges as any[]) {
+      const sourcePos = nodePosMap.get(e.source);
+      const targetPos = nodePosMap.get(e.target);
+      if (sourcePos && targetPos) {
+        edges.push({ sourcePos, targetPos });
+      }
+    }
+    return edges;
   }, [graphData]);
 
   // Layout configuration generator
@@ -69,23 +146,6 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
     const width = containerRef.current.clientWidth || 800;
     const height = containerRef.current.clientHeight || 600;
 
-    const plugins = showMinimap
-      ? [
-          {
-            key: 'macro-minimap',
-            type: 'minimap',
-            size: [180, 120],
-            position: 'right-bottom',
-            containerStyle: {
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '8px',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-            },
-          },
-        ]
-      : [];
-
     const graph = new Graph({
       container: containerRef.current,
       width,
@@ -103,11 +163,11 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
         'zoom-canvas',
         'drag-element',
       ],
-      plugins,
       animation: true,
     });
 
     graphRef.current = graph;
+    viewportDriver.bindGraphEvents(graph);
 
     // Node click handler -> opens markdown drawer
     const handleNodeClick = (e: any) => {
@@ -131,6 +191,7 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
       .then(() => {
         setIsLoading(false);
         graph.fitView();
+        viewportDriver.notifyViewportChange(viewportDriver.getViewport());
       })
       .catch((err) => {
         console.warn('G6 render error:', err);
@@ -153,10 +214,11 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
     return () => {
       resizeObserver.disconnect();
       graph.off(NodeEvent.CLICK, handleNodeClick);
+      viewportDriver.destroy();
       graph.destroy();
       graphRef.current = null;
     };
-  }, [getLayoutConfig, showMinimap]);
+  }, [getLayoutConfig, layoutType, viewportDriver]);
 
   // Update data when snapshot or statuses change
   useEffect(() => {
@@ -170,9 +232,10 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
       .render()
       .then(() => {
         graphRef.current?.fitView();
+        viewportDriver.notifyViewportChange(viewportDriver.getViewport());
       })
       .catch(() => {});
-  }, [graphData]);
+  }, [graphData, viewportDriver]);
 
   // Toolbar actions
   const handleZoomIn = () => {
@@ -191,12 +254,11 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
     setLayoutType(newLayout);
     if (graphRef.current) {
       graphRef.current.setLayout(getLayoutConfig(newLayout));
-      graphRef.current.render().then(() => graphRef.current?.fitView());
+      graphRef.current.render().then(() => {
+        graphRef.current?.fitView();
+        viewportDriver.notifyViewportChange(viewportDriver.getViewport());
+      });
     }
-  };
-
-  const handleToggleMinimap = () => {
-    setShowMinimap((prev) => !prev);
   };
 
   return (
@@ -209,7 +271,7 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
         onZoomOut={handleZoomOut}
         onFitView={handleFitView}
         showMinimap={showMinimap}
-        onToggleMinimap={handleToggleMinimap}
+        onToggleMinimap={toggleMinimap}
         layoutType={layoutType}
         onLayoutChange={handleLayoutChange}
         nodeCount={nodeCount}
@@ -232,6 +294,16 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
         className="w-full h-full cursor-grab active:cursor-grabbing"
         style={{ width: '100%', height: '100%', minHeight: '550px' }}
       />
+
+      {/* Unified Themed Minimap Housing */}
+      {showMinimap && (
+        <ThemedMinimapHousing
+          driver={viewportDriver}
+          nodes={radarNodes}
+          edges={radarEdges}
+          className="bottom-4 right-4"
+        />
+      )}
     </div>
   );
 };

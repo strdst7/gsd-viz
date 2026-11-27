@@ -10,22 +10,23 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 ## Current State
 
-- **Latest Shipped Version:** v1.5 Authentic Thematic Morphologies & Expanded UI Style Engine (Shipped 2026-11-25)
-- **Active Milestone:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine (In Planning)
+- **Latest Shipped Version:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine (Shipped 2026-11-27)
+- **Active Milestone:** Ready for Next Milestone Planning
 
-## Current Milestone: v1.6 Dynamic Canvas Viewport & Graph Minimap Engine
+## Current Milestone: v1.6 Dynamic Canvas Viewport & Graph Minimap Engine (SHIPPED)
 
-**Goal:** Provide responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views.
+**Goal:** Deliver responsive, hardware-accelerated canvas minimap navigation, viewport tracking, and interactive spatial controls across both 2D Plan DAG (React Flow) and Macro DAG (AntV G6) views.
 
-**Target features:**
-- Interactive downscaled minimap component with viewport viewfinder box and click-to-pan navigation
-- Bidirectional viewport dragging synchronization between minimap viewfinder and main canvas coordinates (fluid 60 FPS)
-- Thematic and morphological styling dynamically harmonized with active theme geometry profiles (CAD crosshairs, CRT tint, Wipeout chamfers, Dieter Rams tactile borders)
-- Dense graph performance optimization via Canvas 2D / simplified node downscaling for 100+ nodes
-- Mini radar node status glyphs/dots (completed, running, blocked, pending) for instant macro situational awareness
+**Shipped Features:**
+- Universal `IViewportDriver` contract bridging both `@xyflow/react` (`ReactFlowViewportDriver`) and `@antv/g6` (`G6ViewportDriver`).
+- Pure mathematical projection matrix (`viewport-matrix.ts`) ensuring accurate bidirectional coordinate transformation with zero clipping on negative/displaced Dagre/force coordinates.
+- Fluid 60 FPS bidirectional camera panning and viewfinder dragging decoupled from React state via `requestAnimationFrame` and an interaction source lock.
+- Canvas 2D batch rasterizer (`RadarCanvas.tsx`) capable of rendering 150+ nodes in sub-2ms with high-contrast radar status glyphs and dependency corridors.
+- Authentic morphological housing (`ThemedMinimapHousing.tsx`) adapting to active `data-geometry` tokens (CAD, Wipeout, Chamfered, CRT) with audio-tactile telemetry click cues and global 'M' hotkey support.
 
 ## Milestone History
 
+- **v1.6 — Dynamic Canvas Viewport & Graph Minimap Engine (Shipped 2026-11-27)**: Universal minimap viewport engine, 60 FPS bidirectional sync, Canvas 2D status radar, and poly-engine integration across React Flow and AntV G6.
 - **v1.5 — Authentic Thematic Morphologies & Expanded UI Style Engine (Shipped 2026-11-25)**: Transformed visual styling and component geometries across all views with custom morphological profiles, six new authentic themes (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`), bespoke physical UI controls (VU meters, rotary knobs, scanline toggles, rocker switches), and enhanced theme preview station.
 - **v1.4 — Morphological Theme Engine & Structural Component Geometry (Shipped 2026-11-24)**: Root `data-geometry` cascade, polymorphic structural primitives (`PolygonTab`, `ChamferCard`, `MechanicalToggle`, `HudFrame`, `CadCrosshairs`, `DiagnosticCallout`), hardened Web Audio synthesis with polyphony limiting, pervasive shell integration with decoupled modal shells, and interactive Geometry Preview Station.
 - **v1.3 — Poly-Harness Command Center, Health Station & Workflow Bridge (Shipped 2026-11-24)**: Multi-harness provenance, GSD health diagnostics & auto-remediation, contextual action recommendations, and bidirectional phase creation.
@@ -35,12 +36,14 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 ---
 
-## Future Milestone Considerations (v1.5 Candidate Ideas)
+## Future Milestone Considerations
 
 1. **Real-time Team Collaboration Broadcast**:
    - Multi-user presence, remote cursor indicators, and live broadcast of phase comments/annotations via WebSocket/SSE.
-2. **Dynamic Canvas Zoom & Minimap Engine**:
-   - Hardware-accelerated minimap viewport navigation for dense 2D plan and macro graphs.
+2. **Multi-Touch & Mobile Viewport Navigation**:
+   - Multi-touch pinch-to-zoom gestures directly within the minimap viewport for mobile and tablet screens.
+3. **Heatmap Density Contours**:
+   - Cluster bottlenecks and phase concurrency heatmaps in the minimap background.
 
 ## Context
 
