@@ -126,7 +126,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 - [x] **Phase 42: Theme Invariant Automated Scanner & AST Verification Suite**
   - Implement automated scanner test (`test/theme-invariants.test.ts`) that asserts zero forbidden hardcoded Tailwind rounded or color utilities in shell components.
   - Add regression guards ensuring any newly introduced components strictly consume morphological tokens.
-- [ ] **Phase 43: Multi-Touch & Mobile Viewport Navigation**
+- [x] **Phase 43: Multi-Touch & Mobile Viewport Navigation**
   - Add pinch-to-zoom and two-finger pan gesture handling to the minimap viewfinder and main graph canvases.
   - Adapt telemetry inspector drawers and sidebars for smooth touch collapse, expansion, and drag on tablets/mobile.
 

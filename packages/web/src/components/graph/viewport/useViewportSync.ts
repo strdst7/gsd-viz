@@ -34,6 +34,11 @@ export function useViewportSync({ driver, minimapSize }: UseViewportSyncOptions)
     startVpY: number;
   } | null>(null);
 
+  // Dual-touch tracking for pinch-to-zoom (REQ-TOUCH-01)
+  const touchPointersRef = useRef<Map<number, Point>>(new Map());
+  const initialPinchDistRef = useRef<number | null>(null);
+  const initialPinchZoomRef = useRef<number>(1);
+
   const rafIdRef = useRef<number | null>(null);
 
   // Sync viewfinder when main canvas moves
@@ -80,6 +85,18 @@ export function useViewportSync({ driver, minimapSize }: UseViewportSyncOptions)
       interactionSourceRef.current = 'minimap';
 
       const currentVp = driver.getViewport();
+
+      // Track active pointer for multi-touch pinch gestures
+      touchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (touchPointersRef.current.size === 2) {
+        // Initialize pinch distance
+        const pts = Array.from(touchPointersRef.current.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        initialPinchDistRef.current = dist > 0 ? dist : 1;
+        initialPinchZoomRef.current = currentVp.zoom;
+      }
+
       dragStartRef.current = {
         pointerId: e.pointerId,
         startX: e.clientX,
@@ -93,7 +110,26 @@ export function useViewportSync({ driver, minimapSize }: UseViewportSyncOptions)
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!driver || !dragStartRef.current) return;
+      if (!driver) return;
+
+      // Update pointer in touch map
+      if (touchPointersRef.current.has(e.pointerId)) {
+        touchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      // Handle dual-touch pinch zoom
+      if (touchPointersRef.current.size === 2 && initialPinchDistRef.current !== null) {
+        const pts = Array.from(touchPointersRef.current.values());
+        const currentDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const scaleFactor = currentDist / initialPinchDistRef.current;
+
+        const newZoom = Math.max(0.1, Math.min(3.0, initialPinchZoomRef.current * scaleFactor));
+        const currentVp = driver.getViewport();
+        driver.setViewport({ x: currentVp.x, y: currentVp.y, zoom: newZoom }, true);
+        return;
+      }
+
+      if (!dragStartRef.current) return;
       if (dragStartRef.current.pointerId !== e.pointerId) return;
 
       const { startX, startY, startVpX, startVpY } = dragStartRef.current;
@@ -136,6 +172,11 @@ export function useViewportSync({ driver, minimapSize }: UseViewportSyncOptions)
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
+      touchPointersRef.current.delete(e.pointerId);
+      if (touchPointersRef.current.size < 2) {
+        initialPinchDistRef.current = null;
+      }
+
       if (dragStartRef.current?.pointerId === e.pointerId) {
         dragStartRef.current = null;
         interactionSourceRef.current = null;
