@@ -113,7 +113,8 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
               playTelemetrySound('click');
               onClose();
             }}
-            className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+            className="p-1 hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Close Inspector"
           >
             <X className="h-4 w-4" />
@@ -153,7 +154,8 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-[var(--text-muted)] uppercase">Status</span>
                 <span
-                  className={`font-bold uppercase px-2 py-0.5 rounded text-[10px] ${
+                  style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                  className={`font-bold uppercase px-2 py-0.5 text-[10px] ${
                     effectiveStatus === 'completed'
                       ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                       : effectiveStatus === 'in-progress'
@@ -190,7 +192,8 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
                     return (
                       <div
                         key={task.id || idx}
-                        className="p-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-start space-x-2"
+                        style={{ borderRadius: 'var(--theme-corner-radius, 0.375rem)' }}
+                        className="p-2 border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-start space-x-2"
                       >
                         {isDone ? (
                           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -219,7 +222,11 @@ export const PlanInspectorDrawer: React.FC<PlanInspectorDrawerProps> = ({
               <button
                 type="button"
                 onClick={handleOpenDoc}
-                className="w-full py-2 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--accent-primary)] text-white hover:opacity-90 font-medium text-xs flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-sm"
+                style={{
+                  borderRadius: 'var(--theme-corner-radius, 0.5rem)',
+                  clipPath: 'var(--theme-clip-cut, none)',
+                }}
+                className="w-full py-2 px-3 border border-[var(--border-subtle)] bg-[var(--accent-primary)] text-[var(--bg-canvas)] hover:opacity-90 font-medium text-xs flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-sm"
               >
                 <FileText className="h-4 w-4" />
                 <span>View Full Markdown Plan</span>

@@ -7,30 +7,46 @@ import { CreatePhaseModal } from '../workbench/CreatePhaseModal.tsx';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 
 function StatusBadge({ status }: { status: Status }) {
+  const badgeStyle = {
+    borderRadius: 'var(--theme-corner-radius, 0.25rem)',
+  };
+
   switch (status) {
     case 'completed':
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-1.5 py-0.5 rounded">
+        <span
+          style={badgeStyle}
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-1.5 py-0.5"
+        >
           <CheckCircle2 className="h-3 w-3" />
           done
         </span>
       );
     case 'in-progress':
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 px-1.5 py-0.5 rounded animate-pulse">
+        <span
+          style={badgeStyle}
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 px-1.5 py-0.5 animate-pulse"
+        >
           <Clock className="h-3 w-3" />
           running
         </span>
       );
     case 'blocked':
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-400 bg-rose-950/60 border border-rose-800/60 px-1.5 py-0.5 rounded">
+        <span
+          style={badgeStyle}
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-400 bg-rose-950/60 border border-rose-800/60 px-1.5 py-0.5"
+        >
           blocked
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-800/60 border border-slate-700/60 px-1.5 py-0.5 rounded">
+        <span
+          style={badgeStyle}
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] bg-[var(--bg-muted)] border border-[var(--border-subtle)] px-1.5 py-0.5"
+        >
           <CircleDashed className="h-3 w-3" />
           planned
         </span>
@@ -85,7 +101,11 @@ export const Sidebar: React.FC = () => {
                   type="button"
                   key={m.id}
                   onClick={() => selectMilestone(m.id)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-md border flex items-center justify-between text-xs cursor-pointer transition-colors ${
+                  style={{
+                    borderRadius: 'var(--theme-corner-radius, 0.375rem)',
+                    clipPath: isSelected ? 'var(--theme-clip-cut, none)' : undefined,
+                  }}
+                  className={`w-full text-left px-2.5 py-1.5 border flex items-center justify-between text-xs cursor-pointer transition-colors ${
                     isSelected
                       ? 'bg-[var(--accent-glow)] border-[var(--accent-primary)] text-[var(--text-primary)] font-semibold'
                       : 'bg-[var(--bg-muted)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:border-[var(--text-muted)]'
@@ -113,7 +133,8 @@ export const Sidebar: React.FC = () => {
                 playTelemetrySound('click');
                 setIsCreateModalOpen(true);
               }}
-              className="flex items-center space-x-1 p-1 rounded hover:bg-[var(--bg-muted)] text-[var(--accent-primary)] hover:opacity-90 transition-all cursor-pointer"
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className="flex items-center space-x-1 p-1 hover:bg-[var(--bg-muted)] text-[var(--accent-primary)] hover:opacity-90 transition-all cursor-pointer"
               title="Add Roadmap Phase"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -136,7 +157,11 @@ export const Sidebar: React.FC = () => {
                 <div
                   key={phaseKey}
                   onClick={() => selectPhase(phaseKey)}
-                  className={`w-full text-left rounded-lg p-2.5 transition-all flex flex-col gap-1.5 border cursor-pointer ${
+                  style={{
+                    borderRadius: 'var(--theme-corner-radius, 0.5rem)',
+                    clipPath: isSelected ? 'var(--theme-clip-cut, none)' : undefined,
+                  }}
+                  className={`w-full text-left p-2.5 transition-all flex flex-col gap-1.5 border cursor-pointer ${
                     isSelected
                       ? 'bg-[var(--bg-muted)] border-[var(--accent-primary)] text-[var(--text-primary)] shadow-sm shadow-[var(--accent-glow)]'
                       : 'border-transparent hover:bg-[var(--bg-muted)] hover:border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -158,7 +183,8 @@ export const Sidebar: React.FC = () => {
                           const phaseSlug = phase.slug || `phase-${phase.number}`;
                           openDocument(getPhaseContextDocumentPath(phaseSlug, phase.number));
                         }}
-                        className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
+                        style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                        className="p-1 text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
                       >
                         <FileText className="h-3 w-3" />
                       </button>

@@ -119,7 +119,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
   - Implement implicit topological edge synthesis for phase sequences and milestone waves in `g6-adapter.ts`.
   - Redesign G6 nodes into high-contrast, informative Phase and Milestone card components with progress indicators and status glows.
   - Implement hierarchical rank separation in Dagre/Concentric layouts to eliminate node overlap and squished layout columns.
-- [ ] **Phase 41: Universal Theme & Morphology Invariant Purge**
+- [x] **Phase 41: Universal Theme & Morphology Invariant Purge**
   - Purge all hardcoded Tailwind radius classes (`rounded-*`) from `Sidebar.tsx` and shell surfaces, migrating to `--theme-corner-radius` and morphological primitives.
   - Purge all hardcoded blue utility classes from `PlanInspectorDrawer.tsx`, `MarkdownDrawer.tsx`, and `DrawerHeader.tsx`, replacing with semantic theme tokens.
   - Enforce global typography cascade across all shell headers, sidebar items, and drawer titles.
