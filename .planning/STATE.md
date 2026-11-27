@@ -21,19 +21,19 @@ current_phase: 38
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](file:///C:/Users/C-Fu/Documents/gsd-viz/.planning/PROJECT.md) (updated 2026-11-25)
+See: [.planning/PROJECT.md](file:///C:/Users/C-Fu/Documents/gsd-viz/.planning/PROJECT.md) (updated 2026-11-27)
 
 **Core value:** Empower developers and teams to effortlessly understand, track, and navigate complex vibe-coded software engineering projects through instant, interactive 2D/3D visualizations and contextual analytics without ever altering the underlying `.planning` source truth.
-**Current milestone:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine
-**Current focus:** All phases in v1.6 complete! Ready for Milestone Audit & Completion.
+**Current milestone:** v1.6 (Archived)
+**Current focus:** Ready for `/gsd-new-milestone`
 
 ## Current Position
 
 
-Phase: Milestone v1.6 complete
+Phase: Milestone v1.6 archived
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-11-27 — Milestone v1.6 completed and archived
+Last activity: 2026-11-27 — Milestone v1.6 completed, archived and tagged v1.6
 
 ## Performance Metrics
 
