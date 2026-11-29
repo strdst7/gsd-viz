@@ -1,3 +1,4 @@
+import React from 'react';
 import { create } from 'zustand';
 import type {
   ProjectSnapshot,
@@ -12,9 +13,13 @@ import type {
   MentionWithComment,
   DiscoveredProject,
   ProjectScanResult,
+  TimelineCommitItem,
+  TimelineCommitsResponse,
+  TimelineSnapshotResponse,
 } from '@gsd-viz/shared';
 import { type AppTheme, isValidTheme, getThemeGeometry } from '../components/theme/theme-types.ts';
 import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
+import { playTelemetrySound } from '../components/wipeout/telemetry-sound.ts';
 
 export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 
@@ -136,6 +141,16 @@ export interface ProjectStoreState {
   toggleMinimap: () => void;
   setShowMinimap: (show: boolean) => void;
 
+  // Temporal Time-Travel & Timeline Scrubber State (Phase 45 / TIME-01, TIME-04, D-02, D-03)
+  timelineCommits: TimelineCommitItem[];
+  activeCommitHash: string | null;
+  historicalSnapshot: ProjectSnapshot | null;
+  isScrubbing: boolean;
+  isPlaying: boolean;
+  playbackSpeed: number;
+  timelineLoading: boolean;
+  timelineError: string | null;
+
   // Actions
   setSnapshot: (snapshot: ProjectSnapshot) => void;
   selectMilestone: (milestoneId: string | null) => void;
@@ -172,9 +187,64 @@ export interface ProjectStoreState {
   deleteAnnotation: (id: string, filePath: string) => Promise<boolean>;
   toggleCollabPanel: (open?: boolean) => void;
   handleCollabSSEEvent: (eventType: string, data: any) => void;
+
+  // Temporal Time-Travel Actions (Phase 45 / TIME-01, TIME-04, D-02, D-03)
+  setTimelineCommits: (commits: TimelineCommitItem[]) => void;
+  fetchTimelineCommits: () => Promise<void>;
+  scrubToCommit: (hash: string | null) => Promise<void>;
+  stepCommit: (direction: 'prev' | 'next') => void;
+  togglePlayback: () => void;
+  setPlaybackSpeed: (speed: number) => void;
+  setIsScrubbing: (isScrubbing: boolean) => void;
+  exitTimeTravel: () => void;
 }
 
-export const useProjectStore = create<ProjectStoreState>((set) => ({
+// ==========================================
+// Client-Side Snapshot LRU Cache (Phase 45 / D-03, T-45-01)
+// ==========================================
+const CLIENT_SNAPSHOT_CACHE_LIMIT = 50;
+const clientSnapshotLruCache = new Map<string, ProjectSnapshot>();
+
+export function getClientSnapshotCache(): Map<string, ProjectSnapshot> {
+  return clientSnapshotLruCache;
+}
+
+export function clearClientSnapshotCache(): void {
+  clientSnapshotLruCache.clear();
+}
+
+function getFromClientLruCache(hash: string): ProjectSnapshot | undefined {
+  if (!clientSnapshotLruCache.has(hash)) return undefined;
+  const snapshot = clientSnapshotLruCache.get(hash)!;
+  // Promote to MRU by deleting and re-inserting
+  clientSnapshotLruCache.delete(hash);
+  clientSnapshotLruCache.set(hash, snapshot);
+  return snapshot;
+}
+
+function addToClientLruCache(hash: string, snapshot: ProjectSnapshot): void {
+  if (clientSnapshotLruCache.has(hash)) {
+    clientSnapshotLruCache.delete(hash);
+  } else if (clientSnapshotLruCache.size >= CLIENT_SNAPSHOT_CACHE_LIMIT) {
+    const oldestKey = clientSnapshotLruCache.keys().next().value;
+    if (oldestKey) {
+      clientSnapshotLruCache.delete(oldestKey);
+    }
+  }
+  clientSnapshotLruCache.set(hash, snapshot);
+}
+
+let activeSnapshotAbortController: AbortController | null = null;
+let playbackTimerId: ReturnType<typeof setInterval> | null = null;
+
+function clearPlaybackTimer(): void {
+  if (playbackTimerId !== null) {
+    clearInterval(playbackTimerId);
+    playbackTimerId = null;
+  }
+}
+
+export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   projectSnapshot: null,
   selectedMilestoneId: null,
   selectedPhaseId: null,
@@ -189,6 +259,16 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
   annotationsByFile: {},
   unreadMentions: [],
   activeCollabPanelOpen: false,
+
+  // Temporal Time-Travel & Timeline Scrubber Initial State
+  timelineCommits: [],
+  activeCommitHash: null,
+  historicalSnapshot: null,
+  isScrubbing: false,
+  isPlaying: false,
+  playbackSpeed: 1.0,
+  timelineLoading: false,
+  timelineError: null,
 
   // Multi-Project Discovery & Hub State
   discoveredProjects: [],
@@ -759,5 +839,265 @@ export const useProjectStore = create<ProjectStoreState>((set) => ({
       console.error('[ProjectHub] Failed to fetch current project:', err);
     }
   },
+
+  // Temporal Time-Travel Actions (Phase 45 / TIME-01, TIME-04, D-02, D-03)
+  setTimelineCommits: (commits: TimelineCommitItem[]) => {
+    set({ timelineCommits: commits });
+  },
+
+  fetchTimelineCommits: async () => {
+    set({ timelineLoading: true, timelineError: null });
+    try {
+      const res = await fetch('/api/timeline/commits');
+      if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch timeline commits`);
+      const data: TimelineCommitsResponse = await res.json();
+      const rawCommits = data.commits || [];
+      let commits = rawCommits;
+      // Normalize to chronological order (oldest at index 0, latest at index N-1)
+      if (rawCommits.length >= 2) {
+        const first = rawCommits[0];
+        const last = rawCommits[rawCommits.length - 1];
+        if (
+          first.stateType === 'DIRTY_WORKING_TREE' ||
+          first.stateType === 'COMMITTED_HEAD' ||
+          (first.date && last.date && new Date(first.date).getTime() > new Date(last.date).getTime())
+        ) {
+          commits = [...rawCommits].reverse();
+        }
+      }
+      set({ timelineCommits: commits, timelineLoading: false });
+    } catch (err: any) {
+      set({
+        timelineError: err.message || 'Failed to fetch timeline commits',
+        timelineLoading: false,
+      });
+    }
+  },
+
+  scrubToCommit: async (hash: string | null) => {
+    if (activeSnapshotAbortController) {
+      activeSnapshotAbortController.abort();
+      activeSnapshotAbortController = null;
+    }
+
+    if (hash === null || hash === 'working-tree') {
+      set({
+        activeCommitHash: hash,
+        historicalSnapshot: null,
+        timelineLoading: false,
+        timelineError: null,
+      });
+      playTelemetrySound('click');
+      return;
+    }
+
+    // Check LRU cache
+    const cached = getFromClientLruCache(hash);
+    if (cached) {
+      set({
+        activeCommitHash: hash,
+        historicalSnapshot: cached,
+        timelineLoading: false,
+        timelineError: null,
+      });
+      playTelemetrySound('click');
+      return;
+    }
+
+    // Cache miss: initiate fetch with abort controller
+    const controller = new AbortController();
+    activeSnapshotAbortController = controller;
+    set({
+      activeCommitHash: hash,
+      timelineLoading: true,
+      timelineError: null,
+    });
+
+    try {
+      const res = await fetch(`/api/timeline/snapshot/${encodeURIComponent(hash)}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: Failed to fetch snapshot for ${hash}`);
+      }
+      const data: TimelineSnapshotResponse = await res.json();
+      if (controller.signal.aborted) return;
+
+      addToClientLruCache(hash, data.snapshot);
+      set({
+        historicalSnapshot: data.snapshot,
+        timelineLoading: false,
+        timelineError: null,
+      });
+      playTelemetrySound('click');
+    } catch (err: any) {
+      if (err.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
+      set({
+        timelineError: err.message || 'Failed to fetch snapshot',
+        timelineLoading: false,
+      });
+    } finally {
+      if (activeSnapshotAbortController === controller) {
+        activeSnapshotAbortController = null;
+      }
+    }
+  },
+
+  stepCommit: (direction: 'prev' | 'next') => {
+    const { timelineCommits, activeCommitHash, scrubToCommit, exitTimeTravel } = get();
+    if (!timelineCommits || timelineCommits.length === 0) return;
+
+    let currentIndex = activeCommitHash === null
+      ? timelineCommits.length - 1
+      : timelineCommits.findIndex((c) => c.hash === activeCommitHash);
+
+    if (currentIndex === -1) {
+      currentIndex = timelineCommits.length - 1;
+    }
+
+    if (direction === 'prev') {
+      const prevIndex = Math.max(0, currentIndex - 1);
+      const targetCommit = timelineCommits[prevIndex];
+      if (targetCommit) {
+        scrubToCommit(targetCommit.hash);
+      }
+    } else {
+      const nextIndex = currentIndex + 1;
+      if (nextIndex >= timelineCommits.length) {
+        exitTimeTravel();
+      } else {
+        const targetCommit = timelineCommits[nextIndex];
+        if (targetCommit.hash === 'working-tree') {
+          exitTimeTravel();
+        } else {
+          scrubToCommit(targetCommit.hash);
+        }
+      }
+    }
+  },
+
+  togglePlayback: () => {
+    const { isPlaying, playbackSpeed } = get();
+    if (isPlaying) {
+      clearPlaybackTimer();
+      set({ isPlaying: false });
+    } else {
+      clearPlaybackTimer();
+      set({ isPlaying: true });
+
+      const intervalMs = Math.max(100, Math.round(1000 / playbackSpeed));
+      playbackTimerId = setInterval(() => {
+        const state = useProjectStore.getState();
+        if (!state.isPlaying) {
+          clearPlaybackTimer();
+          return;
+        }
+        const commits = state.timelineCommits;
+        if (!commits || commits.length === 0) {
+          clearPlaybackTimer();
+          set({ isPlaying: false });
+          return;
+        }
+
+        const currentIdx = state.activeCommitHash === null
+          ? commits.length - 1
+          : commits.findIndex((c) => c.hash === state.activeCommitHash);
+
+        if (currentIdx >= commits.length - 1) {
+          clearPlaybackTimer();
+          set({ isPlaying: false });
+          state.exitTimeTravel();
+        } else {
+          state.stepCommit('next');
+        }
+      }, intervalMs);
+    }
+  },
+
+  setPlaybackSpeed: (speed: number) => {
+    set({ playbackSpeed: speed });
+    const { isPlaying } = get();
+    if (isPlaying) {
+      clearPlaybackTimer();
+      const intervalMs = Math.max(100, Math.round(1000 / speed));
+      playbackTimerId = setInterval(() => {
+        const state = useProjectStore.getState();
+        if (!state.isPlaying) {
+          clearPlaybackTimer();
+          return;
+        }
+        const commits = state.timelineCommits;
+        if (!commits || commits.length === 0) {
+          clearPlaybackTimer();
+          set({ isPlaying: false });
+          return;
+        }
+
+        const currentIdx = state.activeCommitHash === null
+          ? commits.length - 1
+          : commits.findIndex((c) => c.hash === state.activeCommitHash);
+
+        if (currentIdx >= commits.length - 1) {
+          clearPlaybackTimer();
+          set({ isPlaying: false });
+          state.exitTimeTravel();
+        } else {
+          state.stepCommit('next');
+        }
+      }, intervalMs);
+    }
+  },
+
+  setIsScrubbing: (isScrubbing: boolean) => {
+    set({ isScrubbing });
+  },
+
+  exitTimeTravel: () => {
+    clearPlaybackTimer();
+    if (activeSnapshotAbortController) {
+      activeSnapshotAbortController.abort();
+      activeSnapshotAbortController = null;
+    }
+    set({
+      activeCommitHash: null,
+      historicalSnapshot: null,
+      isPlaying: false,
+      isScrubbing: false,
+      timelineLoading: false,
+      timelineError: null,
+    });
+  },
 }));
+
+// ==========================================
+// Virtual Snapshot Proxy Hooks (Phase 45 / TIME-04, D-02)
+// ==========================================
+function isInsideReactComponent(): boolean {
+  try {
+    const dispatcher = (React as any)?.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED?.ReactCurrentDispatcher?.current;
+    return dispatcher !== null && dispatcher !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+export function useActiveSnapshot(): ProjectSnapshot | null {
+  if (isInsideReactComponent()) {
+    return useProjectStore((s) => s.historicalSnapshot ?? s.projectSnapshot);
+  }
+  const s = useProjectStore.getState();
+  return s.historicalSnapshot ?? s.projectSnapshot;
+}
+
+export function useIsTimeTraveling(): boolean {
+  if (isInsideReactComponent()) {
+    return useProjectStore(
+      (s) => s.activeCommitHash !== null && s.activeCommitHash !== 'working-tree'
+    );
+  }
+  const s = useProjectStore.getState();
+  return s.activeCommitHash !== null && s.activeCommitHash !== 'working-tree';
+}
 
