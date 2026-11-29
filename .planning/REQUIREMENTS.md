@@ -55,20 +55,20 @@ Milestone v2.1 elevates `gsd-viz` into a high-precision temporal analysis statio
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TIME-01     | TBD   | Pending |
-| TIME-02     | TBD   | Pending |
-| TIME-03     | TBD   | Pending |
-| TIME-04     | TBD   | Pending |
-| TIME-05     | TBD   | Pending |
-| TIME-06     | TBD   | Pending |
-| TELEM-01    | TBD   | Pending |
-| TELEM-02    | TBD   | Pending |
-| TELEM-03    | TBD   | Pending |
-| TELEM-04    | TBD   | Pending |
-| TELEM-05    | TBD   | Pending |
-| TELEM-06    | TBD   | Pending |
-| EXPO-01     | TBD   | Pending |
-| EXPO-02     | TBD   | Pending |
-| EXPO-03     | TBD   | Pending |
-| EXPO-04     | TBD   | Pending |
-| EXPO-05     | TBD   | Pending |
+| TIME-01     | Phase 45 | Pending |
+| TIME-02     | Phase 44 | Pending |
+| TIME-03     | Phase 44 | Pending |
+| TIME-04     | Phase 45 | Pending |
+| TIME-05     | Phase 45 | Pending |
+| TIME-06     | Phase 44 | Pending |
+| TELEM-01    | Phase 46 | Pending |
+| TELEM-02    | Phase 46 | Pending |
+| TELEM-03    | Phase 46 | Pending |
+| TELEM-04    | Phase 47 | Pending |
+| TELEM-05    | Phase 47 | Pending |
+| TELEM-06    | Phase 47 | Pending |
+| EXPO-01     | Phase 48 | Pending |
+| EXPO-02     | Phase 48 | Pending |
+| EXPO-03     | Phase 48 | Pending |
+| EXPO-04     | Phase 48 | Pending |
+| EXPO-05     | Phase 48 | Pending |
