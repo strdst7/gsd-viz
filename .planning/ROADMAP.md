@@ -157,7 +157,7 @@ Plans:
   3. Visual diff decorator halos render on graph nodes (`added` = neon pulse, `modified` = amber scanline, `removed` = ghost wireframe) adhering to active morphological theme invariants without causing layout teleportation.
 **Plans**: 2 plans
 Plans:
-- [ ] 45-01-PLAN.md — Zustand Temporal State Slice, Virtual Snapshot Proxy (`useActiveSnapshot`), Client LRU Caching & Transport Controls in BottomTelemetryBar
+- [x] 45-01-PLAN.md — Zustand Temporal State Slice, Virtual Snapshot Proxy (`useActiveSnapshot`), Client LRU Caching & Transport Controls in BottomTelemetryBar
 - [ ] 45-02-PLAN.md — Visual Graph Diff Decorator Layer, Morphological Halos, Ghost Wireframe Silhouettes & Multi-View Projection  
 **UI hint**: yes
 
@@ -202,7 +202,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1-43 (v1.0 - v2.0) | 68/68 | Complete | 2026-11-27 |
 | 44. Git Planning Time-Travel Engine & Snapshot Diffing | 2/2 | Complete | 2026-11-29 |
-| 45. Interactive Timeline Scrubber & Visual Graph Diffing | 0/0 | Not started | - |
+| 45. Interactive Timeline Scrubber & Visual Graph Diffing | 1/2 | In progress | - |
 | 46. Agent Run Telemetry Ingestion & Cost Engine | 0/0 | Not started | - |
 | 47. Token Spectrogram & Agent Waterfall Station | 0/0 | Not started | - |
 | 48. Standalone Interactive Single-File Report Exporter | 0/0 | Not started | - |
