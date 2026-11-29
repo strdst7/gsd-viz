@@ -142,7 +142,10 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
   2. In-memory LRU cache serves repeated historical revision queries without invoking spawned git child processes.
   3. System computes structural diffs between historical snapshots and current state, accurately categorizing phases/plans into `added`, `modified`, and `removed` delta records.
   4. System cleanly differentiates between historical committed snapshots, HEAD, and dirty working tree changes using an explicit 3-state domain model.
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 44-01-PLAN.md — Shared Schemas & Git Plumbing Time-Travel Engine with LRU Caching
+- [ ] 44-02-PLAN.md — Structural AST Diff Engine & Fastify Timeline API Endpoints
 
 ### Phase 45: Interactive Timeline Scrubber & Visual Graph Diffing
 **Goal**: Enable users to scrub through project history interactively and inspect morphological visual diff overlays across React Flow, AntV G6, Kanban, and Gantt views.  
@@ -195,7 +198,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1-43 (v1.0 - v2.0) | 68/68 | Complete | 2026-11-27 |
-| 44. Git Planning Time-Travel Engine & Snapshot Diffing | 0/0 | Not started | - |
+| 44. Git Planning Time-Travel Engine & Snapshot Diffing | 0/2 | Not started | - |
 | 45. Interactive Timeline Scrubber & Visual Graph Diffing | 0/0 | Not started | - |
 | 46. Agent Run Telemetry Ingestion & Cost Engine | 0/0 | Not started | - |
 | 47. Token Spectrogram & Agent Waterfall Station | 0/0 | Not started | - |
