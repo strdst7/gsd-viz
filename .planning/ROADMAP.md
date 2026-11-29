@@ -155,7 +155,10 @@ Plans:
   1. User can scrub through historical git commits affecting `.planning/` via a fluid transport slider control with Play, Pause, and Step increments.
   2. Historical virtual snapshots seamlessly project across existing views (Kanban, Gantt, React Flow DAG, Macro G6, Tree) via Zustand's `useActiveSnapshot()` temporal proxy without component branching.
   3. Visual diff decorator halos render on graph nodes (`added` = neon pulse, `modified` = amber scanline, `removed` = ghost wireframe) adhering to active morphological theme invariants without causing layout teleportation.
-**Plans**: TBD  
+**Plans**: 2 plans
+Plans:
+- [ ] 45-01-PLAN.md — Zustand Temporal State Slice, Virtual Snapshot Proxy (`useActiveSnapshot`), Client LRU Caching & Transport Controls in BottomTelemetryBar
+- [ ] 45-02-PLAN.md — Visual Graph Diff Decorator Layer, Morphological Halos, Ghost Wireframe Silhouettes & Multi-View Projection  
 **UI hint**: yes
 
 ### Phase 46: Agent Run Telemetry Ingestion & Cost Engine
