@@ -1186,3 +1186,10 @@ export function useActiveCommitHash(): string | null {
   return useProjectStore.getState().activeCommitHash;
 }
 
+export function useActiveDiff(): TimelineDiffResult | null {
+  if (typeof window !== 'undefined' && isInsideReactComponent()) {
+    return useProjectStore((s) => s.activeDiff);
+  }
+  return useProjectStore.getState().activeDiff;
+}
+

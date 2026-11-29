@@ -1,9 +1,18 @@
 import React from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { FileText, ArrowRight, ShieldCheck, AlertTriangle, AlertCircle, MessageSquare } from 'lucide-react';
-import { useProjectStore } from '../../store/project-store.ts';
+import {
+  FileText,
+  ArrowRight,
+  ShieldCheck,
+  AlertTriangle,
+  AlertCircle,
+  MessageSquare,
+} from 'lucide-react';
+import { useProjectStore, useActiveDiff } from '../../store/project-store.ts';
 import type { PlanNodeType } from './graph-types.ts';
 import { getPlanDocumentPath } from '../../utils/plan-path.ts';
+import { getPlanDiffStatus, getPlanDiffDelta } from './diff/diff-types.ts';
+import { DiffBadge, getDiffHaloStyle } from './diff/DiffDecoratorLayer.tsx';
 
 export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected }) => {
   const { plan, onSelect } = data;
@@ -11,10 +20,20 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const activeAlerts = useProjectStore((s) => s.activeAlerts);
   const commentsByEntity = useProjectStore((s) => s.commentsByEntity);
   const toggleCollabPanel = useProjectStore((s) => s.toggleCollabPanel);
+  const activeDiff = useActiveDiff();
+
+  // Read visual diff delta and status (Phase 45 / TIME-05, D-02)
+  const diffStatus = getPlanDiffStatus(plan.id, activeDiff);
+  const diffDelta = getPlanDiffDelta(plan.id, activeDiff);
+  const isRemoved = diffStatus === 'removed';
+  const isAdded = diffStatus === 'added';
+  const isModified = diffStatus === 'modified';
+  const diffHaloStyle = getDiffHaloStyle(diffStatus);
 
   // Read comment count for plan or doc
   const planPath = getPlanDocumentPath(plan.phase, plan.id);
-  const planComments = (commentsByEntity[`plan:${plan.id}`] || []).length +
+  const planComments =
+    (commentsByEntity[`plan:${plan.id}`] || []).length +
     (commentsByEntity[`doc:${planPath}`] || []).length;
 
   const completedTasks = plan.tasks?.filter((t) => t.status === 'completed').length || 0;
@@ -50,7 +69,7 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
   const isSelected = selected || data.isSelected;
   const isInProgress = plan.status === 'in-progress';
 
-  // Compute border styling with alert indicators
+  // Compute base border styling with alert indicators
   const alertRingStyle = hasCriticalAlert
     ? 'ring-2 ring-rose-500/70 border-rose-500/80 shadow-rose-950/50 animate-pulse bg-[var(--bg-surface)] text-[var(--text-primary)]'
     : hasWarningAlert
@@ -63,14 +82,39 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
 
   return (
     <div
-      onClick={() => onSelect?.(plan)}
-      className={`relative w-72 p-3.5 shadow-lg transition-all text-left cursor-pointer rounded-xl border backdrop-blur-md font-sans ${alertRingStyle}`}
+      data-testid={`plan-card-node-${plan.id}`}
+      data-diff-status={diffStatus}
+      onClick={isRemoved ? undefined : () => onSelect?.(plan)}
+      className={`relative w-72 p-3.5 shadow-lg transition-all text-left font-sans backdrop-blur-md border ${
+        isRemoved
+          ? 'opacity-45 filter grayscale cursor-not-allowed border-dashed border-rose-500/70 bg-[var(--bg-muted)]/40 text-[var(--text-muted)]'
+          : isAdded
+          ? 'border-emerald-500 animate-pulse bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer'
+          : isModified
+          ? 'border-amber-500 bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer'
+          : `${alertRingStyle} cursor-pointer`
+      }`}
+      style={{
+        borderRadius: 'var(--theme-corner-radius, 0.25rem)',
+        clipPath: 'var(--theme-clip-cut, none)',
+        ...(diffStatus !== 'unchanged' ? diffHaloStyle : {}),
+      }}
     >
+      {/* Diff Badge Indicator in top right */}
+      {diffStatus !== 'unchanged' && (
+        <div className="absolute -top-2.5 -right-2.5 z-20 pointer-events-none">
+          <DiffBadge status={diffStatus} delta={diffDelta} />
+        </div>
+      )}
+
       {/* Alert Indicator Badge overlay */}
       {activeAlert && (
         <div
           title={`${activeAlert.title}: ${activeAlert.message}`}
-          className={`absolute -top-2.5 -right-2.5 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold shadow-md border ${
+          style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+          className={`absolute -top-2.5 ${
+            diffStatus !== 'unchanged' ? '-left-2.5' : '-right-2.5'
+          } z-10 flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono font-bold shadow-md border ${
             hasCriticalAlert
               ? 'bg-rose-900 text-rose-100 border-rose-600 animate-bounce'
               : 'bg-amber-900 text-amber-100 border-amber-600'
@@ -105,18 +149,21 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-1.5">
             <span
-              className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className="font-mono text-xs font-bold px-2 py-0.5 bg-[var(--bg-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
             >
               Plan {plan.plan}
             </span>
             <span
-              className="text-[10px] font-mono px-1.5 py-0.5 rounded text-[var(--text-muted)] bg-[var(--bg-muted)]/70"
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className="text-[10px] font-mono px-1.5 py-0.5 text-[var(--text-muted)] bg-[var(--bg-muted)]/70"
             >
               Wave {plan.wave}
             </span>
           </div>
           <span
-            className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${getStatusColor(
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+            className={`text-[10px] font-medium px-2 py-0.5 border ${getStatusColor(
               plan.status
             )}`}
           >
@@ -126,9 +173,7 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
 
         {/* Objective excerpt (Safely escaped standard React text) */}
         {plan.objective && (
-          <p
-            className="text-xs line-clamp-2 leading-relaxed text-[var(--text-primary)]/90 font-sans"
-          >
+          <p className="text-xs line-clamp-2 leading-relaxed text-[var(--text-primary)]/90 font-sans">
             {plan.objective}
           </p>
         )}
@@ -146,7 +191,8 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
                   e.stopPropagation();
                   openDocument('.planning/REQUIREMENTS.md');
                 }}
-                className="text-[9px] font-mono px-1 py-0.2 rounded border cursor-pointer transition-colors bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)]"
+                style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                className="text-[9px] font-mono px-1 py-0.2 border cursor-pointer transition-colors bg-[var(--bg-muted)] text-[var(--accent-primary)] border-[var(--border-subtle)] hover:border-[var(--accent-primary)]"
               >
                 {req}
               </button>
@@ -156,36 +202,34 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
 
         {/* Task Progress Bar */}
         <div className="space-y-1 pt-1">
-          <div
-            className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]"
-          >
+          <div className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
             <span>Progress</span>
             <span>
               {completedTasks}/{totalTasks} ({progressPercent}%)
             </span>
           </div>
           <div
-            className="w-full overflow-hidden bg-[var(--bg-muted)] rounded-full h-1.5"
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+            className="w-full overflow-hidden bg-[var(--bg-muted)] h-1.5"
           >
             <div
-              className={`h-full transition-all duration-300 rounded-full ${
+              style={{
+                width: `${progressPercent}%`,
+                borderRadius: 'var(--theme-corner-radius, 0.25rem)',
+              }}
+              className={`h-full transition-all duration-300 ${
                 plan.status === 'completed'
                   ? 'bg-emerald-400'
                   : 'bg-[var(--accent-primary)]'
               }`}
-              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
         {/* Footer inspect link & comment counter */}
-        <div
-          className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px]"
-        >
+        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
           <div className="flex items-center gap-2">
-            <span
-              className="font-mono text-[10px] text-[var(--text-muted)]"
-            >
+            <span className="font-mono text-[10px] text-[var(--text-muted)]">
               {plan.files_modified?.length || 0} files
             </span>
             {planComments > 0 && (
@@ -197,7 +241,8 @@ export const PlanCardNode: React.FC<NodeProps<PlanNodeType>> = ({ data, selected
                   toggleCollabPanel(true);
                 }}
                 title={`${planComments} comments on this plan`}
-                className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.2 rounded-full cursor-pointer transition-colors text-[var(--accent-primary)] bg-[var(--bg-muted)] hover:bg-[var(--accent-primary)]/20 border border-[var(--border-subtle)]"
+                style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.2 cursor-pointer transition-colors text-[var(--accent-primary)] bg-[var(--bg-muted)] hover:bg-[var(--accent-primary)]/20 border border-[var(--border-subtle)]"
               >
                 <MessageSquare className="h-2.5 w-2.5" />
                 <span>{planComments}</span>

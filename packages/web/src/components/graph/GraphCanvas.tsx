@@ -17,7 +17,7 @@ import {
   getLayoutedElements,
   type LayoutDirection,
 } from './layout/dagre-layout.ts';
-import { useProjectStore } from '../../store/project-store.ts';
+import { useProjectStore, useActiveSnapshot, useActiveDiff } from '../../store/project-store.ts';
 import { getPlanDocumentPath } from '../../utils/plan-path.ts';
 import { ReactFlowViewportDriver } from './viewport/react-flow-driver.ts';
 import { ThemedMinimapHousing } from './viewport/ThemedMinimapHousing.tsx';
@@ -35,7 +35,7 @@ export interface GraphCanvasProps {
 }
 
 export const GraphCanvas: React.FC<GraphCanvasProps> = ({
-  phase,
+  phase: propPhase,
   onNodeSelect,
   defaultDirection = 'TB',
 }) => {
@@ -47,11 +47,30 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   const toggleMinimap = useProjectStore((s) => s.toggleMinimap);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Compute base graph elements and apply initial Dagre layout
+  // Time-Travel Projection & Visual Diff State (Phase 45 / TIME-04, TIME-05, D-02)
+  const activeSnapshot = useActiveSnapshot();
+  const activeDiff = useActiveDiff();
+  const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
+
+  // Resolve active phase from active snapshot when time-traveling, or fallback to propPhase
+  const resolvedPhase = useMemo(() => {
+    if (activeSnapshot && selectedPhaseId) {
+      const match = activeSnapshot.phases.find(
+        (p) =>
+          p.slug === selectedPhaseId ||
+          String(p.number) === selectedPhaseId ||
+          p.name === selectedPhaseId
+      );
+      if (match) return match;
+    }
+    return propPhase ?? null;
+  }, [activeSnapshot, selectedPhaseId, propPhase]);
+
+  // Compute base graph elements and apply initial Dagre layout with ghost node layout stability
   const initialElements = useMemo(() => {
-    const raw = buildGraphNodesAndEdges(phase, onNodeSelect);
+    const raw = buildGraphNodesAndEdges(resolvedPhase, onNodeSelect, activeDiff);
     return getLayoutedElements<PlanNodeType, DependencyEdgeType>(raw.nodes, raw.edges, defaultDirection);
-  }, [phase, onNodeSelect, defaultDirection]);
+  }, [resolvedPhase, onNodeSelect, defaultDirection, activeDiff]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<PlanNodeType>(initialElements.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<DependencyEdgeType>(initialElements.edges);
@@ -115,9 +134,9 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     return result;
   }, [nodes, edges]);
 
-  // Sync state if phase data changes externally (SSE updates), preserving user selection
+  // Sync state if phase data or active diff changes, preserving user selection and layout stability
   React.useEffect(() => {
-    const raw = buildGraphNodesAndEdges(phase, onNodeSelect);
+    const raw = buildGraphNodesAndEdges(resolvedPhase, onNodeSelect, activeDiff);
     const layouted = getLayoutedElements<PlanNodeType, DependencyEdgeType>(raw.nodes, raw.edges, direction);
 
     setNodes((prevNodes) => {
@@ -133,13 +152,13 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
       }));
     });
     setEdges(layouted.edges);
-  }, [phase, onNodeSelect, direction, selectedNodeId, setNodes, setEdges]);
+  }, [resolvedPhase, onNodeSelect, direction, selectedNodeId, activeDiff, setNodes, setEdges]);
 
   // Layout reorganization trigger
   const handleApplyLayout = useCallback(
     (newDirection: LayoutDirection) => {
       setDirection(newDirection);
-      const raw = buildGraphNodesAndEdges(phase, onNodeSelect);
+      const raw = buildGraphNodesAndEdges(resolvedPhase, onNodeSelect, activeDiff);
       const layouted = getLayoutedElements<PlanNodeType, DependencyEdgeType>(raw.nodes, raw.edges, newDirection);
 
       const nodesWithSelection = layouted.nodes.map((n) => ({
@@ -158,7 +177,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         reactFlowInstance.current?.fitView({ padding: 0.2, duration: 400 });
       }, 50);
     },
-    [phase, onNodeSelect, selectedNodeId, setNodes, setEdges]
+    [resolvedPhase, onNodeSelect, selectedNodeId, activeDiff, setNodes, setEdges]
   );
 
   const handleFitView = useCallback(() => {
@@ -192,13 +211,17 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
       if (plan) {
         onNodeSelect?.(plan);
 
-        // Mitigation T-02-06: Construct canonical relative path inside .planning/phases
-        const phaseSlug = phase?.slug || (phase?.number ? `0${phase.number}`.slice(-2) : 'phase');
-        const planDocPath = getPlanDocumentPath(phaseSlug, plan.id);
-        openDocument(planDocPath);
+        // Mitigation: Only open spec document for real plans, not ghost placeholder nodes
+        if (!plan.objective?.includes('ghost placeholder')) {
+          const phaseSlug =
+            resolvedPhase?.slug ||
+            (resolvedPhase?.number ? `0${resolvedPhase.number}`.slice(-2) : 'phase');
+          const planDocPath = getPlanDocumentPath(phaseSlug, plan.id);
+          openDocument(planDocPath);
+        }
       }
     },
-    [phase, onNodeSelect, openDocument, setNodes]
+    [resolvedPhase, onNodeSelect, openDocument, setNodes]
   );
 
   return (
