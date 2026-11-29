@@ -10,11 +10,11 @@ Milestone v2.1 elevates `gsd-viz` into a high-precision temporal analysis statio
 ### 1. Git Timeline Scrubber & Snapshot Diffing (TIME)
 
 - [ ] **TIME-01**: User can scrub through historical git commits affecting `.planning/` via a fluid transport slider control with Play, Pause, and Step increments.
-- [ ] **TIME-02**: System extracts historical `.planning/` tree snapshots using non-destructive git plumbing (`git show <hash>:<path>`) with in-memory LRU caching without touching the working tree or checkout.
+- [x] **TIME-02**: System extracts historical `.planning/` tree snapshots using non-destructive git plumbing (`git show <hash>:<path>`) with in-memory LRU caching without touching the working tree or checkout.
 - [ ] **TIME-03**: System computes structural diffs between historical snapshots and current state, classifying phases/plans as added, modified, or removed.
 - [ ] **TIME-04**: System projects historical virtual snapshots across existing views (Kanban, Gantt, DAG, Tree) seamlessly through Zustand's `useActiveSnapshot()` temporal proxy without component branching.
 - [ ] **TIME-05**: User can see visual diff decorator halos on graph nodes in React Flow and G6 (`added` = neon pulse, `modified` = amber scanline, `removed` = ghost wireframe) adhering to active morphological theme invariants.
-- [ ] **TIME-06**: System cleanly differentiates between historical committed snapshots, HEAD, and dirty working tree changes using an explicit 3-state domain model.
+- [x] **TIME-06**: System cleanly differentiates between historical committed snapshots, HEAD, and dirty working tree changes using an explicit 3-state domain model.
 
 ### 2. Agent Run Telemetry & Cost Spectrogram (TELEM)
 
@@ -56,11 +56,11 @@ Milestone v2.1 elevates `gsd-viz` into a high-precision temporal analysis statio
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TIME-01     | Phase 45 | Pending |
-| TIME-02     | Phase 44 | Pending |
+| TIME-02     | Phase 44 | Complete |
 | TIME-03     | Phase 44 | Pending |
 | TIME-04     | Phase 45 | Pending |
 | TIME-05     | Phase 45 | Pending |
-| TIME-06     | Phase 44 | Pending |
+| TIME-06     | Phase 44 | Complete |
 | TELEM-01    | Phase 46 | Pending |
 | TELEM-02    | Phase 46 | Pending |
 | TELEM-03    | Phase 46 | Pending |

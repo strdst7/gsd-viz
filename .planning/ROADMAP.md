@@ -198,7 +198,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1-43 (v1.0 - v2.0) | 68/68 | Complete | 2026-11-27 |
-| 44. Git Planning Time-Travel Engine & Snapshot Diffing | 0/2 | Not started | - |
+| 44. Git Planning Time-Travel Engine & Snapshot Diffing | 1/2 | In progress | - |
 | 45. Interactive Timeline Scrubber & Visual Graph Diffing | 0/0 | Not started | - |
 | 46. Agent Run Telemetry Ingestion & Cost Engine | 0/0 | Not started | - |
 | 47. Token Spectrogram & Agent Waterfall Station | 0/0 | Not started | - |
