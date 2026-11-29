@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useProjectStore } from '../../store/project-store.ts';
+import {
+  useProjectStore,
+  useActiveSnapshot,
+  useIsTimeTraveling,
+  useActiveCommitHash,
+} from '../../store/project-store.ts';
 import { Header } from './Header.tsx';
 import { Sidebar } from './Sidebar.tsx';
 import { ViewModeTabs, type ViewMode } from './ViewModeTabs.tsx';
@@ -79,7 +84,10 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onOpenPalette]);
 
-  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const projectSnapshot = useActiveSnapshot();
+  const activeCommitHash = useActiveCommitHash();
+  const exitTimeTravel = useProjectStore((s) => s.exitTimeTravel);
+  const isTimeTraveling = useIsTimeTraveling();
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const selectedMilestoneId = useProjectStore((s) => s.selectedMilestoneId);
 
@@ -191,6 +199,35 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
         onToggleHud={() => setIsHudOpen((prev) => !prev)}
         onOpenHealth={() => setIsHealthOpen(true)}
       />
+
+      {/* Historical Time-Travel Viewport Banner */}
+      {isTimeTraveling && (
+        <div
+          role="alert"
+          className="w-full px-4 py-1.5 bg-cyan-950/60 border-b border-cyan-500/40 text-cyan-300 font-mono text-xs flex items-center justify-between z-20 select-none shadow-[0_2px_8px_rgba(6,182,212,0.15)]"
+        >
+          <div className="flex items-center space-x-2">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="font-semibold tracking-wider">
+              [TIME TRAVEL ACTIVE: revision {activeCommitHash ? activeCommitHash.slice(0, 7) : 'HEAD'}]
+            </span>
+            <span className="text-[11px] text-cyan-400/80 hidden sm:inline">
+              — Historical project snapshot projected across all views
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              playTelemetrySound('click');
+              exitTimeTravel();
+            }}
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+            className="px-2 py-0.5 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-mono transition-colors cursor-pointer"
+          >
+            Return to Live
+          </button>
+        </div>
+      )}
 
       {/* Main Container */}
       <div className="flex flex-1 overflow-hidden relative">

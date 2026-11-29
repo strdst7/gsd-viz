@@ -16,7 +16,7 @@ import {
   Zap,
   ExternalLink,
 } from 'lucide-react';
-import { useProjectStore } from '../../../store/project-store.ts';
+import { useProjectStore, useActiveSnapshot } from '../../../store/project-store.ts';
 import type { Milestone, Task, Status } from '@gsd-viz/shared';
 import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
@@ -45,7 +45,7 @@ const getTaskTypeIcon = (type: Task['type']) => {
 };
 
 export const ProjectTreeView: React.FC = () => {
-  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const projectSnapshot = useActiveSnapshot();
   const openDocument = useProjectStore((s) => s.openDocument);
   const simulatedPlanStatuses = useProjectStore((s) => s.simulatedPlanStatuses);
 

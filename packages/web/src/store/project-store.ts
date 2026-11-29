@@ -1084,7 +1084,7 @@ function isInsideReactComponent(): boolean {
 }
 
 export function useActiveSnapshot(): ProjectSnapshot | null {
-  if (isInsideReactComponent()) {
+  if (typeof window !== 'undefined' && isInsideReactComponent()) {
     return useProjectStore((s) => s.historicalSnapshot ?? s.projectSnapshot);
   }
   const s = useProjectStore.getState();
@@ -1092,12 +1092,19 @@ export function useActiveSnapshot(): ProjectSnapshot | null {
 }
 
 export function useIsTimeTraveling(): boolean {
-  if (isInsideReactComponent()) {
+  if (typeof window !== 'undefined' && isInsideReactComponent()) {
     return useProjectStore(
       (s) => s.activeCommitHash !== null && s.activeCommitHash !== 'working-tree'
     );
   }
   const s = useProjectStore.getState();
   return s.activeCommitHash !== null && s.activeCommitHash !== 'working-tree';
+}
+
+export function useActiveCommitHash(): string | null {
+  if (typeof window !== 'undefined' && isInsideReactComponent()) {
+    return useProjectStore((s) => s.activeCommitHash);
+  }
+  return useProjectStore.getState().activeCommitHash;
 }
 

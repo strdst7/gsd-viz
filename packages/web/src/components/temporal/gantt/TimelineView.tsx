@@ -10,7 +10,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import type { Phase } from '@gsd-viz/shared';
-import { useProjectStore } from '../../../store/project-store.ts';
+import { useProjectStore, useActiveSnapshot } from '../../../store/project-store.ts';
 import { GanttChart } from './GanttChart.tsx';
 import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
 
@@ -19,7 +19,7 @@ export interface TimelineViewProps {
 }
 
 export const TimelineView: React.FC<TimelineViewProps> = ({ onNavigateToPhase }) => {
-  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const projectSnapshot = useActiveSnapshot();
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const selectPhase = useProjectStore((s) => s.selectPhase);
   const openDocument = useProjectStore((s) => s.openDocument);

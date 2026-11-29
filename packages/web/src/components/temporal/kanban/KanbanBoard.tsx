@@ -12,7 +12,7 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { RotateCcw, SlidersHorizontal, CheckSquare, Layers, Activity } from 'lucide-react';
-import { useProjectStore } from '../../../store/project-store.ts';
+import { useProjectStore, useActiveSnapshot } from '../../../store/project-store.ts';
 import { KanbanColumn } from './KanbanColumn.tsx';
 import { KanbanCard } from './KanbanCard.tsx';
 import {
@@ -57,7 +57,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ className = '' }) => {
   const [groupingMode, setGroupingMode] = useState<KanbanGroupingMode>('phase-status');
   const [activeItem, setActiveItem] = useState<KanbanItem | null>(null);
 
-  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const projectSnapshot = useActiveSnapshot();
   const selectedPhaseId = useProjectStore((s) => s.selectedPhaseId);
   const simulatedPlanStatuses = useProjectStore((s) => s.simulatedPlanStatuses);
   const setSimulatedPlanStatus = useProjectStore((s) => s.setSimulatedPlanStatus);
