@@ -1,349 +1,292 @@
-# Pitfalls Research: Dynamic Canvas Viewport & Graph Minimap Engine
+# Pitfalls Research: Milestone v2.1 — Timeline Scrubber, Agent Token Telemetry & Standalone Report Exporter
 
-**Domain:** Canvas Viewport Navigation, Minimap Synchronizers, Bidirectional Drag Panning, & Dense Graph Downscaling  
-**Researched:** 2026-11-25  
-**Confidence:** HIGH (Verified against `@xyflow/react` v12 viewport state internals, `@antv/g6` v5.1 architecture, HTML5 Canvas 2D rasterization specs, PointerEvent capture protocols, and CSS clip-path composition benchmarks)
+**Domain:** Git History Time-Travel & Graph Diffing, Agent Run Telemetry Parsers, Token/Cost Spectrograms, & Standalone Interactive Single-File Report Bundler  
+**Researched:** 2026-11-29  
+**Confidence:** HIGH (Verified against Git CLI/plumbing protocols, Node.js stream processing & JSON-lines parsers, React 19 / Zustand state machines, CSS theme token isolation, and data-URI/single-file bundling limits)
 
 ---
 
 ## Executive Summary
 
-Milestone v1.6 for `gsd-viz` introduces an interactive canvas viewport and graph minimap engine across two distinct graph architectures:
-1. **2D Plan DAG** powered by `@xyflow/react` (DOM / SVG-based node tree with React 19 fiber lifecycle).
-2. **Macro DAG** powered by `@antv/g6` v5 (Canvas 2D / WebGL scene graph renderer).
+Milestone v2.1 for `gsd-viz` introduces three major feature systems to the existing visualization platform:
+1. **Project Timeline Scrubber & Visual Graph Diffing:** Scrubbing through git history and `.planning/` revisions, replaying phase state transitions, and highlighting additions, removals, and modifications across the graph.
+2. **Agent Run Telemetry & Token/Cost Spectrogram:** Ingesting and parsing agent execution telemetry (turns, tool calls, model token splits: input, output, cache-read, cache-write, and cost metrics) into visual waterfall/spectrogram analytics.
+3. **Standalone Interactive Report Exporter:** Packaging the full project graph, metrics, theme aesthetics, and offline viewer into a single, self-contained, serverless HTML/SVG report file for stakeholder sharing.
 
-The milestone targets:
-- An interactive downscaled minimap component with a viewport viewfinder box and click-to-pan / drag-to-pan navigation.
-- 60 FPS bidirectional coordinate synchronization between the main graph viewport and the minimap viewfinder box.
-- Dynamic visual styling harmonized with active theme geometry profiles (`cad`, `crt`, `wipeout`, `dieter_rams`, `obsidian`).
-- Dense graph rendering optimization via Canvas 2D / simplified downscaled node geometry for 100+ nodes.
-- Macro situational awareness via mini radar node status glyphs/dots (`completed`, `in-progress`/`running`, `blocked`, `pending`).
+Integrating these capabilities into an already sophisticated application (Fastify server with active file watchers, Zustand state store, pluggable `IGraphPlugin` micro-architecture, and multi-theme aesthetic system) exposes non-obvious engineering traps. These range from **Git process spawn starvation** and **corrupted diff states from uncommitted working trees**, to **unbounded telemetry memory leaks from mega agent logs**, **floating-point token cost inaccuracies**, and **broken single-file bundle exports due to CSP, external asset leakage, or script tag escaping attacks**.
 
-Building a custom minimap engine with synchronized viewports introduces severe technical pitfalls. Common failure modes include **bidirectional event feedback loops** (ping-pong jitter), **coordinate projection skew** between screen pixels, minimap container dimensions, graph zoom bounds, and world space; **layout re-render thrashing** when pushing 60 FPS transform events through React component state; **PointerEvent capture loss** during rapid mouse drag sweeps outside the minimap container; **DPI blurriness** on high-resolution displays; and **CSS clip-path / backdrop-filter compositing crashes** when rendering theme-aware viewfinder overlays.
-
-This document catalogs these critical pitfalls, integration traps, performance bottlenecks, UX hazards, and recovery strategies, mapping each to specific planned phases.
+This document catalogs critical pitfalls, integration hazards, performance traps, and defensive mitigations for Milestone v2.1 to ensure architectural safety before roadmap phase planning.
 
 ---
 
-## Critical Pitfalls
+## Critical Pitfalls (Blockers & Architecture Risks)
 
-### Pitfall 1: Bidirectional Ping-Pong Event Recursion Loop (Minimap ↔ Main Canvas)
+### Pitfall 1: Git Command Spawn Starvation & Event Loop Freezes During Timeline Scrubbing
 
 **What goes wrong:**  
-Dragging the minimap viewfinder updates the main canvas viewport. The main canvas viewport change fires an `onMove` / `viewportchange` event. The event handler updates the minimap viewfinder position. The minimap viewfinder detects a position change and triggers a viewport adjustment back on the main canvas. This results in an infinite ping-pong event loop, causing severe visual shudder/oscillation, browser frame drops (<5 FPS), and eventual call-stack exhaustion or lockup.
+When an operator drags the timeline scrubber across 100+ commits, the frontend fires rapid revision query events to the backend (`/api/projects/:id/timeline/revision?commit=...` or SSE). If the backend naively executes `child_process.execFile('git', ['show', `${commit}:.planning/...`])` or `git checkout` on each scrub event without throttling or caching, the Node.js server exhausts OS file descriptors and process table slots. The server becomes completely unresponsive, pending HTTP connections time out, and git lock errors (`.git/index.lock exists`) can crash ongoing repo operations.
 
 **Why it happens:**  
-Both the main canvas and the minimap act as dual controllers for the single underlying camera transform `(x, y, zoom)`. Without a strict single-source-of-truth ownership flag or event initiator tag, listeners cannot distinguish between an internal user drag and an echo from an external programmatic sync.
+Git process invocation incurs cold process startup overhead (especially on Windows, ~30-50ms per spawn). A smooth 60fps drag over 50 commits generates 50 concurrent process spawns if un-debounced. Furthermore, executing git operations against the repository root can collide with external git clients or live development.
 
-**How to avoid:**  
-Implement an active transaction lock (`interactionSourceRef: 'minimap' | 'canvas' | null`):
-1. When pointer down occurs on the minimap viewfinder: set `interactionSourceRef.current = 'minimap'`.
-2. When the main canvas emits `onMove` or `viewportchange`: ignore or bypass outgoing updates to the minimap if `interactionSourceRef.current === 'minimap'`.
-3. Clear `interactionSourceRef.current = null` on global `pointerup` / `pointercancel`.
-4. Decouple viewfinder visual tracking: During an active minimap drag, update the viewfinder DOM element directly using CSS `transform` (bypassing React state), updating the graph camera via RAF (`requestAnimationFrame`), and let canvas listener updates only sync when the minimap is *not* actively being dragged.
+**Consequences:**  
+Server lockup, 502/504 gateway errors, UI freeze, high CPU spikes, and potential `.git` lock corruption.
 
-**Warning signs:**  
-- Viewfinder box jitters or shakes violently when dragged.
-- React DevTools or Chrome DevTools profiler shows continuous cycles of `setViewport` and `onMove` firing 120+ times per second while the mouse is stationary.
-- Canvas camera drifts or snaps back to previous coordinates when released.
+**Prevention:**
+1. **Never use `git checkout` for timeline scrubbing.** Scrubbing must be 100% read-only using git plumbing (`git show <hash>:<path>` or `git archive`). The working tree must remain untouched.
+2. **Commit Digest Pre-indexing:** During initial repository scan, extract the `.planning/` tree metadata across commits in a single batch pass (`git log --raw --name-status -- ".planning/"`), building a fast in-memory index or SQLite/KV lookup table of commits affecting `.planning/`.
+3. **Plumbing Worker / Request Deduplication:** Implement a queued timeline resolver with sliding-window LRU caching (`Map<CommitHash, ParsedPlanningState>`) and abort controllers (`AbortSignal`). When scrubbing rapidly, immediately cancel previous in-flight git reads and resolve only the latest target frame or keyframes.
+4. **Client-side Scrub Throttling:** On the frontend, decouple slider thumb position from backend fetches using a 50ms throttle or `requestAnimationFrame` latch, immediately displaying pre-fetched commit metadata while lazily resolving deep graph diffs.
 
-**Phase to address:**  
-Phase 1: Viewport Math & Bidirectional Sync Coordinator.
+**Detection / Warning Signs:**  
+- Server logs show `EMFILE: too many open files` or `spawn EAGAIN`.
+- Dragging the timeline slider results in multi-second lag followed by a flood of out-of-order state updates.
 
 ---
 
-### Pitfall 2: Coordinate Space Skew & Non-Linear Aspect Ratio Distortion
+### Pitfall 2: Working Tree "Phantom State" & Dirty Working Copy Collisions
 
 **What goes wrong:**  
-Clicking on a specific node in the minimap centers the main canvas on the wrong coordinate or off-canvas void. The viewfinder box aspect ratio does not match the actual screen viewport aspect ratio, causing the edges of the visible canvas to be clipped or misleadingly represented. As the user zooms in or out, the viewfinder box either explodes off the minimap borders or shrinks into a zero-pixel dot.
+When diffing a historical commit against the current project state, the system compares historical git blobs against the *on-disk working tree files* (which may contain uncommitted edits, partially written plans, or scratch notes). This causes the diff engine to report phantom additions/deletions that do not correspond to any valid git commit. If the user scrubs back to "HEAD", uncommitted changes appear as unexplained "diff noise" or break the DAG parser.
 
 **Why it happens:**  
-Minimaps operate across four distinct coordinate coordinate frames:
-1. **Screen Pointer Space:** `(clientX, clientY)` relative to the minimap container DOM element.
-2. **Minimap Container Space:** Normalized `[0, 1]` or pixel `[0, minimapWidth]` bounded box.
-3. **Graph World Bounding Box:** Total bounding rect of all graph nodes `(minX, minY, maxX, maxY)` plus padding.
-4. **Main Viewport Window:** `(viewportWidth, viewportHeight)` transformed by the current camera matrix `(tx, ty, zoom)`.
+Conflating git `HEAD` (committed state) with the dirty workspace filesystem. The live `.planning/` watcher tracks raw filesystem changes, whereas timeline scrubbing tracks git commit history.
 
-Developers frequently forget that the graph bounding box changes dynamically as nodes are added, expanded, or dragged. Hardcoding fixed scale factors or assuming the graph world starts at `(0, 0)` causes massive offset drift whenever nodes exist in negative coordinate space. Furthermore, failing to clamp the viewfinder dimensions to the minimap boundaries causes rendering overflows.
+**Consequences:**  
+Misleading phase diffs; visual state jumps; syntax errors in the parser if files are read mid-write by an external editor; user confusion over why their current work shows as a "diff from HEAD".
 
-**How to avoid:**  
-Formulate a strict matrix projector:
-$$\text{worldX} = \text{graphBounds.x} + \left( \frac{\text{minimapX}}{\text{minimapWidth}} \times \text{graphBounds.width} \right)$$
-$$\text{viewfinderWidth} = \left( \frac{\text{canvasWidth}}{\text{zoom}} \div \text{graphBounds.width} \right) \times \text{minimapWidth}$$
-Always compute dynamic graph bounds `getNodesBounds(nodes)` with a consistent world margin (e.g., 50px buffer). Ensure aspect ratio preservation (`object-fit: contain` logic) so the minimap does not stretch along X or Y when the canvas container is wide or narrow.
+**Prevention:**
+1. **Explicit 3-State Domain Model:** Define clear boundaries in the timeline engine:
+   - `COMMITTED_HISTORICAL(hash)`: Immutable blob fetched via git plumbing.
+   - `COMMITTED_HEAD`: The tip of the current branch in git.
+   - `WORKING_TREE`: The current disk state tracked by the file watcher.
+2. **Virtual "Working Changes" Synthetic Node:** Present the uncommitted working tree as an explicit top-level pseudo-commit (`"Working Tree (Uncommitted)"`) on the timeline track. If the working tree is clean, omit it.
+3. **Graceful Fallback on Parser Error:** If parsing uncommitted files fails during diff generation, mark the diff as "Draft / Incomplete" rather than blowing up the entire timeline view with a toast error.
 
-**Warning signs:**  
-- Nodes in the bottom-right corner of the minimap cannot be centered on the main canvas.
-- Negative node positions (common in Dagre left/top layouts) are cut off or drawn outside the minimap frame.
-- Dragging the viewfinder to the edge causes the main viewport to overshoot into infinite whitespace.
-
-**Phase to address:**  
-Phase 1: Viewport Math & Bidirectional Sync Coordinator.
+**Detection / Warning Signs:**  
+- Graph shows deleted phases when switching between timeline points, even though the user just saved them in their editor.
+- Diff engine emits schema validation errors during live typing.
 
 ---
 
-### Pitfall 3: React Re-Render Thrashing on 60 FPS Viewport Sync
+### Pitfall 3: Massive Telemetry Log Ingestion Memory Leaks (Streaming JSON-Lines)
 
 **What goes wrong:**  
-Storing `(viewportX, viewportY, zoom)` directly in standard React component state (`useState`) inside the minimap or canvas parent causes the entire minimap tree, node list, status glyphs, and toolbar to re-render on every mouse movement event. Frame rates plummet from 60 FPS to under 15 FPS, causing mouse lag, stuttering canvas animations, and dropped pointer frames.
+AI agent runs (such as multi-wave phase execution in GSD) generate verbose event logs (`agent-run.jsonl`, tool execution traces, deep step outputs). Over a complex milestone with 30+ plans, telemetry log files can grow to hundreds of megabytes. If the server attempts to parse these logs using `fs.readFileSync()` and `JSON.parse()` on every telemetry query or broadcasts entire raw traces over SSE, the Node.js V8 heap exhausts (`JavaScript heap out of memory`) and browser clients crash with out-of-memory tabs.
 
 **Why it happens:**  
-Mouse dragging fires events at the display refresh rate (60Hz, 120Hz, or 144Hz). Triggering React component re-renders on every tick invokes React reconciliation, hooks re-evaluation, and virtual DOM diffing for 100+ nodes and edges on every sub-pixel coordinate update.
+Naive whole-file JSON parsing loads the entire uncompressed string and creates tens of thousands of intermediate JavaScript objects. Sending full tool inputs/outputs (like entire file diffs or terminal dumps) to the frontend when the user only needs high-level token metrics and turn waterfalls overwhelms client memory.
 
-**How to avoid:**  
-1. **Direct DOM Manipulation for the Viewfinder Box:**  
-   Reference the viewfinder element via `useRef<HTMLDivElement>(null)` and mutate `element.style.transform = `translate3d(${vx}px, ${vy}px, 0) scale(${vw}, ${vh})`` directly inside the pointer event handler, wrapped in `requestAnimationFrame`.
-2. **Isolated Viewport Subscriptions:**  
-   In `@xyflow/react`, use unbundled Zustand selectors:
-   ```ts
-   const transform = useStore(useCallback((s) => s.transform, []));
+**Consequences:**  
+Backend crashes with OOM; frontend dashboard drops to 0 FPS or browser tab crashes; SSE connection drops continuously.
+
+**Prevention:**
+1. **Two-Tier Telemetry Architecture:**
+   - **Summary Metrics (Hot Path):** Stream-parse logs using `readline` or `split2` to extract only token counts (input, output, cache-read, cache-write), model IDs, timestamp deltas, and tool names. Store these in a compact in-memory circular buffer or lightweight store.
+   - **Payload Details (Cold Path / On-Demand):** Do not load raw tool inputs, prompt dumps, or outputs into the frontend spectrogram view. Provide lazy pagination / drill-down endpoints (`/api/telemetry/runs/:id/turn/:index/details`) that stream only the requested turn's payload.
+2. **Downsampled Spectrogram Bucketing:** When rendering long execution runs (thousands of turns), aggregate metrics into time or turn buckets (e.g., 50-turn chunks or 1-minute bins) for the macroscopic overview chart, loading high-resolution points only upon zooming.
+
+**Detection / Warning Signs:**  
+- Node.js memory footprint climbs by hundreds of megabytes upon loading the telemetry view.
+- Browser tab memory usage exceeds 1.5GB; garbage collection pauses (GC freeze) cause noticeable stutters during chart interactions.
+
+---
+
+### Pitfall 4: Token Cost Miscalculation & Model Pricing Drift
+
+**What goes wrong:**  
+The token spectrogram displays monetary costs (e.g., `$4.82` for Phase 40). However, modern LLMs feature complex multi-tiered pricing: cached input tokens cost 10%–25% of standard input tokens; cache-creation tokens incur higher rates; output tokens cost 3x–5x more; and different model aliases (`claude-3-5-sonnet-20241022` vs `claude-3-7-sonnet` vs `gpt-4o-mini`) change prices over time. Hardcoding a single flat multiplier (e.g., `$3 / 1M tokens`) results in wildly inaccurate cost telemetry (often off by 400%–1000%). Furthermore, floating-point summation errors (`0.1 + 0.2 !== 0.3`) accumulate in aggregate summaries.
+
+**Why it happens:**  
+Over-simplifying LLM token pricing models; failing to capture prompt caching tiers (`cache_creation_input_tokens`, `cache_read_input_tokens`); using IEEE 754 floating-point math directly for currency calculations; lack of model pricing configuration tables.
+
+**Consequences:**  
+Misleading cost metrics shown to stakeholders; loss of credibility in telemetry reports; incorrect ROI calculations on agent planning runs.
+
+**Prevention:**
+1. **Configurable Model Pricing Matrix:** Maintain a versioned pricing lookup schema with explicit tier definitions:
+   ```typescript
+   interface ModelPricing {
+     inputPerMillion: number;
+     outputPerMillion: number;
+     cacheReadPerMillion?: number;
+     cacheWritePerMillion?: number;
+   }
    ```
-   Or better yet, listen to transient events via `useReactFlow().setViewport` without syncing local state on every intermediate tick.
-3. **Canvas 2D Mini-Radar Rendering:**  
-   Render the radar dots and background topology to an HTML `<canvas>` element rather than rendering 100+ individual SVG/DOM `<rect>` or `<div>` elements inside the minimap. Redraw only the canvas when graph node positions change or status updates arrive—do NOT redraw the radar canvas during viewport panning!
+2. **Integer/Micro-Cent Accounting:** Store all monetary figures internally as micro-cents or micro-dollars (`bigint` or integer millicents) to prevent floating-point drift, formatting to standard currency strings only at the presentation boundary.
+3. **Explicit Unknown Model Fallback:** When encountering unknown or custom local models (e.g., `ollama/deepseek-r1`), display exact token breakdown counts (input/output/cache) and clearly mark cost as `"Unpriced / Local"` rather than displaying `$0.00` or a bogus estimate.
 
-**Warning signs:**  
-- React DevTools "Highlight updates when components render" flashes the entire minimap component solid green/yellow during drag.
-- Noticeable delay between pointer movement and the canvas moving.
-- High "Scripting" time in Chrome DevTools Performance recording (>12ms per frame).
-
-**Phase to address:**  
-Phase 2: High-Performance Canvas 2D Radar Engine.
+**Detection / Warning Signs:**  
+- Runs using heavy prompt caching report astronomical costs that do not match provider billing.
+- Summing plan costs does not equal total phase cost due to floating-point rounding artifacts (`$12.300000000000004`).
 
 ---
 
-### Pitfall 4: PointerEvent Capture Loss & Mouse Drag Hijacking
+### Pitfall 5: Standalone Single-File Exporter Dependency Leakage & Incomplete Bundling
 
 **What goes wrong:**  
-When dragging the minimap viewfinder rapidly, the mouse cursor moves faster than the viewfinder element can follow, exiting the minimap container boundaries. The moment the cursor leaves the element or hovers over an iframe / canvas, `pointermove` and `pointerup` events are lost. The viewfinder remains stuck in a "dragging" state, continuously panning the canvas even after the user has released the mouse button.
+A user exports a "Standalone Single-File Interactive Report" (`gsd-report-v2.1.html`) to share with clients or leadership via Slack or email. When the recipient opens the file offline, on an air-gapped machine, or behind a corporate proxy:
+- Fonts fail to load (defaulting to Times New Roman and breaking layout).
+- Icons appear as empty boxes or broken glyphs.
+- Interactive graph fails to render with `TypeError: window.ReactFlow is undefined` or CSP errors.
+- Theme CSS styles and SVG symbols are missing because they relied on external CDN links (`fonts.googleapis.com`, unpkg, or local server assets like `/assets/logo.svg`).
 
 **Why it happens:**  
-Standard `onMouseMove` / `onMouseUp` listeners attached to a component's container DOM node only fire while the pointer is physically within that element's bounding box. Fast sweeps cause the cursor to leave the container between frame updates.
+The exporter bundles the HTML shell but leaves asset URLs referencing external servers or the local dev server (`http://localhost:3000/api/...`). Modern corporate environments also block cross-origin requests from `file:///` protocols due to browser CORS/CORB policies.
 
-**How to avoid:**  
-1. Utilize the HTML5 Pointer Capture API:
-   ```ts
-   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-     e.currentTarget.setPointerCapture(e.pointerId);
-     // ...
-   };
-   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-     e.currentTarget.releasePointerCapture(e.pointerId);
-     // ...
-   };
+**Consequences:**  
+The exported report is completely broken, embarrassing the user when presented to executive stakeholders.
+
+**Prevention:**
+1. **True Zero-Network Self-Containment:** The exported HTML document must be 100% self-contained:
+   - All client JavaScript (minified production build of the viewer) inlined inside a single `<script>` tag.
+   - All CSS and theme token variables embedded in an inline `<style>` tag.
+   - All icons, logos, and UI glyphs embedded as inline SVGs or base64 data URIs.
+   - Typography: Ship system font fallbacks (`ui-sans-serif, system-ui, sans-serif`) with optional inlined WOFF2 base64 fonts for the signature telemetry/mono headings.
+2. **Static Hydration Payload:** Serialize the entire project snapshot (graph nodes, edges, phase metrics, telemetry summaries, markdown content) as a single sanitized JSON payload assigned to `window.__GSD_VIZ_REPORT_DATA__`.
+3. **Automated Offline Smoke Test:** Include an automated CI test that opens the generated HTML file using headless Playwright with network access disabled (`page.route('**/*', route => route.abort())`) and asserts that the graph, theme toggle, and phase drawers render cleanly without any console errors.
+
+**Detection / Warning Signs:**  
+- Opening the exported `.html` file with WiFi/Ethernet disconnected fails to render styles or graph canvases.
+- Browser DevTools shows 404 or CORS errors for external CSS/JS or API endpoints.
+
+---
+
+### Pitfall 6: XSS & Script Injection via Unsanitized Markdown / Planning Artifacts in Exported HTML
+
+**What goes wrong:**  
+Planning files (`PLAN.md`, `TASK.md`) or telemetry logs may contain untrusted user text, shell commands, or raw code blocks containing literal `</script>` tags or raw HTML (`<img src=x onerror=alert(1)>`). If the single-file exporter naively interpolates this data into the HTML string (e.g., `<script>window.__DATA__ = ${JSON.stringify(data)};</script>`), an embedded `</script>` string terminates the script block prematurely. The browser then executes the remaining payload as arbitrary HTML/JS in the recipient's browser context.
+
+**Why it happens:**  
+HTML parsers look for the literal character sequence `</script>` regardless of whether it appears inside a JavaScript string literal. Direct string concatenation without HTML entity escaping or JSON serialization sanitation leads directly to injection vulnerabilities.
+
+**Consequences:**  
+Security vulnerability (CWE-79 / XSS); exported report crashes upon opening with `SyntaxError: Unexpected token`.
+
+**Prevention:**
+1. **JSON Script Sanitization:** When injecting JSON payloads into `<script>` blocks, always replace `<` with its Unicode escape sequence `\u003c` or base64-encode the payload:
+   ```typescript
+   function serializeForScript(data: unknown): string {
+     return JSON.stringify(data).replace(/</g, '\\u003c');
+   }
    ```
-2. Alternatively, bind `pointermove` and `pointerup` to `window` rather than the minimap container, ensuring cleanup on unmount:
-   ```ts
-   window.addEventListener('pointermove', onMove, { passive: true });
-   window.addEventListener('pointerup', onUp, { once: true });
+2. **Strict DOMPurify on Render:** Ensure all markdown and task descriptions rendered within the standalone viewer pass through DOMPurify with strict HTML sanitization rules, even in offline mode.
+3. **Restrictive Meta CSP:** Inject a strict Content-Security-Policy meta tag in the exported report:
+   ```html
+   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:;">
    ```
-3. Set CSS `user-select: none` on the minimap and root body during drag to prevent accidental text selection or drag-and-drop ghost images.
 
-**Warning signs:**  
-- Viewfinder stays attached to the cursor after releasing the mouse outside the minimap.
-- Double-clicking or selecting text unexpectedly when clicking to pan.
-- Cursor changes to text selection `I-beam` or drag-not-allowed circle.
-
-**Phase to address:**  
-Phase 1: Viewport Math & Bidirectional Sync Coordinator.
+**Detection / Warning Signs:**  
+- A plan containing markdown code blocks with `<script>` tags causes the exported report to fail to load.
+- Security scanners flag unescaped JSON injection in export templates.
 
 ---
 
-### Pitfall 5: Dual-Engine Architectural Divergence (`@xyflow/react` vs `@antv/g6` v5)
+## Moderate Pitfalls
+
+### Pitfall 7: Graph Layout "Teleportation" & Visual Disorientation During Scrubber Scrubbing
 
 **What goes wrong:**  
-Attempting to create a single "one-size-fits-all" minimap component results in broken behavior, broken coordinate sync, or type errors because React Flow and AntV G6 v5 have fundamentally incompatible internal coordinate conventions, camera representations, and plugin architectures:
-- `@xyflow/react` uses standard 2D translation coordinates where `x` and `y` represent the canvas origin translation, and zoom is a scalar multiplier applied to CSS `transform: translate(x, y) scale(zoom)`.
-- `@antv/g6` v5 uses a WebGL/Canvas2D viewport transformation matrix where `translateBy` / `zoomBy` operate on canvas camera centers or focal points, and G6 manages its own built-in `minimap` plugin with internal canvas downscaling.
+As the user scrubs through project history, the set of phases and plans changes. If the graph layout engine (Dagre / React Flow / AntV G6) recomputes the entire layout from scratch on every commit change without stable node coordinates, existing nodes jump, flip, or teleport to completely new positions on screen. The operator loses mental spatial context and cannot discern what actually changed.
 
 **Why it happens:**  
-Treating `@xyflow/react` (Plan DAG) and `@antv/g6` (Macro DAG) as identical graph abstractions. If you attempt to feed G6 raw React Flow transform vectors or bypass G6's internal canvas context, the G6 viewport will jump erratically, desync from its WebGL canvas buffer, or crash its auto-fit routines.
+DAG layout algorithms (like Dagre) are sensitive to edge additions/removals; removing an intermediate phase alters the entire rank and order assignments of unrelated sibling nodes.
 
-**How to avoid:**  
-Implement a **Viewport Adapter Interface**:
-```ts
-export interface GraphViewportBridge {
-  getViewport(): { x: number; y: number; zoom: number };
-  setViewport(x: number, y: number, zoom?: number): void;
-  getBounds(): { minX: number; minY: number; maxX: number; maxY: number };
-  onViewportChange(callback: (vp: ViewportTransform) => void): () => void;
-}
-```
-Create two explicit implementations:
-- `ReactFlowViewportBridge`: Binds to `useReactFlow()` and `useStore()`.
-- `G6ViewportBridge`: Binds to `graph.getViewport()`, `graph.translateTo()`, and G6's `viewportchange` lifecycle events.
-Do not inject React DOM minimap overlays into G6's WebGL canvas context without going through the bridge.
+**Prevention:**
+1. **Anchor-Stabilized Incremental Layout:** Maintain fixed coordinates for established nodes across revisions. When a node disappears or appears, animate its opacity (fade in / fade out) at its topological anchor rather than shifting all other nodes.
+2. **Visual Diff Highlighting Convention:**
+   - **Added:** Signal green / cyan dashed border with entrance glow.
+   - **Modified (Status or Content changed):** Amber / signal orange pulse.
+   - **Removed (in current compared to previous):** Ghosted wireframe with strikethrough or red dimming.
+3. **Scrubber Scrub Preview Overlay:** In fast scrubbing mode, display an abstracted timeline track or minimap view first, triggering the full DAG layout re-render only when the scrubber settles or pauses (150ms debounce).
 
-**Warning signs:**  
-- Panning in the Plan view works smoothly, but panning in the Macro view causes the graph to jump to `(0, 0)` or invert axes.
-- G6 node click events stop registering because an overlay DOM minimap is intercepting G6 canvas pointer events.
-- G6 throws `TypeError: Cannot read properties of undefined (reading 'getCanvasCenter')`.
-
-**Phase to address:**  
-Phase 3: Poly-Engine Viewport Bridge & Adapter Layer.
+**Detection / Warning Signs:**  
+- Dragging the timeline slider causes the graph nodes to shake, rearrange violently, or swap sides of the screen.
 
 ---
 
-### Pitfall 6: Canvas 2D Blurriness & Distortion on High-DPI (Retina) Displays
+### Pitfall 8: Spectrogram Canvas Performance Bottlenecks & DOM Node Bloat
 
 **What goes wrong:**  
-Mini radar node glyphs, dependency lines, and status dots appear fuzzy, pixelated, or antialiased into muddy blobs on MacBook Retina screens or 4K monitors (device pixel ratio 2x or 3x). Conversely, setting canvas dimensions incorrectly causes radar glyphs to render at 2x offset, misaligning them with the viewfinder box.
+A team attempts to build the Agent Token Telemetry waterfall/spectrogram by rendering each agent turn and tool call as individual React DOM elements or SVG `<rect>` elements. For an agent run with 500+ turns and 3,000 tool executions, rendering 3,500+ interactive DOM/SVG nodes causes massive layout thrashing, scrolling lag (<15 FPS), and high memory consumption.
 
 **Why it happens:**  
-HTML `<canvas>` elements have two distinct dimension sets:
-1. Drawing buffer size: `canvas.width` and `canvas.height` (internal bitmap pixels).
-2. Layout display size: `canvas.style.width` and `canvas.style.height` (CSS logical pixels).
-If `canvas.width` is not scaled by `window.devicePixelRatio`, the browser upscales the bitmap via bilinear filtering, degrading crisp 2px status glyphs into blurry smudges. If scaled without `ctx.scale(dpr, dpr)`, all drawing operations become 2x-3x smaller and displaced.
+SVGs and DOM nodes carry heavy layout and style recalculation overhead. When zooming or panning an interactive spectrogram, recalculating thousands of DOM element positions exhausts the browser compositor.
 
-**How to avoid:**  
-Implement high-DPI canvas initialization standard:
-```ts
-const dpr = window.devicePixelRatio || 1;
-canvas.width = Math.floor(cssWidth * dpr);
-canvas.height = Math.floor(cssHeight * dpr);
-canvas.style.width = `${cssWidth}px`;
-canvas.style.height = `${cssHeight}px`;
+**Prevention:**
+1. **Canvas 2D / WebGL for High-Density Telemetry:** Use an HTML5 Canvas 2D or lightweight WebGL renderer for the main spectrogram/waterfall timeline bars, rendering only visible columns/time segments (virtualized canvas rendering).
+2. **DOM-based Overlay for Tooltips Only:** Use a single floating DOM tooltip/reticle that tracks mouse hover coordinates and queries the in-memory telemetry array, avoiding per-turn DOM listeners.
+3. **Decimated Level-of-Detail (LOD):** When viewing the entire run macroscopically, merge sub-millisecond tool executions into aggregate phase execution bands. Expand into individual tool turns only when zoomed into a specific time window.
 
-const ctx = canvas.getContext('2d');
-if (ctx) {
-  ctx.scale(dpr, dpr);
-}
-```
-Always use logical CSS dimensions for coordinate projection math, leaving physical device pixels solely to the canvas rasterizer.
-
-**Warning signs:**  
-- Status dots look sharp on standard 1080p monitors but blurry on modern laptops or high-res external displays.
-- Viewfinder box (DOM element) is sharp, but the underlying mini radar dots are muddy.
-
-**Phase to address:**  
-Phase 2: High-Performance Canvas 2D Radar Engine.
+**Detection / Warning Signs:**  
+- Timeline chart stutters when scrolling horizontally.
+- Chrome DevTools shows Recalculate Style and Layout taking >50ms per frame.
 
 ---
 
-### Pitfall 7: Theme Morphology Breakage & CSS `clip-path` Viewfinder Clipping Bugs
+### Pitfall 9: Theme Invariant Regressions in Exported Report & New Telemetry Components
 
 **What goes wrong:**  
-In v1.5, `gsd-viz` introduced authentic thematic morphologies (`wipeout` chamfers, `cad` crosshairs, `dieter_rams` tactile bezels, `crt` scanlines). When applying chamfered cut corners or CAD styling to the minimap viewfinder box or container:
-1. `clip-path: polygon(...)` chops off the viewfinder border or viewfinder drag handles.
-2. Viewfinder backdrop blur (`backdrop-filter`) creates visual artifacts, ghost squares, or hardware composite stalls on Chromium when overlapping an active WebGL/Canvas2D canvas.
-3. High-contrast theme colors (e.g., CRT green or Wipeout orange) render illegible over dark or light canvas backgrounds.
+New v2.1 components (Timeline Scrubber track, Spectrogram waterfall bars, Export Modal, Standalone Report Shell) introduce ad-hoc styles, standard rounded corners (`rounded-md`), or generic blue colors, violating the project's strict morphological theme invariants established in v1.4, v1.5, and v2.0 (`cad`, `wipeout`, `crt`, `dieter_rams`, `obsidian`). Furthermore, the exported standalone report looks completely different from the main dashboard because themes were not bundled or the CSS cascade failed.
 
 **Why it happens:**  
-CSS `clip-path` operates at the compositing level and clips all children, including borders, outer focus rings, and resize handles. Furthermore, `backdrop-filter` triggers expensive read-back operations from the GPU compositor on every frame, which catastrophically degrades 60 FPS viewport dragging performance when placed directly above an actively rendering canvas.
+Developers quickly import default Tailwind utilities or third-party charting libraries (Chart.js, Recharts) that inject their own opinionated colors and rounded styles, bypassing the `data-geometry` and `--color-*` token system.
 
-**How to avoid:**  
-1. **Never use `backdrop-filter: blur(...)` on the dragging viewfinder.**  
-   Use hardware-accelerated semi-transparent fills with `will-change: transform`:
-   `background: color-mix(in srgb, var(--accent-primary) 15%, transparent)`.
-2. **Morphological Container vs Viewfinder Separation:**  
-   Apply theme morphologies (`data-geometry="chamfer"`, `data-geometry="cad"`) to the *outer minimap shell* (using `ChamferCard` or `HudFrame` primitives from `@gsd-viz/web/src/components/ui/morph`), but keep the interactive inner viewfinder box clean and crisp (using SVG crosshairs or pseudo-element borders) to prevent corner clip bugs.
-3. **Use CSS Variables for Radar Glyphs:**  
-   Extract radar colors directly from CSS custom properties (`getComputedStyle` or dedicated palette map) so radar dots immediately match theme tokens (`--status-completed`, `--status-blocked`, `--accent-primary`).
+**Prevention:**
+1. **Automated Invariant Scanner Enforcement:** Ensure the AST invariant scanner (established in Milestone v2.0) checks all new telemetry and timeline files for forbidden utilities (`rounded-*`, hardcoded hex codes, non-thematic blues).
+2. **Theme Token Packaging in Exporter:** The exporter must serialize the full active CSS custom property token dictionary into the report shell, guaranteeing 100% aesthetic parity with the live dashboard.
+3. **Bespoke Telemetry Primitives:** Style timeline scrubbers and spectrogram waterfalls using the design system's established tactile components: HUD brackets, dotted meters, chamfered cards, and mechanical toggles.
 
-**Warning signs:**  
-- Viewfinder corners appear sliced or missing border lines.
-- Dragging the viewfinder drops frames specifically on themed screens with scanlines or CRT bloom.
-- Minimap looks out of place or clashes visually when switching from `standard` to `wipeout` or `cad` theme.
-
-**Phase to address:**  
-Phase 4: Thematic & Morphological Styling Harmonization.
+**Detection / Warning Signs:**  
+- The exported report has rounded buttons or soft drop shadows while the app uses the `dieter_rams` or `wipeout` geometric theme.
+- Invariant tests fail in CI on new timeline/telemetry pull requests.
 
 ---
 
-## Technical Debt Patterns
+## Minor Pitfalls
 
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Relying on `@xyflow/react` default `<MiniMap />` without custom bridge | Zero implementation effort for 2D flow | Cannot synchronize with AntV G6 Macro DAG; cannot render custom CAD/Wipeout theme morphologies; cannot render high-density mini radar glyphs | Never — v1.6 requires unified spatial experience across both Plan and Macro graphs. |
-| Re-rendering minimap nodes as React DOM elements (`<div>` per node) | Easy to reuse existing `PlanCardNode` styles | Catastrophic performance drop for 100+ nodes. DOM overhead, style recalculations, and layout thrashing destroy 60 FPS drag goal | Only if graph count is strictly bounded to <15 nodes (unacceptable for GSD macro projects with 50-200 plans). |
-| Storing drag coordinates in React state (`useState`) | Idiomatic React state management | Unnecessary reconciliation cycles; laggy viewfinder response during fast cursor sweeps | Never for mouse move events; acceptable only for drag start/end states (`isDragging: boolean`). |
-| Polling viewport coordinates via `setInterval` | Avoids setting up bidirectional event listeners | Constant CPU burn even when idle; perceptible frame jitter and phase delay | Never. |
-| Hardcoding canvas width/height to fixed 200x150px without container resize observer | Quick layout styling | Minimap breaks when sidebar expands, drawers open, or window resizes; aspect ratios distort | Only in throwaway prototypes; unacceptable in production. |
+### Pitfall 10: Clock Skew and Timezone Discrepancies in Git vs Agent Timestamps
 
----
+**What goes wrong:**  
+The timeline scrubber aligns git commit timestamps with agent run telemetry. If commits were authored in UTC or local developer timezones without ISO-8601 normalization, or if agent runs logged local machine time with sub-millisecond drift, the waterfall chart displays tool calls occurring *before* the phase plan was created or *after* the milestone was finalized.
 
-## Integration Gotchas
-
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| `@xyflow/react` v12 | Calling `setViewport` inside an `onMove` listener callback | Triggers infinite feedback recursion loop. Always check `event.source` or maintain an active interaction ref before propagating updates. |
-| `@antv/g6` v5 | Re-instantiating the G6 `Graph` instance on container resize or layout switch | G6 canvas recreation causes WebGL context leaks, memory bloat, and flicker. Use `graph.setSize(w, h)` and `graph.setLayout(...)` with `graph.render()` dynamically. |
-| HTML5 `ResizeObserver` | Modifying canvas width/height inside `ResizeObserver` without checking if dimensions actually changed | Can trigger "ResizeObserver loop limit exceeded" browser errors and layout thrashing. Guard updates with dimension comparison thresholds (`Math.abs(w - prevW) > 1`). |
-| Lucide React Icons in Minimap | Rendering SVG icons inside each minimap radar dot | Canvas 2D rasterizer cannot easily render React SVG components without async `Image` conversion. Use vector math (`ctx.arc`, `ctx.strokeRect`, `ctx.fillText`) directly in Canvas 2D. |
-| SSE Real-Time Updates | Triggering full minimap redraws whenever any minor plan attribute updates | Diff plan statuses before redrawing radar canvas. Only update radar glyph colors when plan `status` (`completed`, `in-progress`, `blocked`, `pending`) actually changes. |
+**Prevention:**
+- Store and parse all timestamps strictly as ISO-8601 UTC epoch milliseconds (`Date.now()`).
+- In the UI, display relative deltas (`+2m 14s into Phase 40`) alongside normalized local time strings.
 
 ---
 
-## Performance Traps
+### Pitfall 11: Exported Single-File Payload Size Bloat
 
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| Canvas 2D Full Clearing on Every Drag Tick | Viewfinder movement causes mini-radar dots to flicker or disappear | Separate the minimap into **two layers**: a static/semi-static background `<canvas>` for radar dots and graph topology, and an overlaid GPU-accelerated HTML/SVG `<div>` for the interactive viewfinder box. Never redraw the canvas on camera pan! | 50+ nodes during viewport panning. |
-| Synchronous Path/Edge Rasterization in Radar | Minimap redraw freezes main thread when calculating Bezier curves for 200+ edges | Draw simplified straight line edges (`ctx.lineTo`) or omit edges entirely in the minimap at macro zoom levels. For radar awareness, node status dots matter 10x more than edge splines. | 100+ nodes with 250+ inter-plan dependencies. |
-| Memory Leak from Missing Event Listener Cleanup | Browser tab slows down, memory increases monotonically after navigating between Phase and Macro views | Clean up all `pointermove`, `pointerup`, and `ResizeObserver` instances in `useEffect` cleanup return functions. | After 5–10 view switches in a session. |
-| Heavy `drop-shadow` / `box-shadow` on Viewfinder | High GPU rasterization time during viewfinder drag | Use solid 1px/2px borders with subtle CSS opacity rather than multi-layered blurred drop shadows. | Noticeable on 4K displays and laptops on battery power. |
+**What goes wrong:**  
+Exporting a comprehensive report with multiple high-res SVG diagrams, full markdown history, and raw telemetry traces produces a massive 30MB+ HTML file that crashes email servers or fails to upload to Slack.
 
----
-
-## UX Pitfalls
-
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| Viewfinder Jumping to Cursor Center on Drag Start | Clicking the viewfinder suddenly jerks the main canvas because the viewfinder snaps its center to the cursor | Compute the click offset relative to the viewfinder's top-left corner on `pointerdown`, and preserve that offset during the drag. |
-| Click-to-Pan vs Drag-to-Pan Ambiguity | Users click outside the viewfinder expecting the camera to center on that spot, but nothing happens | Differentiate interactions: clicking on the minimap background smoothly animates/pans the camera to center on that point; clicking and dragging inside the viewfinder box performs instantaneous 1:1 camera dragging. |
-| No Visual Indication of Off-Screen Blocked Nodes | A critical blocked plan exists far outside the current view, but the user does not notice it | Use bright radar status dots (`#f43f5e` for blocked) on the minimap so the user instantly spots problem areas in dense graphs even when zoomed into a single sub-task. |
-| Viewfinder Invisibility on Matching Theme Colors | In dark themes or high-contrast modes, the viewfinder blend color makes it blend into the canvas background | Enforce high-contrast perimeter borders (e.g., bright accent color or contrasting dual-tone border) with semi-transparent tinted viewfinder fill. |
-| Minimap Obscuring Main Canvas Content | Fixed-position minimap in the bottom-right covers active plan nodes or control buttons | Provide an instant toggle button (`M` hotkey or toolbar toggle) and support collapsible / minimize states. |
+**Prevention:**
+- Strip debug-level telemetry and verbose terminal outputs from the export payload.
+- Minify the inlined JSON data string and client bundle during export.
+- Set a sensible default telemetry retention threshold for exports (e.g., aggregate token summaries per plan, omitting full prompt text unless explicitly opted-in via export options).
 
 ---
 
-## "Looks Done But Isn't" Checklist
+## Phase-Specific Warnings & Roadmap Allocation
 
-- [ ] **Coordinate Precision:** Center a node in the main canvas. Check if the node is centered in the minimap viewfinder. Now pan to extreme corners—verify the viewfinder does not drift or clip prematurely.
-- [ ] **Zoom Invariance:** Zoom in to maximum zoom (180%). The viewfinder box should shrink proportionally. Zoom out to minimum zoom (20%). The viewfinder box should expand to cover the minimap without overflowing its bounding shell.
-- [ ] **Rapid Drag Bounds:** Grab the viewfinder and sweep the mouse completely out of the browser window and release. Return the cursor—verify dragging has stopped cleanly and pointer capture was released.
-- [ ] **Aspect Ratio Distortion:** Resize the browser window from ultra-wide to narrow portrait. Verify graph nodes on the minimap do not stretch into ovals or distort disproportionately.
-- [ ] **Theme Switching:** Switch across all active theme profiles (`wipeout_dark`, `dieter_rams`, `cad_blueprint`, `crt_terminal`, `obsidian`). Verify the minimap frame, crosshairs/chamfers, viewfinder styling, and radar dot colors immediately update without canvas refresh artifacts.
-- [ ] **High-DPI Clarity:** Inspect mini radar dots on a 2x/3x Retina display. Verify edges and text/dots are crisp and not blurry or double-offset.
-- [ ] **Dual Engine Parity:** Open a Phase DAG (React Flow) and test minimap navigation. Switch to Macro DAG (AntV G6) and test minimap navigation. Verify controls and behavior feel identical.
-
----
-
-## Recovery Strategies
-
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| Infinite Event Loop between Canvas & Minimap | MEDIUM | Introduce an `interactionSourceRef` lock immediately. Decouple camera updates so the active controller pushes changes unidirectionally until `pointerup`. |
-| Frame Drops / Lagging Viewfinder (<30 FPS) | HIGH | Audit the render path: move the viewfinder element out of React component state into direct DOM CSS transform updates (`translate3d`). Move radar node rendering from React DOM to Canvas 2D. |
-| AntV G6 Coordinate Desync | MEDIUM | Revert custom G6 viewport manipulation to G6 v5's native `graph.translateBy` / `graph.zoomTo` APIs using normalized delta ratios rather than absolute screen pixel offsets. |
-| Pointer Capture Hangs / Stuck Dragging | LOW | Add global window `pointerup` and `pointercancel` listeners with defensive state resets (`isDragging = false`). |
-| Viewfinder Distortion on Resize | LOW | Wrap graph bounding box calculations in a debounced `ResizeObserver` callback that recalculates container ratios and updates canvas layout dimensions. |
+| Feature / Topic | Likely Pitfall | Prevention / Mitigation | Recommended Target Phase |
+|-----------------|----------------|-------------------------|--------------------------|
+| **Git Timeline Backend & Indexer** | Process spawn starvation, git lock collisions, slow plumbing lookups | Plumbing worker, commit metadata cache, LRU cache, read-only git show | **Phase 1: Git Planning Time-Travel Engine** |
+| **Interactive Scrubber & Diff Visualizer** | Graph node teleportation, dirty working tree phantom diffs, slider lag | Coordinate anchoring, 3-state domain model (Historical vs Head vs Working), diff animations | **Phase 2: Timeline Scrubber & Graph Diffing UI** |
+| **Agent Telemetry Parser & Model Pricing** | OOM from mega JSONL logs, token price inaccuracies, floating point drift | Streaming readline parser, integer micro-cent accounting, multi-tier pricing schema | **Phase 3: Agent Run Telemetry Ingestion & Cost Engine** |
+| **Spectrogram Waterfall Analytics** | DOM element bloat, chart scrolling lag, theme invariant violations | Canvas 2D / virtualized rendering, LOD bucketing, theme token integration | **Phase 4: Token/Cost Spectrogram & Waterfall Station** |
+| **Single-File Report Exporter** | Network dependency leakage, XSS via `</script>`, file size bloat, broken offline view | 100% asset inlining, JSON Unicode escaping, headless offline smoke tests | **Phase 5: Standalone Interactive Report Exporter** |
 
 ---
 
-## Pitfall-to-Phase Mapping
+## Sources & Confidence Assessment
 
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| Bidirectional Ping-Pong Event Loop | Phase 1: Viewport Math & Core Minimap Synchronizer | Automated test simulating rapid bidirectional position updates; verify zero recursive feedback calls. |
-| Coordinate Space Skew & Aspect Distortion | Phase 1: Viewport Math & Core Minimap Synchronizer | Unit tests verifying `screenToWorld` and `worldToMinimap` projection math across negative bounds and extreme aspect ratios. |
-| Pointer Capture Loss & Mouse Drag Hijack | Phase 1: Viewport Math & Core Minimap Synchronizer | Manual sweep test: drag viewfinder aggressively outside window boundaries and release. |
-| 60 FPS Viewport Thrashing & Re-render Lag | Phase 2: Canvas 2D Radar & Downscaling Engine | Chrome DevTools Performance recording showing sustained 60 FPS during viewfinder dragging with 100+ nodes. |
-| High-DPI Canvas Blurriness | Phase 2: Canvas 2D Radar & Downscaling Engine | Visual audit on Retina display verifying crisp pixel rendering of mini radar status glyphs. |
-| Dual-Engine Architectural Divergence (`@xyflow/react` vs `@antv/g6`) | Phase 3: Poly-Engine Viewport Bridge | Verification suite testing minimap panning in both Plan Graph and Macro Graph views with identical UI contract. |
-| Theme Morphology & Clip-Path Viewfinder Breakage | Phase 4: Thematic & Morphological Styling | Visual verification across CAD crosshairs, CRT tint, Wipeout chamfers, and Dieter Rams tactile borders. |
-
----
-
-## Sources
-
-- `@xyflow/react` (React Flow v12) Official Documentation: Viewport State, Transforms, and Custom MiniMap Guides.
-- `@antv/g6` v5.1 Architecture & Plugin Specification: Minimap Plugin, Coordinate Systems, and Event System (`viewportchange`, `zoomBy`, `translateBy`).
-- W3C CSS Masking Level 1 & Compositing Level 1 Specifications (`clip-path`, `backdrop-filter`, stacking contexts).
-- Chromium Compositor & WebGL Interop Bug Trackers (readback stalls during backdrop filter on top of canvas).
-- HTML5 Canvas 2D Device Pixel Ratio Scaling Standards (MDN Web Docs).
-- `gsd-viz` v1.4 & v1.5 Codebase: `packages/web/src/components/graph/GraphCanvas.tsx`, `packages/web/src/components/graph/macro/MacroGraphCanvas.tsx`, and `packages/web/src/components/ui/morph`.
-
----
-*Pitfalls research for: Dynamic Canvas Viewport & Graph Minimap Engine (`gsd-viz` v1.6)*  
-*Researched: 2026-11-25*
+- **Confidence:** HIGH
+- **Sources Verified:**
+  - Git plumbing specifications (`git-show`, `git-log --raw`, `rev-parse`)
+  - Node.js `child_process` and `stream/promises` memory benchmarks
+  - `@xyflow/react` v12 & `@antv/g6` v5 dynamic layout stability constraints
+  - Modern LLM provider pricing and caching models (Anthropic Claude 3.5/3.7, OpenAI GPT-4o)
+  - W3C Content Security Policy Level 3 & HTML5 single-file packaging specs
+  - Existing `gsd-viz` codebase architecture (`packages/server/src/parser/`, `packages/web/src/store/`, `theme/src/tokens.css`)

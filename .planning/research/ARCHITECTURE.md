@@ -1,315 +1,328 @@
-# Architecture Research: Dynamic Canvas Viewport & Graph Minimap Engine
+# Architecture Research: Milestone v2.1 Integration & System Topology
 
-**Domain:** High-Performance Visual Telemetry Station & Graph Navigation (`gsd-viz`)  
-**Milestone:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine  
-**Researched:** 2026-11-25  
+**Domain:** Visual Management & AI Telemetry Dashboard (`gsd-viz`)  
+**Milestone:** v2.1 Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter  
+**Researched:** 2026-11-29  
 **Confidence:** HIGH  
 
 ---
 
-## Executive Architectural Summary
+## Executive Summary
 
-In milestones v1.0 through v1.5, `gsd-viz` established rich interactive graph experiences: the 2D Plan DAG using `@xyflow/react` (`GraphCanvas.tsx`), the Macro Dependency DAG using `@antv/g6` (`MacroGraphCanvas.tsx`), and a 3D spatial phase galaxy (`Graph3DCanvas.tsx`). Visual styles were unified under a morphological token cascade (`data-theme` and `data-geometry`) supporting 18 themes and 10 geometry types (e.g. `cad`, `crt`, `chamfered`, `tactile`).
+Milestone v2.1 expands `gsd-viz` from a real-time reactive project visualizer into a temporal analysis, operational AI cost telemetry observatory, and portable publishing platform. 
 
-However, navigation across extensive project graphs suffers from critical architectural limitations:
-1. **Engine Divergence & Inconsistent Viewport Controls:** `@xyflow/react` uses an embedded SVG `<MiniMap>` while `@antv/g6` uses an internal G6 v5 canvas plugin (`type: 'minimap'`). These built-in minimaps cannot share styling, cannot project theme-accurate morphological chrome (e.g. CAD crosshair reticles, CRT amber scanline tints, Wipeout chamfers, or Dieter Rams tactile borders), and lack unified interaction mechanics.
-2. **Viewport Dragging Overhead & React Re-render Bottlenecks:** Naive two-way coordinate synchronization via Zustand or React component state at 60 FPS causes catastrophic React component tree re-renders and layout recalculations across large node trees.
-3. **Dense Graph Scale Inefficiencies (100+ Nodes):** In dense multi-phase graphs, rendering full DOM/SVG nodes inside minimaps introduces severe DOM thrashing. Downscaled nodes require a high-efficiency Canvas 2D rasterization pipeline that renders simplified status radar glyphs/dots (`completed`, `running`, `blocked`, `pending`) rather than heavy composite components.
+The core challenge of v2.1 is integrating three distinct high-density capabilities without compromising existing core invariants:
+1. **60 FPS Bidirectional Rendering & Invariant Theming:** Preserving morphological tokens (`data-theme`, `data-geometry`) across interactive graphs and exported artifacts.
+2. **Strict Read-Only Non-Destructive Integrity:** Analyzing historical `.planning` states and live agent runs without mutating underlying repository files or locking the git tree.
+3. **Pluggable Viewport Architecture:** Integrating temporal diff overlays into `@xyflow/react` and `@antv/g6` through the existing `IGraphPlugin` micro-architecture and `IViewportDriver` contracts.
 
-Milestone v1.6 introduces a unified, decoupled **Canvas Viewport & Graph Minimap Engine** (`GraphMinimapEngine`). By abstracting canvas viewport math into a standardized coordinate transformation pipeline and decoupling high-frequency dragging gestures into an unbuffered RAF/direct-canvas event loop, the engine achieves rock-solid 60 FPS bidirectional pan/zoom synchronization across both `@xyflow/react` and `@antv/g6` viewports while rendering authentic morphological shells.
+This document articulates the concrete system boundaries, integration points with existing Fastify server routes, chokidar watcher queues, Zustand stores, and graph plugins, alongside data flow models and dependency-ordered implementation phases.
 
 ---
 
-## System Overview & Architecture Diagram
+## System Architecture Diagram
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                               Presentation & Shell Layer                                 │
-├─────────────────────────────────────────────────────────────────────────────────────────┤
-│  GraphCanvas (@xyflow/react)                     MacroGraphCanvas (@antv/g6 v5)         │
-│  ├── ReactFlow Viewport                          ├── G6 Graph Canvas                    │
-│  └── GraphViewportOverlay                        └── MacroViewportOverlay               │
-│      └── UnifiedMinimap (Themed Chrome Shell: CadCrosshairs / HudFrame / Rams Border)    │
-└───────────────────────────────────────────┬─────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                                   Web Presentation Layer                               │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│  Top / Bottom Shell Controls                                                           │
+│  ├── TimelineScrubberControl (Play/Pause, Slider, Commit/State Step, Branch Pins)      │
+│  ├── TelemetryDashboard (Agent Waterfall, Token Spectrogram, Cost/Model Metrics)       │
+│  └── ReportExporterModal (Theme selector, Viewport/Topology bake, HTML/SVG Generator)  │
+│                                                                                        │
+│  Graph Canvas & Viewport Plugins (IGraphPlugin / IViewportDriver)                      │
+│  ├── Plan Graph (React Flow)  <── GraphPluginErrorBoundary ──>  DiffDecoratorLayer     │
+│  ├── Macro Graph (AntV G6)   <── UnifiedMinimap (Radar)    ──>  DiffDecoratorLayer     │
+│  └── Spatial Galaxy (3D)                                                               │
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                           Minimap Viewport & Chrome Layer                               │
-├─────────────────────────────────────────────────────────────────────────────────────────┤
-│  Interactive Minimap Component (`<GraphMinimap />`)                                     │
-│  ├── Viewfinder Rect (Draggable SVG/HTML bounding box with interactive handles)        │
-│  ├── Canvas 2D Radar Layer (High-speed offscreen-buffered node & edge rasterizer)        │
-│  ├── Interactive Event Dispatcher (Pointer capture, click-to-pan, wheel zoom)           │
-│  └── Morphological Reticle Overlay (CAD crosshairs, CRT phosphor tint, scanlines)       │
-└───────────────────────────────────────────┬─────────────────────────────────────────────┘
-                                            │
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                              Client State & Stores (Zustand)                           │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│  project-store.ts (Extended with Temporal & Telemetry Slices)                          │
+│  ├── Active Mode: Live (SSE-driven) vs. Scrubbing (Virtual State Snapshot)             │
+│  ├── Timeline Slice: timelineIndex, historicalSnapshots, diffLedger (add/mod/del)      │
+│  └── Telemetry Slice: activeAgentRuns, tokenWaterfall, costAggregates                  │
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                            │ (REST / SSE / WebWorker)
                                             ▼
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                     Coordinate Transformation & Sync Pipeline                           │
-├─────────────────────────────────────────────────────────────────────────────────────────┤
-│  `ViewportTransformBridge` (Bidirectional coordinate mapping & 60 FPS sync)              │
-│  ├── Graph World Bounding Box Engine (Calculates graph extents [minX, minY, maxX, maxY])│
-│  ├── World-to-Minimap Projection Matrix: [X_mini, Y_mini] = scale * (X_world - minX)   │
-│  ├── Viewfinder Box Derivation: [V_x, V_y, V_w, V_h] = Project(ViewportExtents)         │
-│  ├── Minimap-to-World Inverse Matrix: [X_world, Y_world] = (Pos_mini / scale) + minX   │
-│  └── RAF Direct-Mutation Controller (Bypasses React reconciliation during pan/drag)     │
-└───────────────────────────────────────────┬─────────────────────────────────────────────┘
-                                            │
-                                            ▼
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                           Adapter & Driver Abstraction                                  │
-├─────────────────────────────────────────────────────────────────────────────────────────┤
-│  `IViewportDriver` Contract (Uniform interface for canvas engines)                       │
-│  ├── `ReactFlowViewportDriver`: hooks into `useReactFlow()` (`setViewport`, `getViewport`)│
-│  └── `G6ViewportDriver`: wraps `graph.zoomTo()`, `graph.translateTo()`, `graph.getView()`│
-└─────────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                               Server & Service Layer (Node)                            │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│  Fastify Endpoints:                                                                    │
+│  ├── GET /api/timeline/revisions       (Git commit log & planning diff tree)           │
+│  ├── GET /api/timeline/snapshot/:hash  (Virtual ProjectSnapshot at git revision)       │
+│  ├── GET /api/telemetry/runs           (Agent execution records & token usage)         │
+│  └── GET /api/telemetry/stream         (Live SSE for active agent run chunks)          │
+│                                                                                        │
+│  New & Augmented Backend Services:                                                     │
+│  ├── GitTimelineService: Reads git history of .planning/ without worktree disruption   │
+│  ├── PlanningDiffEngine: Structural AST/Object diffing between snapshots               │
+│  ├── AgentTelemetryWatcher: Monitors agent execution logs, token logs, and .planning   │
+│  └── ReportPackagerService: Bundles client assets + embedded JSON state into 1 HTML    │
+└────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Coordinate Transformation Pipeline
+## Component Boundaries & Integration Points
 
-Synchronizing the main graph canvas (where coordinates exist in graph world space $[-\infty, \infty]$ under zoom scale $Z$) with a fixed minimap box (e.g. $220 \times 140\text{ px}$) requires an unambiguous mathematical transformation pipeline.
+### 1. Project Timeline Scrubber & Visual Graph Diffing
 
-### 1. World Bounds Computation
-The engine computes the enclosing bounding box of all active nodes in the graph:
-$$\text{WorldBounds} = [X_{\min}, Y_{\min}, X_{\max}, Y_{\max}]$$
-$$\text{WorldWidth} = \max(X_{\max} - X_{\min}, 100), \quad \text{WorldHeight} = \max(Y_{\max} - Y_{\min}, 100)$$
+#### Server Integration
+- **New Service:** `packages/server/src/services/git-timeline-service.ts`
+  - Utilizes `simple-git` or low-level child process `git log -- .planning` and `git show <hash>:.planning/...` to read planning history without checking out files into the developer's working directory.
+  - Maintains an in-memory cache of parsed historical snapshots indexed by commit hash.
+- **New Service:** `packages/server/src/analytics/planning-diff-engine.ts`
+  - Computes `GraphDiffResult`:
+    ```typescript
+    export interface GraphDiffResult {
+      baseCommit: string;
+      targetCommit: string;
+      addedPhases: string[];
+      removedPhases: string[];
+      modifiedPhases: Array<{
+        number: string | number;
+        statusChanged?: { from: Status; to: Status };
+        plansDiff: { added: string[]; removed: string[]; modified: string[] };
+      }>;
+      addedPlans: string[];
+      removedPlans: string[];
+      modifiedPlans: Array<{
+        id: string;
+        statusChanged?: { from: Status; to: Status };
+        tasksChanged?: { completed: number; total: number };
+      }>;
+    }
+    ```
+- **New Routes:** `packages/server/src/routes/timeline-api.ts`
+  - `GET /api/timeline/revisions` (returns chronological list of commits modifying `.planning`)
+  - `GET /api/timeline/snapshot/:commit` (returns synthetic `ProjectSnapshot` reconstructed from that git tree)
+  - `GET /api/timeline/diff?from=:fromCommit&to=:toCommit` (returns `GraphDiffResult`)
 
-With safety padding $\Delta_{\text{pad}}$ (e.g. 10% on each edge) to ensure boundary nodes never clip:
-$$\text{BoundsPadded} = [X_{\min} - \Delta_x, Y_{\min} - \Delta_y, X_{\max} + \Delta_x, Y_{\max} + \Delta_y]$$
+#### Store Integration (`project-store.ts`)
+- The store introduces a `timeline` state slice:
+  - `isScrubbing: boolean`
+  - `scrubPosition: number` (0.0 to 1.0 or commit index)
+  - `scrubCommitHash: string | null`
+  - `virtualSnapshot: ProjectSnapshot | null`
+  - `activeDiff: GraphDiffResult | null`
+- **Selector Integration:**
+  - `useProjectSnapshot()` returns `isScrubbing ? virtualSnapshot : liveSnapshot`.
+  - Views consume this transparently: Gantt, Kanban, Tree, and Graphs re-render without view-specific code changes.
 
-### 2. Aspect Ratio & Scale Factor ($S$)
-Given minimap canvas inner dimensions $[W_{\text{mini}}, H_{\text{mini}}]$:
-$$S = \min\left(\frac{W_{\text{mini}}}{\text{WorldWidth}_{\text{padded}}}, \frac{H_{\text{mini}}}{\text{WorldHeight}_{\text{padded}}}\right)$$
-
-Minimap offsets to center the content within the minimap:
-$$O_x = \frac{W_{\text{mini}} - (\text{WorldWidth}_{\text{padded}} \cdot S)}{2}$$
-$$O_y = \frac{H_{\text{mini}} - (\text{WorldHeight}_{\text{padded}} \cdot S)}{2}$$
-
-### 3. Forward Projection: World Space $\rightarrow$ Minimap Space
-For any point or node position $(X_w, Y_w)$:
-$$X_m = O_x + (X_w - X_{\min,\text{padded}}) \cdot S$$
-$$Y_m = O_y + (Y_w - Y_{\min,\text{padded}}) \cdot S$$
-
-### 4. Main Canvas Viewport Extraction
-The main canvas viewport defines what the user currently sees through their screen dimensions $[W_{\text{screen}}, H_{\text{screen}}]$ under zoom level $Z$ and pan offset $(T_x, T_y)$:
-- In React Flow: Screen point $(0, 0)$ maps to World $( -T_x / Z, -T_y / Z )$.
-- Visible World Width: $W_{\text{vis}} = W_{\text{screen}} / Z$.
-- Visible World Height: $H_{\text{vis}} = H_{\text{screen}} / Z$.
-- Visible World Bounding Box:
-  $$V_{\text{world}} = \left[-\frac{T_x}{Z}, -\frac{T_y}{Z}, W_{\text{vis}}, H_{\text{vis}}\right]$$
-
-### 5. Viewfinder Box Projection
-Transforming the visible world bounding box into the minimap viewfinder rect $[V_x, V_y, V_w, V_h]$:
-$$V_x = O_x + \left(-\frac{T_x}{Z} - X_{\min,\text{padded}}\right) \cdot S$$
-$$V_y = O_y + \left(-\frac{T_y}{Z} - Y_{\min,\text{padded}}\right) \cdot S$$
-$$V_w = W_{\text{vis}} \cdot S = \frac{W_{\text{screen}}}{Z} \cdot S$$
-$$V_h = H_{\text{vis}} \cdot S = \frac{H_{\text{screen}}}{Z} \cdot S$$
-
-### 6. Inverse Projection: Minimap Interaction $\rightarrow$ Main Canvas Viewport
-When the user drags the viewfinder or clicks on minimap coordinate $(M_x, M_y)$:
-1. Calculate target center in world space:
-   $$X_{w,\text{center}} = X_{\min,\text{padded}} + \frac{M_x - O_x}{S}$$
-   $$Y_{w,\text{center}} = Y_{\min,\text{padded}} + \frac{M_y - O_y}{S}$$
-2. Convert desired world center back to main canvas translation $(T_x, T_y)$ keeping current zoom $Z$:
-   $$T_x = \frac{W_{\text{screen}}}{2} - X_{w,\text{center}} \cdot Z$$
-   $$T_y = \frac{H_{\text{screen}}}{2} - Y_{w,\text{center}} \cdot Z$$
-3. Dispatch directly to the active driver (`ReactFlowViewportDriver` or `G6ViewportDriver`).
-
----
-
-## 60 FPS Bidirectional Synchronization Pattern (Direct RAF Decoupling)
-
-A major pitfall in canvas synchronizers is triggering React state updates on pointer move events. Setting `useState` or Zustand updates on every mousemove causes 60 renders per second of parent containers, destroying UI performance.
-
-### Architecture for Fluid Sync:
-1. **Unbuffered RAF Loop for Viewfinder Dragging:**
-   - The interactive viewfinder element utilizes Pointer Events (`onPointerDown`, `setPointerCapture`, `onPointerMove`, `onPointerUp`).
-   - During dragging, pointer coordinates are stored in a mutable ref (`dragDeltaRef`).
-   - A single `requestAnimationFrame` calculates the new world translation and calls driver methods (`driver.setViewportImmediate(x, y, zoom)`).
-   - In React Flow, this invokes `reactFlowInstance.setViewport({ x, y, zoom })` directly without going through React component state.
-   - In AntV G6, this calls `graph.translateTo({ x, y })` / `graph.zoomTo(zoom)` directly.
-   - The viewfinder DOM element is updated immediately via CSS hardware-accelerated transforms:
-     ```typescript
-     viewfinderEl.style.transform = `translate3d(${vx}px, ${vy}px, 0)`;
-     ```
-2. **Reverse Sync (Canvas Pan/Zoom $\rightarrow$ Minimap Viewfinder):**
-   - Main canvas movement events (`onMove` in React Flow, `afterrender` / `viewportchange` in G6) trigger an event listener that updates `viewfinderEl.style.transform` directly, completely avoiding React re-render cycles during user canvas navigation.
-   - State synchronization to Zustand (for telemetry or persistence) occurs strictly debounced on gesture end (`onMoveEnd`, `onPointerUp`).
+#### Graph Plugin & Canvas Integration (`IGraphPlugin`)
+- Visual graph diffing must NOT break the `IGraphPlugin` contract.
+- A new visual overlay plugin/decorator `DiffDecoratorLayer` hooks into the active graph container:
+  - **Added nodes/edges:** Neon green outline / pulsing glow (`var(--status-completed)` with animated stroke-dasharray).
+  - **Modified nodes:** Yellow / amber scanlines (`var(--status-in-progress)`).
+  - **Removed nodes:** Rendered as translucent ghost wireframes (`opacity: 0.35`, dashed red outline).
+- Works cleanly across both `@xyflow/react` (via custom React Flow node wrappers) and `@antv/g6` (via custom G6 node state mapping `diff-added`, `diff-modified`, `diff-removed`).
 
 ---
 
-## Thematic & Morphological Styling Engine Harmonization
+### 2. Agent Run Telemetry & Token/Cost Spectrogram
 
-`gsd-viz` features 18 themes and 10 geometry profiles (`data-geometry`). The minimap engine must not be a plain rounded grey box; it must dynamically morph according to the active theme's physical profile.
-
-| Geometry Profile | Minimap Container Chrome | Viewfinder Reticle Style | Radar Node Aesthetics |
-| :--- | :--- | :--- | :--- |
-| **`cad` / `blueprint_cad`** | Sharp 0px borders, precision corner tick marks (`CadCrosshairs`), blueprint blue background | 1px dotted amber/cyan reticle with center crosshairs ($+$) | Sharp micro-squares ($4\times4\text{px}$) with technical coordinate overlays |
-| **`crt` / `terminal`** | Curved tube bezel mask, phosphor scanlines overlay, vignette glow | High-contrast neon green/amber dashed box with flickering border | Glowing phosphor dots with radial falloff (`ctx.shadowBlur = 4`) |
-| **`chamfered` / `wipeout`** | 45-degree angled chamfered corners (`ChamferCard` with `polygon` clip-path), angled branding tab | Angular chamfered viewfinder with orange/cyan neon border | 45-degree diamond glyphs with directional edge lines |
-| **`tactile` / `dieter_rams`** | 2px solid matte black/beige border, recessed debossed matte canvas, clean functional typography | 1.5px solid Signal Orange (`#EB8008`) viewfinder with zero blur | Minimalist matte circles, Dieter Rams color palette (Orange, Olive, Red, Charcoal) |
-| **`cyberpunk`** | Glitch border accents, high-contrast yellow/cyan dual strokes, angled clip header | Electric yellow glowing box with corner bracket notches | High-intensity neon squares with pulsating alert nodes |
-
-### Morphological Minimap Frame Component Hierarchy
-```
-<MinimapContainer className="morph-minimap-shell" data-geometry={activeGeometry}>
-  {/* Thematic Surface Layer */}
-  {geometry === 'cad' && <CadCrosshairs size={12} />}
-  {geometry === 'chamfered' && <ChamferCardBackground />}
-  {geometry === 'crt' && <div className="crt-scanlines pointer-events-none" />}
-  
-  {/* 2D Canvas Radar Layer */}
-  <canvas ref={canvasRef} className="minimap-radar-canvas" />
-
-  {/* Interactive SVG/HTML Viewfinder */}
-  <div ref={viewfinderRef} className="minimap-viewfinder">
-    {geometry === 'cad' && <div className="viewfinder-crosshair-center" />}
-    <div className="viewfinder-handle top-left" />
-    <div className="viewfinder-handle bottom-right" />
-  </div>
-
-  {/* Telemetry Status Strip */}
-  <div className="minimap-telemetry-status font-mono text-[9px]">
-    <span>NODES: {nodeCount}</span>
-    <span>ZOOM: {(zoom * 100).toFixed(0)}%</span>
-  </div>
-</MinimapContainer>
-```
-
----
-
-## Dense Graph Performance Optimization: Canvas 2D Radar Pipeline
-
-For graphs with 100+ nodes (e.g. large macro multi-phase graphs with complex plan DAGs), rendering mini DOM or SVG elements inside the minimap causes unacceptable CPU/GPU overhead. 
-
-The engine uses an offscreen or single lightweight `<canvas>` 2D context to rasterize the entire graph overview in $< 2\text{ ms}$:
-
-### Radar Node Status Glyphs
-Each node is rendered as a lightweight status dot/glyph based on its execution state:
-- **`completed`**: Solid Emerald Green (`#10b981`), radius 3px.
-- **`in-progress` / `running`**: Pulsing Accent Primary / Cyan (`var(--accent-primary)`), radius 4px with outer glow.
-- **`blocked`**: High-alert Crimson Red (`#f43f5e`), triangle or square alert glyph.
-- **`pending`**: Muted border subtle (`var(--border-subtle)`), radius 2.5px.
-
-### Edge Downscaling
-- Only primary dependency edges are rendered; transitive or secondary edges are omitted at macro scale to avoid visual soup.
-- Rendered using single-path batching:
+#### Server Integration
+- **New Service:** `packages/server/src/services/telemetry-service.ts`
+  - Inspects agent logs / session logs in `.planning/` or agent execution directories (e.g. `.agents/`, `.gemini/`, or `gsd-core` run traces).
+  - Parses tool call traces, model identifiers (Claude 3.7 Sonnet, Claude 3.5 Haiku, Gemini 2.0 Flash, GPT-4o), input tokens, output tokens, cache read/write tokens, and execution durations.
+- **Watcher Augmentation:** `packages/server/src/watcher/planning-watcher.ts`
+  - Augments chokidar watch patterns to monitor agent run logs or trace events.
+- **SSE Hub Integration:** `packages/server/src/streaming/sse-hub.ts`
+  - Emits new SSE event types: `TELEMETRY_RUN_STARTED`, `TELEMETRY_CHUNK_RECEIVED`, `TELEMETRY_RUN_COMPLETED`.
+- **Shared Types:** `packages/shared/src/types/telemetry.ts`
   ```typescript
-  ctx.beginPath();
-  for (const edge of primaryEdges) {
-    ctx.moveTo(edge.sourceX, edge.sourceY);
-    ctx.lineTo(edge.targetX, edge.targetY);
+  export interface AgentTurnTelemetry {
+    turnId: string;
+    timestamp: number;
+    agentName: string;
+    model: string;
+    phase?: string;
+    plan?: string;
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadTokens: number;
+    cacheWriteTokens: number;
+    estimatedCostUsd: number;
+    durationMs: number;
+    toolCalls: Array<{
+      toolName: string;
+      durationMs: number;
+      status: 'success' | 'error';
+    }>;
   }
-  ctx.strokeStyle = edgeColor;
-  ctx.lineWidth = 0.75;
-  ctx.stroke();
   ```
-- Canvas redraws are triggered **only** when graph topology changes (new nodes/edges, node drag release, status updates), not during viewport panning! Viewport panning merely shifts the lightweight HTML/SVG viewfinder on top of the static raster canvas.
+
+#### Web Presentation
+- **New Component Tree:** `packages/web/src/components/telemetry/`
+  - `TelemetryDashboard.tsx`: High-level summary of milestone spend, token volume, and agent efficiency.
+  - `TokenSpectrogram.tsx`: High-density canvas/SVG spectrogram showing token intensity and cache hit ratios over time.
+  - `AgentWaterfall.tsx`: Interactive horizontal waterfall timeline (similar to Chrome DevTools Network tab) showing parallel tool executions, context expansion, and model latency per phase/plan.
+  - Supports tactile morphological styling (analog audio theme VU meters for token bandwidth, SCADA LED gauges for cost threshold warnings).
 
 ---
 
-## Engine Abstraction: Supporting Both React Flow and AntV G6
+### 3. Standalone Interactive Single-File Report Exporter
 
-To prevent code duplication, the minimap component operates via a generic `IViewportDriver` interface:
+#### Architecture & Delivery Model
+- Must output a self-contained `.html` file that can be opened locally via `file://` or hosted on static storage (S3/Cloudflare Pages) with:
+  1. Embedded SVG/Canvas topology graph and snapshot data.
+  2. Inlined CSS tokens for all 18 themes and 10 morphologies (`data-theme`, `data-geometry`).
+  3. Interactive DOM viewer: searchable phase list, markdown summaries, token/cost rollup, and status metrics.
+  4. Zero external network dependencies (no unpkg/CDN calls required for basic inspection).
 
+#### Integration Points
+- **Client Exporter Engine:** `packages/web/src/lib/exporter/report-generator.ts`
+  - Generates the report client-side (via WebWorker or dynamic template synthesis) or queries `GET /api/reports/export`.
+  - Serializes current Zustand state: active snapshot, computed metrics, telemetry summary, and project health stats into an inlined `<script id="gsd-snapshot-data" type="application/json">` payload.
+  - Inlines a lightweight runtime script (`report-runtime.js`) that handles theme toggling, search filtering, and SVG pan/zoom without loading full heavy dependencies.
+
+---
+
+## Data Flow & State Lifecycle
+
+### 1. Timeline Scrubbing Data Flow
+
+```
+[User drags Scrubber] ──> projectStore.setScrubPosition(pct)
+                                │
+                                ▼
+                       Commit Index Lookup
+                                │
+          ┌─────────────────────┴─────────────────────┐
+     Cache Hit                                   Cache Miss
+          │                                           │
+          ▼                                           ▼
+Fetch from Store Cache                    Fetch /api/timeline/snapshot/:hash
+          │                                           │
+          └─────────────────────┬─────────────────────┘
+                                │
+                                ▼
+                   Store sets virtualSnapshot
+                                │
+                                ▼
+                 PlanningDiffEngine calculates Diff
+             (added / modified / removed nodes & plans)
+                                │
+        ┌───────────────────────┼───────────────────────┐
+        ▼                       ▼                       ▼
+  GraphCanvas             Gantt / Kanban          Minimap Radar
+ (Diff Overlays)        (Historic Slices)       (Ghost Entities)
+```
+
+### 2. Live Agent Telemetry Data Flow
+
+```
+Agent Execution ──> Log/Trace File Written ──> PlanningWatcher detects change
+                                                        │
+                                                        ▼
+                                                DebounceQueue (75ms)
+                                                        │
+                                                        ▼
+                                             TelemetryParserService
+                                                        │
+                                                        ▼
+                                             SSEHub broadcast event:
+                                            'TELEMETRY_CHUNK_RECEIVED'
+                                                        │
+                                                        ▼
+                                                 useSSE Hook (Web)
+                                                        │
+                                                        ▼
+                                            projectStore.appendTelemetry
+                                                        │
+                                      ┌─────────────────┴─────────────────┐
+                                      ▼                                   ▼
+                              AgentWaterfall                      TokenSpectrogram
+                            (Canvas RAF update)                 (Cache Ratio Meter)
+```
+
+---
+
+## Patterns to Follow
+
+### Pattern 1: Non-Destructive Git History Inspection
+**What:** Read historical `.planning/` revisions using `git show <hash>:<path>` instead of checking out branches or tags.  
+**Why:** The developer is often running `gsd-viz` concurrently with live AI agent runs. Running `git checkout` would clobber uncommitted working tree changes, fail with dirty tree errors, or interrupt active plans.  
+**Example Implementation:**
 ```typescript
-export interface ViewportState {
-  x: number;
-  y: number;
-  zoom: number;
-  width: number;
-  height: number;
-}
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 
-export interface GraphBounds {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-}
+const execFileAsync = promisify(execFile);
 
-export interface IViewportDriver {
-  getViewport(): ViewportState;
-  getGraphBounds(): GraphBounds;
-  getNodesSummary(): Array<{ id: string; x: number; y: number; status: string; label?: string }>;
-  getEdgesSummary(): Array<{ source: { x: number; y: number }; target: { x: number; y: number } }>;
-  setViewportImmediate(x: number, y: number, zoom: number): void;
-  onViewportChange(callback: (viewport: ViewportState) => void): () => void;
-  onGraphUpdate(callback: () => void): () => void;
+export async function readHistoricalPlanningFile(
+  workspaceRoot: string,
+  commitHash: string,
+  relativePath: string
+): Promise<string> {
+  const gitPath = relativePath.replace(/\\/g, '/');
+  const { stdout } = await execFileAsync(
+    'git',
+    ['show', `${commitHash}:${gitPath}`],
+    { cwd: workspaceRoot, maxBuffer: 10 * 1024 * 1024 }
+  );
+  return stdout;
 }
 ```
 
-### 1. `ReactFlowViewportDriver` (`packages/web/src/components/graph/viewport/ReactFlowViewportDriver.ts`)
-- Wraps `useReactFlow()` (`setViewport`, `getViewport`, `getNodes`, `getEdges`).
-- Extracts world bounding box from `getNodes()`.
-- Replaces default `@xyflow/react` `<MiniMap>` in `GraphCanvas.tsx`.
-
-### 2. `G6ViewportDriver` (`packages/web/src/components/graph/macro/G6ViewportDriver.ts`)
-- Wraps AntV G6 v5 instance (`graph.getView()`, `graph.zoomTo()`, `graph.translateTo()`).
-- Extracts node positions from G6 graph data model.
-- Disables default G6 plugin minimap in `MacroGraphCanvas.tsx` in favor of the unified morphological `<GraphMinimap>`.
-
----
-
-## Recommended Project Structure & Changes
-
-```
-packages/web/src/
-├── components/
-│   ├── graph/
-│   │   ├── viewport/                                # [NEW] Unified Viewport & Minimap Subsystem
-│   │   │   ├── types.ts                             # IViewportDriver, ViewportState, MinimapProps
-│   │   │   ├── coordinate-transforms.ts             # World-to-minimap and inverse projection matrix math
-│   │   │   ├── GraphMinimap.tsx                     # Main interactive minimap component
-│   │   │   ├── MinimapViewfinder.tsx                # Draggable viewfinder box with pointer capture & RAF
-│   │   │   ├── MinimapRadarCanvas.tsx               # 2D Canvas node/edge fast rasterizer
-│   │   │   ├── MinimapMorphShell.tsx                # Morphological frame wrapper (CAD, CRT, Chamfer, Rams)
-│   │   │   ├── ReactFlowViewportDriver.ts           # Driver implementation for @xyflow/react
-│   │   │   └── useMinimapGestures.ts                # Click-to-pan, drag-viewfinder, wheel-to-zoom hooks
-│   │   ├── macro/
-│   │   │   ├── MacroGraphCanvas.tsx                 # [MODIFIED] Integrate UnifiedMinimap & G6 driver
-│   │   │   └── G6ViewportDriver.ts                  # [NEW] Driver implementation for AntV G6
-│   │   ├── GraphCanvas.tsx                          # [MODIFIED] Replace default MiniMap with UnifiedMinimap
-│   │   └── GraphToolbar.tsx                         # [MODIFIED] Add minimap toggle button & zoom telemetry
+### Pattern 2: Virtual Snapshot Selection via Store Proxy
+**What:** Views and graph engines should not have branching `if (isScrubbing) { ... } else { ... }` code littered across components.  
+**When:** The store exposes standard unified getters:
+```typescript
+export const useActiveSnapshot = () => useProjectStore((s) => 
+  s.isScrubbing && s.virtualSnapshot ? s.virtualSnapshot : s.snapshot
+);
 ```
 
 ---
 
-## Suggested Build Order & Dependencies
+## Anti-Patterns to Avoid
 
-1. **Phase 1: Core Mathematical Foundation & Transformation Pipeline**
-   - Implement `coordinate-transforms.ts` with pure unit-tested projection algorithms:
-     - `computeGraphBounds(nodes, padding)`
-     - `worldToMinimap(x, y, bounds, minimapSize)`
-     - `minimapToWorld(mx, my, bounds, minimapSize)`
-     - `calculateViewfinderRect(viewport, bounds, minimapSize)`
-   - Verify non-zero division safety, edge cases (empty graphs, single node, infinite zoom).
+### Anti-Pattern 1: Heavy React Flow Re-Mounting on Every Scrub Tick
+- **Why bad:** If dragging the timeline slider unmounts and remounts the entire React Flow / G6 canvas on every frame (60 times a second), the UI will freeze, garbage collector will spike, and canvas contexts will crash.
+- **Instead:** Keep canvas instances mounted. Update node data attributes (`diffStatus: 'added' | 'modified' | 'removed' | 'normal'`) and trigger smooth element transitions via CSS classes and Canvas RAF passes.
 
-2. **Phase 2: Unified Viewport Driver Interface & React Flow Driver**
-   - Define `IViewportDriver` contract.
-   - Implement `ReactFlowViewportDriver`.
-   - Wire driver into `GraphCanvas.tsx` alongside an unbuffered RAF sync loop.
+### Anti-Pattern 2: Dynamic Cloud CDN Bundling for Offline Exporter
+- **Why bad:** Injecting `<script src="https://unpkg.com/...">` into the standalone exported HTML fails completely when opened in air-gapped enterprise environments, VPNs, or airplanes without internet.
+- **Instead:** Embed self-contained inline SVG topology, pure CSS themes, and a minimal vanilla JS interaction script directly within the exported document.
 
-3. **Phase 3: High-Performance Canvas 2D Radar Node Engine**
-   - Implement `MinimapRadarCanvas.tsx`.
-   - Support radar node status glyphs (`completed`, `in-progress`, `blocked`, `pending`) with batch rendering.
-   - Add offscreen canvas caching so canvas only rerenders on node change, not during panning.
+---
 
-4. **Phase 4: Interactive Viewfinder & Gesture Engine**
-   - Implement `MinimapViewfinder.tsx` with smooth pointer-capture dragging and click-to-pan navigation.
-   - Implement wheel-to-zoom over minimap.
-   - Guarantee 60 FPS synchronization without React component re-rendering.
+## Suggested Build Order (Phase Progression)
 
-5. **Phase 5: Morphological Theme Harmonization**
-   - Implement `MinimapMorphShell.tsx` harmonizing with root `data-geometry` tokens:
-     - CAD crosshairs & corner ticks.
-     - CRT scanline grid & phosphor luminescence.
-     - Wipeout 45-degree chamfers & high-tech telemetry readouts.
-     - Dieter Rams clean minimal borders and tactile orange accents.
+Dependencies dictate a 4-phase rollout:
 
-6. **Phase 6: AntV G6 Integration & Macro Graph Verification**
-   - Implement `G6ViewportDriver.ts`.
-   - Remove legacy G6 minimap plugin from `MacroGraphCanvas.tsx` and attach `GraphMinimap`.
-   - Verify performance on 100+ node macro dependency graphs.
+```mermaid
+flowchart TD
+    P1["Phase 1: Git History Extraction & Snapshot Diff Engine"] --> P2["Phase 2: Timeline Scrubber UI & Graph Diff Overlay"]
+    P3["Phase 3: Agent Run Telemetry & Token Spectrogram"]
+    P1 --> P4["Phase 4: Standalone Interactive Single-File Exporter"]
+    P2 --> P4
+    P3 --> P4
+```
+
+1. **Phase 1: Git History Extraction & Snapshot Diff Engine (Server & Shared)**
+   - Create shared schemas in `packages/shared/src/types/timeline.ts` and `events.ts`.
+   - Implement `GitTimelineService` and `PlanningDiffEngine` in `packages/server`.
+   - Implement Fastify routes: `/api/timeline/revisions`, `/api/timeline/snapshot/:hash`, `/api/timeline/diff`.
+   - Test with repository git histories.
+
+2. **Phase 2: Interactive Timeline Scrubber & Visual Graph Diffing (Web)**
+   - Add timeline state slice to `project-store.ts`.
+   - Build `TimelineScrubberControl` with step controls, play/pause, and commit markers in the shell.
+   - Implement `DiffDecoratorLayer` for `@xyflow/react` and `@antv/g6` plugins.
+   - Ensure visual diff styling respects `data-theme` and `data-geometry`.
+
+3. **Phase 3: Agent Run Telemetry & Token/Cost Spectrogram (Server & Web)**
+   - Implement `TelemetryService` and log parser in `packages/server`.
+   - Wire SSE telemetry event streaming.
+   - Build `TelemetryDashboard`, `AgentWaterfall`, and `TokenSpectrogram` UI components with morphological metrics.
+
+4. **Phase 4: Standalone Interactive Single-File Report Exporter (Full Stack)**
+   - Build `ReportPackagerService` and client export dialog.
+   - Bundle self-contained static HTML renderer with inlined snapshot data, CSS themes, and interactive topology.
+   - Add verification suite ensuring exported single-file artifacts run offline via `file://`.

@@ -1,165 +1,181 @@
-# Feature Research: Dynamic Canvas Viewport & Graph Minimap Engine
+# Feature Research: Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter
 
-**Domain:** Data Visualization / Graph Engineering / Spatial Canvas Viewport Navigation
-**Researched:** 2026-11-25
-**Confidence:** HIGH
+**Domain:** DevTools / Agentic Observability / Interactive Project Visualization / Single-File Report Generation  
+**Milestone:** v2.1  
+**Researched:** 2026-11-29  
+**Confidence:** HIGH  
 
 ---
 
 ## Executive Overview
 
-In modern node-graph engineering applications (Figma, Miro, Unreal Engine Blueprints, React Flow, AntV G6, Cytoscape, Blender Shader Editor), a **minimap and interactive viewport navigation engine** serves as the macro-cognitive spatial anchor. When working with complex Directed Acyclic Graphs (DAGs) exceeding 50 to 100+ nodes—such as multi-phase plan DAGs and macro project graphs in `gsd-viz`—engineers experience visual disorientation ("canvas drift") without constant global positional feedback.
+Milestone v2.1 elevates `gsd-viz` from a real-time reactive dashboard into an **analytical temporal station** and **portable decision artifact generator**.
 
-The purpose of this milestone is to deliver a hardware-accelerated, bidirectional dynamic minimap navigation system spanning both the **2D Plan DAG** (`@xyflow/react`) and the **Macro DAG** (`@antv/g6`), visually harmonized with `gsd-viz`'s 17 distinct themes and morphology profiles (CAD crosshairs, CRT phosphor tint, Wipeout chamfers, Dieter Rams tactile borders).
+While `gsd-viz` v1.0–v2.0 perfected multi-modal visualization (2D React Flow, 3D spatial Three.js, Macro G6 DAG, Kanban, Gantt, Workload matrix, Fleethub, and 17 morphological themes), users have identified three critical gaps when orchestrating complex, vibe-coded projects driven by autonomous coding agents (`gsd-core` / Claude / Gemini / OpenCode):
+
+1. **Temporal Blindness:** Teams cannot scrub backward to see *how* their plan DAG evolved across iterations, git commits, and milestone archival boundaries. Diffing is currently mental or buried in raw git logs.
+2. **Telemetry Opacity:** Coding agents execute multi-turn loops, invoke tools, consume millions of tokens, and accumulate model inference costs without granular per-phase or per-plan visualization (e.g. waterfall charts of tool executions and token spectrograms).
+3. **Distribution Barrier:** Sharing project status or architectural phase graphs with non-technical stakeholders, executive sponsors, or external clients currently requires running the local Node/Fastify server or Docker container. Teams need an **offline, zero-dependency, single-file interactive HTML/SVG report** that packages the project topology, metrics, and theme styling.
 
 ---
 
 ## Feature Landscape
 
-### Table Stakes (Users Expect These)
+### 1. Project Timeline Scrubber & Visual Graph Diffing
 
-Features users assume exist in any competent graph or spatial workspace. Missing these makes the minimap feel like a static decorative widget or broken thumbnail.
+Allows users to scrub through git commit history and `.planning/` artifact states, replaying the sequence of plan execution and highlighting topological mutations.
 
+#### Table Stakes
 | Feature | Why Expected | Complexity | Implementation Notes |
 |---------|--------------|------------|----------------------|
-| **Interactive Viewport Viewfinder ("Frustum Box")** | Users must see where the current main screen sits relative to the total graph extents; dragging the box moves the main canvas view. | MEDIUM | Geometric rectangle matching current canvas viewport ratio and zoom bounds. Coordinates mapped bidirectionally between graph world space and minimap local pixel space. |
-| **Click-to-Pan (Instant Recenter)** | Clicking anywhere on the minimap immediately centers the main canvas viewport at the clicked coordinate point. | LOW | Calculate click offset relative to minimap canvas dimensions, transform to world coordinates, and invoke canvas viewport `setCenter()` or smoothly animate canvas translation. |
-| **Bidirectional 60 FPS Viewport Dragging Sync** | Moving the main canvas (wheel pan, trackpad, spacebar drag) updates the minimap box in real time; dragging the minimap viewfinder smoothly pans the main canvas with zero perceivable stutter or lag. | MEDIUM | Decouple rendering using `requestAnimationFrame` or Canvas 2D transforms. Prevent feedback loops (flagging initiator of pan: `MINIMAP_DRAG` vs `CANVAS_PAN`). |
-| **Aspect Ratio Preservation & Auto-Fit Bounds** | The minimap must encapsulate the bounding box of all nodes plus padding, scaling uniformly without distorting node arrangements or edge directions. | LOW | Compute dynamic graph bounding box `[minX, minY, maxX, maxY]` with safe padding margins (~10-15%); calculate uniform aspect ratio scale factor $k = \min(w_{mini} / w_{graph}, h_{mini} / h_{graph})$. |
-| **Minimap Collapsibility & Docking State** | Users often need maximum screen real estate on smaller displays; a toggle button to collapse/dock/expand the minimap is essential. | LOW | Minimal toggle pill or hotkey (`M`), remembering user preference in local component state. Standard placement: bottom-right or bottom-left corner with z-index above graph controls. |
-| **Multi-Engine Compatibility (React Flow & AntV G6)** | `gsd-viz` has two primary graph canvases: 2D Plan DAG (`@xyflow/react`) and Macro DAG (`@antv/g6`). Navigation paradigm must feel seamless across both. | HIGH | Build a unified or adaptable Viewport Controller interface that hooks into React Flow's `useReactFlow()` viewport hooks and G6's `graph.getViewportCenter()` / `graph.translate()` / `graph.zoom()`. |
+| **Interactive Slider / Transport Controls** | Users need standard playback controls (Play, Pause, Step Forward, Step Backward, Scrub slider) to inspect timeline progression. | MEDIUM | Standard discrete step slider mapped to ordered historical states `[t_0 ... t_n]`. Keyboard shortcuts (`LeftArrow`, `RightArrow`, `Space` for play/pause). |
+| **Commit & Snapshot Milestones on Timeline Bar** | Scrubbing must indicate semantic points (git commit hashes, phase completion events, milestone releases). | MEDIUM | Render tick marks on the scrubber bar with distinct glyphs/colors for phase completion vs checkpoint vs standard commit. |
+| **Visual Graph Diff Highlighting (Add/Modify/Delete)** | When scrubbing to a state, the graph must highlight nodes/edges added (green/cyan), modified (amber), or removed/blocked (red/muted). | HIGH | Compute set difference between graph state $G_{t}$ and $G_{t-1}$ (or $G_{reference}$). Apply theme-aware glow/halo or dashed borders to changed nodes without breaking layout stability. |
+| **Temporal State Cache / Delta Stream** | Scrubbing must not trigger sequential blocking `git checkout` or expensive re-parsing on every pixel scrub. | HIGH | Pre-index planning state deltas server-side using `ProvenanceService` and git tree object extraction (`git show <commit>:.planning/...`). Stream snapshots or compute lightweight deltas. |
+| **Revert to Live ("Head") Indicator** | Users must easily know when they are viewing historical state vs live real-time state, and jump back with one click. | LOW | Prominent "HISTORICAL VIEW: [Commit/Phase] — JUMP TO HEAD" banner or HUD warning pill, disabling live actions while in historical mode. |
+
+#### Differentiators
+| Feature | Why Expected / Value Proposition | Complexity | Implementation Notes |
+|---------|-----------------------------------|------------|----------------------|
+| **Ghost Layout / Virtual Anchor Transitions** | When nodes appear/disappear during scrubbing, sudden layout reflows disorient the user. Preserving ghost silhouettes maintains spatial memory. | HIGH | Use Dagre/G6 virtual layout pins where deleted nodes fade into low-opacity wireframes ("ghosts") rather than collapsing layout coordinates violently. |
+| **Bidirectional Scrubbing with Synchronized Metric HUD** | As the user scrubs through time, all metric dials (burnup, completed requirements, bottleneck scores, tarjan cycles) update synchronously. | MEDIUM | Store historical snapshot metrics alongside topological deltas; bind to the active timeline scrubber state in Zustand store. |
+| **Milestone Transition Markers (v1.0 → v1.1 → v2.0)** | Visual delineation on the timeline showing when archived milestone phases were closed and new milestones initialized. | MEDIUM | Parse `.planning/milestones/` directory timestamps and correlate with git tags/commit history. |
+| **Tactile Audio Scrubbing Feedback** | Subtle mechanical clicks or frequency changes (synthesized pitch) as the slider snaps between commits or phase transitions. | LOW | Trigger Web Audio blips (`playClick`, `playFrequency`) throttled during scrubber scrub gestures. |
+
+#### Anti-Features
+| Anti-Feature | Why Avoid | What to Do Instead |
+|--------------|-----------|-------------------|
+| **Executing Destructive `git checkout` on Disk** | Changing local working tree files breaks the developer's live editor state, interrupts running tests, and risks data loss. | Read directly from git object database (`git show <commit>:<path>`) without touching working tree files. Historical playback is purely read-only in-memory projection. |
+| **Continuous Frame Interpolation Between Graph Topologies** | Attempting smooth morphing of arbitrary graph layouts with hundreds of nodes causes grotesque visual warping and heavy CPU load. | Use stepped discrete topological transitions with quick 150ms opacity fades and ghost wireframes. |
+| **Full History Git Log Ingestion for Giant Repos (10,000+ Commits)** | Parsing every commit in a 5-year-old repo causes memory bloat and long initial scan delays. | Filter git log strictly to commits touching `.planning/` or commits following GSD conventional tags (`feat(phase-*)`, `milestone(*)`, etc.), bounded to the last 200 relevant revisions. |
 
 ---
 
-### Differentiators (Competitive Advantage)
+### 2. Agent Run Telemetry & Token/Cost Spectrogram
 
-Features that set `gsd-viz` apart from generic out-of-the-box library minimaps, directly supporting its aesthetic craft ("telemetry station") and vibe-coding workflow context.
+Provides visibility into AI agent execution loops, model token utilization, tool call waterfalls, and compute costs per phase and plan.
 
-| Feature | Value Proposition | Complexity | Implementation Notes |
-|---------|-------------------|------------|----------------------|
-| **Thematic & Morphological Framing Harmonization** | Minimap framing dynamically adapts to active theme geometry profiles (`data-geometry`: CAD crosshairs, CRT phosphor glow & scanlines, Wipeout chamfered edges, Dieter Rams 1px solid border & matte surfaces, SCADA defense grid). | MEDIUM | Wrap minimap in polymorphic structural primitives (`CadCrosshairs`, `ChamferCard`, `HudFrame`) and inject theme CSS variables (`--theme-accent`, `--theme-bg`, `--theme-surface`). Canvas 2D drawing context adapts styling tokens. |
-| **Mini Radar Node Status Glyphs / Telemetry Dots** | In macro project management, seeing node positions alone is insufficient. Rendering status-coded glyphs (completed: green/cyan, running: pulsing amber/orange, blocked: alert red, pending: muted grey) provides instant situational awareness of bottlenecks without zooming in. | MEDIUM | In Canvas 2D pass, render lightweight geometry/dots with status colors. For active/running phases, render subtle radar pulse rings or high-contrast markers. |
-| **Simplified Geometric Node Downscaling (Dense Graph Optimization)** | 100+ nodes in SVG-based minimaps (default React Flow DOM minimap) cause severe DOM thrashing and layout thrashing during pan/zoom. Using pure Canvas 2D / OffscreenCanvas rendering keeps rendering under 1-2ms per frame. | HIGH | Canvas 2D batch rendering: skip text labels, drop complex card shadows; render primitive rounded rectangles, status dots, or micro wireframe bounding boxes. Cluster proximate nodes if count > 500. |
-| **Contextual Edge Flow Sparks / Topology Ribbons (Simplified)** | Showing simplified routing corridors/edges between phases gives instant insight into the dependency spine (critical path) on the minimap. | MEDIUM | Render single-pixel high-contrast bezier or straight lines connecting node centers using simplified topological paths, tinted with theme border/accent colors. |
-| **Interactive Viewport Zoom-Wheel on Minimap** | Hovering over the minimap and scrolling the mouse wheel zooms the main canvas in/out centered at that minimap cursor point. | MEDIUM | Capture wheel events over minimap container, translate minimap point to world coordinates, and adjust main canvas zoom level centered on that world coordinate. |
-| **Audio-Tactile Feedback on Boundary Hitting & Snapping** | When the viewport hits graph boundary limits or centers on a specific phase node, trigger subtle telemetry clicks (via `gsd-viz`'s existing Web Audio engine). | LOW | Connect with existing audio dispatch (`playBlip`, `playClick`, `playTone`) throttled during navigation transitions. |
+#### Table Stakes
+| Feature | Why Expected | Complexity | Implementation Notes |
+|---------|--------------|------------|----------------------|
+| **Token Breakdown per Plan/Phase** | Users must see input tokens, output tokens, and cache-read/cache-write tokens consumed by agents. | LOW | Aggregate token metrics across model runs. Display grouped stacked bar charts (Prompt / Completion / Cache). |
+| **Estimated Inference Cost ($ USD)** | Users need to know financial cost per plan and milestone, computed via standard model pricing tables (Claude 3.7/Sonnet, Gemini 2.0/Pro, GPT-4o). | LOW | Configurable cost-per-million-token matrix with preset pricing for leading providers; compute `(prompt_tokens * rate_in) + (completion_tokens * rate_out)`. |
+| **Agent Execution Waterfall / Gantt Span** | Visualizing agent turn durations, subagent dispatches, and tool execution times (e.g. read_file, run_command, web_search). | MEDIUM | Chrome DevTools-style waterfall swimlanes showing phase duration, broken down into sequential and parallel tool calls with millisecond timestamps. |
+| **Model / Harness Attribution** | Seeing which harness (Antigravity, Claude Code, OpenCode, Codex, Pi, Cursor) executed each plan or task. | LOW | Integrate with existing `ProvenanceService` harness classification and badge each telemetry span with harness insignia. |
+| **Tool Call Breakdown & Failure Rate** | Identifying which tools are called most frequently and which failed/retried (e.g. command exit code != 0). | MEDIUM | Pie/donut or ranked horizontal bar chart of tool calls with green/red status bars indicating success vs failure/timeout. |
+
+#### Differentiators
+| Feature | Why Expected / Value Proposition | Complexity | Implementation Notes |
+|---------|-----------------------------------|------------|----------------------|
+| **Token/Cost Spectrogram Heatmap** | A 2D density spectrogram (frequency vs time or phase vs token intensity) highlighting "hot" phases where agents looped excessively or experienced context blowups. | MEDIUM | Canvas 2D or SVG heatmap grid (columns: phases/plans, rows: token tiers or tool types, cell color: token volume or cost density) styled to active theme palette (phosphor, amber, rams monochrome). |
+| **Context Window Saturation Warning** | Visual indicator when an agent run approached model context limits (e.g. >160k tokens in a 200k window), alerting to memory degradation or compression risk. | MEDIUM | Threshold gauge or gradient warning stripe on phase cards showing peak context window utilization. |
+| **Token Efficiency Ratio (Tokens per Completed Task/LOC)** | An analytical metric showing developer value: tokens expended divided by tasks validated or files modified. | LOW | Metric computation `tokens_total / tasks_completed` and `cost / file_modified` displayed in Telemetry HUD. |
+| **Live SSE Telemetry Stream (Active Agent Watch)** | As an agent runs in the background, token counters tick up and tool spans light up in real time over SSE. | MEDIUM | Extend Fastify SSE hub (`/api/stream`) to broadcast telemetry events emitted by file watchers or harness log watchers. |
+
+#### Anti-Features
+| Anti-Feature | Why Avoid | What to Do Instead |
+|--------------|-----------|-------------------|
+| **Storing Full Raw LLM Prompt/Completion Payloads in Graph Store** | Storing megabytes of prompt text inside `.gsd-viz` state or git history causes massive bloat and leaks secrets/PII. | Extract and persist only structured telemetry metadata (token counts, tool names, durations, exit statuses, timestamp). Expose raw prompts only via ephemeral inspect links if local log files exist. |
+| **Hardcoding Vendor API Keys or Direct Billing Scrapes** | Requiring users to enter OpenAI/Anthropic secret API keys to fetch billing data introduces security vulnerabilities. | Parse token counts directly from local execution logs, harness metadata, or planning headers; calculate costs locally via transparent pricing presets. |
+| **Blocking Visualizer Rendering on Telemetry Ingestion** | Ingesting large JSON log files during initial page load freezes canvas initialization. | Stream telemetry asynchronously; decouple graph rendering from telemetry tab mounting. |
 
 ---
 
-### Anti-Features (Commonly Requested, Often Problematic)
+### 3. Standalone Interactive Single-File Report Exporter
 
-Features that seem appealing in product brainstorming but introduce severe performance degradation, UX confusion, or maintenance liabilities.
+Enables developers to generate an offline, zero-dependency, self-contained HTML/SVG file that packages the full project dashboard for team reviews, client handoffs, or static archiving.
 
-| Anti-Feature | Why Requested | Why Problematic | Alternative |
-|--------------|---------------|-----------------|-------------|
-| **Rendering Full DOM Nodes / Rich Text Inside Minimap** | "We want to read the phase title and progress bar directly in the minimap." | Catastrophic DOM overhead. Rendering 100+ nested React DOM cards inside a tiny 200px box destroys frame rates (sub-20 FPS during zoom/pan). Text becomes illegible sub-pixel noise. | Downscale to micro geometry: color-coded status pills or rectangular dots. Display node title on minimap hover via a lightweight tooltip/crosshair HUD label. |
-| **Interactive Node Selection / Dragging Nodes Within Minimap** | "Users should be able to reorganize the graph directly from the minimap." | High accidental misclick rate; tiny pixel-to-world conversion means a 2px hand slip shifts a node 150px in world space. Clashes with viewport pan/drag gestures. | Minimap is strictly for **viewport observation and navigation**. Node manipulation and editing remain solely on the primary canvas. |
-| **Synchronous Two-Way Canvas State Reflection via React State** | Putting viewport `(x, y, zoom)` directly into top-level global React state (e.g. Zustand or React Context) updated on every pixel move. | Causes full component re-render cascades across the entire app tree at 60 FPS, causing severe stutter and input lag. | Direct imperative sync using refs and lightweight event listeners (or RAF throttled loops). Main canvas and minimap talk via event emitters / direct canvas transform updates. |
-| **Minimap Inception (Showing Minimap Inside Minimap or Infinite Recursive Views)** | Architectural accidents when synchronizing viewports. | Visual clutter and recursive coordinate bugs. | Strict component isolation: the minimap canvas only projects graph world objects, never viewport overlays or HUD layers. |
-| **Heavy SVG Path Rendering for All Dependency Edges** | Rendering 200+ detailed arrowheads, spline routes, and labels in the minimap. | Visual clutter becomes a solid black/colored smudge, obscuring the nodes and viewfinder. SVG path calculation during pan degrades CPU. | Skip edge arrowheads and complex spline calculations; draw single-stroke direct lines or render nodes-only when graph density exceeds a threshold. |
+#### Table Stakes
+| Feature | Why Expected | Complexity | Implementation Notes |
+|---------|--------------|------------|----------------------|
+| **Single-File Zero-Dependency Output (.html)** | Recipient can double-click the file in any browser (Chrome, Safari, Firefox, Edge) with no server, no node_modules, and no internet connection required. | HIGH | Inlined CSS, inlined SVG icons (no external icon font CDNs), bundled minimal JS runtime, and embedded JSON payload (`<script id="gsd-snapshot" type="application/json">`). |
+| **Interactive Topology Graph (Pan & Zoom)** | The exported report cannot be a flat static image; stakeholders must be able to pan, zoom, click nodes, and inspect phase objectives. | HIGH | Lightweight SVG or micro-canvas graph renderer bundled into the export, pre-rendered with pre-computed coordinates (Dagre/G6 layout baked into JSON). |
+| **Active Theme & Morphology Fidelity** | The exported report must preserve the chosen theme styling (Imperial Bridge, Dieter Rams, Wipeout, CRT Phosphor, etc.) and typography. | MEDIUM | Inline CSS custom properties and embedded web-safe fallbacks or base64 woff2 font subsets. |
+| **Phase & Requirement Details Drawer** | Clicking any node in the exported report slides open a detail panel showing plan objectives, tasks, modified files, and completion status. | MEDIUM | Pure client-side Vanilla JS or pre-bundled micro React component reading from the inlined snapshot JSON. |
+| **Executive Release Summary Header** | High-level summary card: milestone status, completion percentage, total phases/plans, harness stats, and date stamp. | LOW | Pre-rendered semantic HTML header with high contrast metrics and print-friendly styling. |
+
+#### Differentiators
+| Feature | Why Expected / Value Proposition | Complexity | Implementation Notes |
+|---------|-----------------------------------|------------|----------------------|
+| **Offline Telemetry Spectrogram & Cost Breakdown** | Including the token usage and cost charts directly inside the standalone export. | MEDIUM | Pre-rendered SVG charts or bundled lightweight Canvas renderer (<30KB) drawing bar and waterfall graphs from embedded telemetry JSON. |
+| **Interactive Search & Filter in Static Export** | Stakeholders can search phases, filter by status (completed, planned, blocked), or filter by requirement ID without a backend. | LOW | In-memory client-side filter engine operating on the embedded JSON dataset. |
+| **Clean Print / PDF Export Stylesheet (`@media print`)** | Printing the standalone HTML produces a formatted executive briefing document without broken canvas viewports or clipped panels. | MEDIUM | Dedicated print CSS rules: unwraps scroll containers, hides interactive toolbars/controls, expands phase summaries into a clean multi-page grid. |
+| **Self-Contained Audit Trail & Watermark** | Export includes SHA-256 hash of the `.planning` state, git commit hash, and export timestamp for regulatory/compliance verification. | LOW | Generated during export assembly and displayed in the report footer metadata band. |
+
+#### Anti-Features
+| Anti-Feature | Why Avoid | What to Do Instead |
+|--------------|-----------|-------------------|
+| **Bundling Full React + Three.js + G6 + Vite Runtime (>15MB HTML)** | Generating an enormous HTML file that takes 5 seconds to load and chokes mobile browsers. | Use an optimized export compiler: bake pre-computed node layouts into SVG + minimal interaction script (<150KB total uncompressed, <50KB gzip). |
+| **External CDN Links for Scripts or Fonts in the "Offline" Report** | If the recipient opens the file behind a corporate firewall, on an airplane, or air-gapped network, external CDN requests fail and break the UI. | Zero external requests: inline all styles, embed base64/SVG assets, and self-contain all logic. |
+| **Interactive Writeback or Editing in Static Report** | Adding checkboxes or edit fields that fool the user into thinking edits will save back to git. | Strict read-only report presentation with clear "STATIC ARCHIVE" stamp and export provenance. |
 
 ---
 
-## Feature Dependencies
+## Feature Dependencies & Architectural Sequencing
 
 ```
-[Dense Graph Performance Engine (Canvas 2D Batching)]
-       └──required_by──> [Interactive Downscaled Minimap Canvas]
-                                 ├──requires──> [Coordinate Projection Matrix (World <-> Minimap)]
-                                 └──requires──> [Bidirectional 60 FPS Viewport Sync]
-                                                         │
-[Theme & Morphology Profiles] ──harmonizes──> [Thematic Minimap Frame & Visual Styling]
-                                                         │
-[Status & Dependency Graph State] ──enhances──> [Mini Radar Status Glyphs & Critical Path Spine]
-                                                         │
-[Minimap Click & Drag Events] ──triggers──> [Web Audio Telemetry Feedback]
+                    ┌────────────────────────────────────────┐
+                    │      Milestone v2.0 Live State         │
+                    │  (Macro G6, React Flow, 17 Themes,     │
+                    │   Provenance Service, Fastify Server)  │
+                    └───────────────────┬────────────────────┘
+                                        │
+             ┌──────────────────────────┴──────────────────────────┐
+             ▼                                                     ▼
+┌─────────────────────────────┐                       ┌─────────────────────────────┐
+│  Temporal Git Delta Engine  │                       │ Agent Telemetry Aggregator  │
+│  - Commit log scanner       │                       │ - Log parser / stream       │
+│  - In-memory tree reader    │                       │ - Token breakdown by plan   │
+│  - Planning state ratchet   │                       │ - Pricing calculation engine│
+└─────────────┬───────────────┘                       └──────────────┬──────────────┘
+              │                                                      │
+              ▼                                                      ▼
+┌─────────────────────────────┐                       ┌─────────────────────────────┐
+│  Timeline Scrubber HUD      │                       │ Token/Cost Spectrogram View │
+│  - Transport controls       │                       │ - Waterfall swimlanes       │
+│  - Visual graph diff halo   │                       │ - Token heatmaps            │
+│  - Virtual ghost anchors    │                       │ - Harness attribution badges│
+└─────────────┬───────────────┘                       └──────────────┬──────────────┘
+              │                                                      │
+              └──────────────────────────┬───────────────────────────┘
+                                         ▼
+                      ┌──────────────────────────────────────┐
+                      │ Standalone Report Compiler (Packer)  │
+                      │ - Pre-computed layout baker          │
+                      │ - Theme CSS inliner                  │
+                      │ - Self-contained interactive SVG/JS  │
+                      │ - Zero-CDN packaging                 │
+                      └──────────────────────────────────────┘
 ```
 
-### Dependency Notes
+---
 
-- **Bidirectional 60 FPS Viewport Sync requires Coordinate Projection Matrix:** To pan and drag without jitter, there must be a mathematically sound transformation pipeline:
-  $$\text{WorldCoord} \rightleftharpoons \text{CanvasCoord} \rightleftharpoons \text{MinimapCoord}$$
-  accounting for canvas offset, zoom scale, graph bounding box, and minimap aspect ratio padding.
-- **Interactive Downscaled Minimap Canvas requires Dense Graph Performance Engine:** A standard DOM/SVG approach fails when scaling to 100+ nodes. The minimap must use a dedicated `<canvas>` 2D context or lightweight WebGL layer with batched render calls.
-- **Thematic Minimap Frame harmonizes with Theme & Morphology Profiles:** The minimap container must hook into `gsd-viz`'s root `data-geometry` and CSS custom properties (e.g. CRT scanlines, Wipeout chamfers, CAD crosshairs, Dieter Rams tactile borders).
-- **Mini Radar Status Glyphs depend on Status & Dependency Graph State:** Relies on the existing task/phase state extracted from `@opengsd/gsd-core` artifacts (`completed`, `in-progress`, `blocked`, `pending`).
+## MVP Recommendation & Prioritization
+
+To ensure rapid delivery and cohesive feature validation, v2.1 should be phased into three deliberate layers:
+
+### Phase 1: Agent Telemetry & Token/Cost Spectrogram (Fastest Value)
+1. **Telemetry Data Pipeline:** Parse agent telemetry events (tokens, cost, tool durations) from local logs or planning headers.
+2. **Telemetry Waterfall & Spectrogram UI:** Implement telemetry panel with token distribution, cost estimate, and tool execution waterfall.
+3. **Phase Card Telemetry Badges:** Surface micro-telemetry tokens directly on the Macro DAG and Plan DAG cards.
+
+### Phase 2: Project Timeline Scrubber & Visual Graph Diffing
+1. **Git Planning Tree Delta Reader:** Backend endpoint (`/api/provenance/timeline`) serving historical planning snapshots without disk checkout.
+2. **Scrubber Bar Component:** Transport slider with semantic commit/phase pins and keyboard navigation.
+3. **Visual Diff Highlighter:** Additive (green) and modified (amber) node borders with ghost silhouettes for deleted/unborn phases.
+
+### Phase 3: Standalone Interactive Single-File Report Exporter
+1. **Export Compiler:** Server-side or client-side packer bundling the active project snapshot, pre-computed layout, and theme tokens into a single `.html`.
+2. **Interactive Offline SVG Canvas:** Pan, zoom, and node click detail drawer in the static file.
+3. **Print & Executive Summary Mode:** Formatted print stylesheet and compliance watermark.
 
 ---
 
-## MVP Definition
+## Sources & Confidence Assessment
 
-### Launch With (v1.6 Core Milestone)
-
-Minimum set of capabilities required to deliver on the milestone goal:
-
-- [ ] **Dual-Graph Viewport Synchronizer:** Adaptable coordinator integrating with `@xyflow/react` (Plan DAG) and `@antv/g6` (Macro DAG).
-- [ ] **Hardware-Accelerated Canvas 2D Minimap Renderer:** High-performance canvas loop rendering graph boundaries, simplified nodes, and status colors under 2ms.
-- [ ] **Interactive Viewfinder (Frustum Box):** Real-time rectangular viewport indicator with smooth drag-to-pan and click-to-recenter.
-- [ ] **Bidirectional 60 FPS Synchronization:** Non-blocking event sync keeping minimap and main canvas in lockstep without React render thrashing.
-- [ ] **Morphological & Thematic Shell Integration:** Styled wrapper respecting active themes (`cad`, `wipeout`, `crt`, `dieter_rams`, etc.) and geometry profiles.
-- [ ] **Mini Radar Node Status Glyphs:** Color-coded status dots/rectangles (done, running, blocked, planned) on minimap nodes.
-- [ ] **Minimap Controls:** Minimize/expand toggle button and subtle scale factor indicators.
-
-### Add After Validation (v1.6.x / Fast Follows)
-
-Enhancements to add once the core viewport engine is stable:
-
-- [ ] **Interactive Minimap Wheel Zooming:** Scroll wheel zoom centered on minimap cursor location.
-- [ ] **Telemetry Audio Integration:** Micro-clicks and spatial boundary hit audio cues using the Web Audio sound engine.
-- [ ] **Critical Path Spine Highlighting:** Dimming background nodes while highlighting the selected phase's immediate ancestors/descendants in the minimap.
-- [ ] **Minimap Position Anchoring:** User preference to dock minimap in any of the 4 screen corners (Top-Left, Top-Right, Bottom-Left, Bottom-Right).
-
-### Future Consideration (v2+)
-
-- [ ] **3D Cosmos Spatial Minimap:** 3D viewport orientation gizmo / frustum sphere for the 3D Cosmos view.
-- [ ] **Multi-User Viewport Ghosting:** Visualizing remote collaborators' viewport boxes in collaborative mode.
-
----
-
-## Feature Prioritization Matrix
-
-| Feature | User Value | Implementation Cost | Priority |
-|---------|------------|---------------------|----------|
-| **Interactive Viewport Viewfinder Box** | HIGH | MEDIUM | **P1** |
-| **Bidirectional 60 FPS Sync (Canvas <-> Minimap)** | HIGH | MEDIUM | **P1** |
-| **Canvas 2D Simplified Node Downscaling** | HIGH | MEDIUM | **P1** |
-| **Click-to-Pan (Instant Navigation)** | HIGH | LOW | **P1** |
-| **Mini Radar Node Status Glyphs** | HIGH | LOW | **P1** |
-| **Morphological Styling (CAD, Wipeout, Rams, CRT)** | HIGH | MEDIUM | **P1** |
-| **Minimap Collapse/Expand Toggle** | MEDIUM | LOW | **P1** |
-| **Simplified Dependency Spine / Corridors** | MEDIUM | MEDIUM | **P2** |
-| **Minimap Wheel-to-Zoom** | MEDIUM | LOW | **P2** |
-| **Audio-Tactile Boundary Cues** | LOW | LOW | **P2** |
-| **Multi-Corner Docking Customization** | LOW | LOW | **P3** |
-| **Node Label Tooltip HUD on Hover** | MEDIUM | MEDIUM | **P3** |
-
-**Priority key:**
-- **P1:** Must have for v1.6 milestone completion.
-- **P2:** Should have, incorporated during milestone polish.
-- **P3:** Nice to have, future iteration.
-
----
-
-## Competitor & Reference Analysis
-
-| Tool | Viewfinder & Navigation | Rendering Engine | Thematic / Visual Treatment | Lessons for `gsd-viz` |
-|------|--------------------------|------------------|-----------------------------|-----------------------|
-| **React Flow Built-in Minimap** | Click-to-pan, draggable viewport box. | SVG-based (DOM elements inside SVG). | Basic CSS classes; masks inactive areas with grey overlay. | Suffers performance drops at 150+ custom nodes. We must bypass SVG DOM cloning in favor of direct Canvas 2D rendering. |
-| **AntV G6 Minimap Plugin** | Viewport box with drag & click pan. | Canvas 2D or SVG thumbnail. | Functional, unstyled enterprise UI. | Good reference for math matrix transforms, but lacks aesthetic cohesion with `gsd-viz` theme engine. |
-| **Figma Canvas** | Persistent global canvas, auto-hiding zoom indicator and bird's eye panning. | WebGL / C++ WebAssembly. | Sleek, dark/light themed, highly responsive. | Viewport movements must feel instant (zero latency); don't let React state batching compromise gesture smoothness. |
-| **Unreal Engine 5 Blueprint Editor** | Navigation grid with high-contrast active viewport marquee. | Slate C++ / GPU Canvas. | Industrial CAD aesthetic, grid lines, glowing execution wires. | Demonstrates value of high-contrast "radar" status styling and CAD crosshair frame accents. |
-| **Blender Shader / Geometry Node Editor** | Micro overview map in corner with highlighted window. | OpenGL / GPU immediate mode. | Minimalist dark UI, color-coded node headers. | Node status should be indicated by bold color fills/dots, ignoring body details. |
-
----
-
-## Sources
-
-- React Flow Minimap API Documentation (`@xyflow/react` v12)
-- AntV G6 Plugin Minimap Specification & Architecture (`@antv/g6`)
-- `gsd-viz` Codebase Architecture (`PROJECT.md`, `packages/web/src/components/graph/`)
-- Modern Game Engine Viewport & Blueprint Minimap Design Conventions (Unreal Engine 5, Blender)
-- Spatial Interaction & 60 FPS Canvas Synchronization Design Patterns
-
----
-*Feature research for: Dynamic Canvas Viewport & Graph Minimap Engine*  
-*Researched: 2026-11-25*
+- **Confidence:** HIGH
+- **Sources Consulted:**
+  - `gsd-viz` codebase (`ProvenanceService`, `ProjectSnapshotSchema`, `@xyflow/react`, `@antv/g6`, `useViewportSync`).
+  - GitHub Timeline & GitKraken graph diffing interaction paradigms.
+  - LLM Observability standards (OpenInference, LangSmith trace waterfalls, Phoenix token telemetry).
+  - Single-file report packaging architectures (HTML webpack plugins, pytest-html, Jupyter nbconvert static single-file HTML).
