@@ -167,6 +167,13 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceManager,
   });
 
+  // Register Timeline API routes (Phase 44 / TIME-02, TIME-03, TIME-06)
+  const { timelineApiRoutes } = await import('./routes/timeline-api.js');
+  await server.register(timelineApiRoutes, {
+    workspaceRoot,
+    workspaceManager,
+  });
+
   // Static asset serving and SPA fallback for production / unified deployment
   if (shouldServeStatic) {
     let clientDistPath = options.staticClientPath;

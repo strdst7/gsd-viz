@@ -210,7 +210,7 @@ export class GitTimelineService {
     }
 
     // T-44-01: Validate commit hash parameter format strictly
-    if (!/^[a-zA-Z0-9_.-]+$/.test(commitHash)) {
+    if (!/^[a-zA-Z0-9_.~^-]+$/.test(commitHash)) {
       throw new Error(`Invalid commit hash: "${commitHash}"`);
     }
 
@@ -584,7 +584,7 @@ export class GitTimelineService {
       throw new Error('Commit hash must be a non-empty string');
     }
 
-    if (!/^[a-zA-Z0-9_.-]+$/.test(commitHash)) {
+    if (!/^[a-zA-Z0-9_.~^-]+$/.test(commitHash)) {
       throw new Error(`Invalid commit hash: "${commitHash}"`);
     }
 
