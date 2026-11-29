@@ -10,28 +10,21 @@ Empower developers and teams to effortlessly understand, track, and navigate com
 
 ## Current State
 
-- **Latest Shipped Version:** v1.6 Dynamic Canvas Viewport & Graph Minimap Engine (Shipped 2026-11-27)
-- **Active Milestone:** v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine (In Planning)
+- **Latest Shipped Version:** v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine (Shipped 2026-11-27)
+- **Active Milestone:** v2.1 Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter (In Planning)
 
-## Current Milestone: v2.0 Modular Graph Micro-Architecture & Universal Design Invariant Engine
+## Current Milestone: v2.1 Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter
 
-**Goal:** Establish an unshakeable, regression-proof foundation by decoupling all graph renderers into pluggable independent modules, completely overhauling the Macro DAG topology and card visuals, hardening the theme engine with strict structural invariants that purge all hardcoded styling gaps, and adding responsive multi-touch navigation.
+**Goal:** Provide full project timeline rewind/scrubbing with visual graph diffs, deep AI agent run telemetry with token/cost waterfall analytics, and a standalone single-file interactive report exporter for team and stakeholder reviews.
 
-**Key Focus Areas:**
-1. **Decoupled Graph Plugin Micro-Architecture:**
-   - Formal `IGraphPlugin` interface for independent graph lifecycle registration (React Flow, G6 Macro DAG, Three.js 3D Cosmos).
-   - Independent mounting, teardown, and error boundaries per graph renderer so adding or removing graphs cannot destabilize the shell.
-2. **Macro DAG Topology & Visual Realization:**
-   - Implicit phase-to-phase and milestone wave topology generation to eliminate 0-edge vertically squished nodes.
-   - High-contrast, theme-adaptive Phase/Milestone card nodes with progress metrics and clear dependency corridors in AntV G6.
-3. **Universal Theme & Morphology Invariant Engine (Zero Gaps Guarantee):**
-   - Eliminate all hardcoded Tailwind radius (`rounded-*`) and color (`bg-blue-*`, etc.) tokens across the entire application shell (Left Sidebar, Right Telemetry Drawers, Markdown Drawer, Header, Modals).
-   - Enforce authentic theme typography cascade (`--theme-font-headline`, `--theme-font-body`) across all layouts and panels.
-   - AST / scanner test suite verifying that no untokenized corner radius or accent colors can slip through.
-4. **Touch, Gesture & Mobile Viewport Navigation:**
-   - Fluid pinch-to-zoom and multi-touch dragging across the universal minimap and graph viewports.
+**Target features:**
+- **Project Timeline Scrubber & Visual Graph Diffing:** Interactive git & planning state timeline slider to scrub through project evolution, replay phase execution order, and highlight phase additions, modifications, or removals.
+- **Agent Run Telemetry & Token/Cost Spectrogram:** Live execution telemetry tracking agent turns, tool usage waterfalls, model token counts (input/output/cached), and estimated compute costs per plan/phase.
+- **Standalone Interactive Report Exporter:** Export an offline, self-contained single-file HTML/SVG dashboard report preserving active theme styling, interactive topology graph, phase metrics, and executive release summary without requiring a live server.
 
 ## Milestone History
+
+- **v2.0 — Modular Graph Micro-Architecture & Universal Design Invariant Engine (Shipped 2026-11-27)**: Pluggable IGraphPlugin interface with error boundaries, Macro DAG implicit topology & high-contrast phase card visuals, universal theme & morphology invariant purge with AST automated scanner, and multi-touch mobile navigation.
 
 - **v1.6 — Dynamic Canvas Viewport & Graph Minimap Engine (Shipped 2026-11-27)**: Universal minimap viewport engine, 60 FPS bidirectional sync, Canvas 2D status radar, and poly-engine integration across React Flow and AntV G6.
 - **v1.5 — Authentic Thematic Morphologies & Expanded UI Style Engine (Shipped 2026-11-25)**: Transformed visual styling and component geometries across all views with custom morphological profiles, six new authentic themes (`imperial_bridge`, `sgi_irix`, `dieter_rams`, `scada_defense`, `analog_audio`, `plc_factory`), bespoke physical UI controls (VU meters, rotary knobs, scanline toggles, rocker switches), and enhanced theme preview station.
@@ -49,6 +42,23 @@ Empower developers and teams to effortlessly understand, track, and navigate com
    - Multi-user presence, remote cursor indicators, and live broadcast of phase comments/annotations via WebSocket/SSE.
 2. **Heatmap Density Contours**:
    - Cluster bottlenecks and phase concurrency heatmaps in the minimap background.
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
 
 ## Context
 

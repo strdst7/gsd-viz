@@ -1,63 +1,38 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.6 — Dynamic Canvas Viewport & Graph Minimap Engine",
+  "milestone": "v2.1",
   "phases": [
     {
-      "number": "29",
-      "name": "Morphological Geometry Engine Expansion & Primitive Upgrades",
+      "number": "39",
+      "name": "Modular Graph Plugin Architecture & Error Boundaries",
       "status": "complete"
     },
     {
-      "number": "30",
-      "name": "Authentic Thematic Refactoring of Existing Themes",
+      "number": "40",
+      "name": "Macro DAG Topology & Visual Realization Engine",
       "status": "complete"
     },
     {
-      "number": "31",
-      "name": "Fleet Expansion — Six New Authentic Themes from Sample Themes",
+      "number": "41",
+      "name": "Universal Theme & Morphology Invariant Purge",
       "status": "complete"
     },
     {
-      "number": "32",
-      "name": "Bespoke Themed UI Controls & Tactile Elements",
+      "number": "42",
+      "name": "Theme Invariant Automated Scanner & AST Verification Suite",
       "status": "complete"
     },
     {
-      "number": "33",
-      "name": "Geometry Preview Station Upgrade, Contrast & Comprehensive Verification",
-      "status": "complete"
-    },
-    {
-      "number": "34",
-      "name": "Spatial Projection & Pure Viewport Math Matrix",
-      "status": "complete"
-    },
-    {
-      "number": "35",
-      "name": "Viewport Driver Abstraction & Bidirectional 60 FPS Sync",
-      "status": "complete"
-    },
-    {
-      "number": "36",
-      "name": "Dense Graph Canvas 2D Radar Engine & High-DPI Scaling",
-      "status": "complete"
-    },
-    {
-      "number": "37",
-      "name": "Thematic & Morphological Framing Shell",
-      "status": "complete"
-    },
-    {
-      "number": "38",
-      "name": "Macro DAG (AntV G6) Integration & Poly-Engine End-to-End Verification",
+      "number": "43",
+      "name": "Multi-Touch & Mobile Viewport Navigation",
       "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-11-27T11:44:31.138Z"
+  "updated_at": "2026-11-29T13:58:29.219Z"
 }

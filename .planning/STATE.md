@@ -1,20 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v2.0
-milestone_name: Modular Graph Micro-Architecture & Universal Design Invariant Engine
-status: Complete
-stopped_at: All phases complete for v2.0 (Phases 39-43)
-last_updated: "2026-11-27T12:18:00.000Z"
-last_activity: 2026-11-27
-last_activity_desc: Completed Phase 43 Multi-Touch & Mobile Viewport Navigation; Milestone v2.0 Complete
-state_head: "c482b3e"
+milestone: v2.1
+milestone_name: Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter
+status: planning
+last_updated: "2026-11-29T13:58:29.213Z"
+last_activity: 2026-11-29
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
-current_phase: 43
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -29,10 +25,11 @@ See: [.planning/PROJECT.md](file:///C:/Users/C-Fu/Documents/gsd-viz/.planning/PR
 
 ## Current Position
 
-Phase: 39 - Modular Graph Plugin Architecture & Error Boundaries
+Phase: Not started (defining requirements)
 Plan: —
-Status: In Planning
-Last activity: 2026-11-27 — Milestone v2.0 initialized
+Status: Defining requirements
+Last activity: 2026-11-29 — Milestone v2.1 started
+
 
 ## Performance Metrics
 
