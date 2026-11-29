@@ -16,6 +16,7 @@ import type {
   TimelineCommitItem,
   TimelineCommitsResponse,
   TimelineSnapshotResponse,
+  TimelineDiffResult,
 } from '@gsd-viz/shared';
 import { type AppTheme, isValidTheme, getThemeGeometry } from '../components/theme/theme-types.ts';
 import { type UXMode, isValidUXMode } from '../components/mode/mode-types.ts';
@@ -145,6 +146,7 @@ export interface ProjectStoreState {
   timelineCommits: TimelineCommitItem[];
   activeCommitHash: string | null;
   historicalSnapshot: ProjectSnapshot | null;
+  activeDiff: TimelineDiffResult | null;
   isScrubbing: boolean;
   isPlaying: boolean;
   playbackSpeed: number;
@@ -191,6 +193,7 @@ export interface ProjectStoreState {
   // Temporal Time-Travel Actions (Phase 45 / TIME-01, TIME-04, D-02, D-03)
   setTimelineCommits: (commits: TimelineCommitItem[]) => void;
   fetchTimelineCommits: () => Promise<void>;
+  fetchTimelineDiff: (from: string, to?: string) => Promise<TimelineDiffResult | null>;
   scrubToCommit: (hash: string | null) => Promise<void>;
   stepCommit: (direction: 'prev' | 'next') => void;
   togglePlayback: () => void;
@@ -234,6 +237,40 @@ function addToClientLruCache(hash: string, snapshot: ProjectSnapshot): void {
   clientSnapshotLruCache.set(hash, snapshot);
 }
 
+// ==========================================
+// Client-Side Diff LRU Cache (Phase 45 / TIME-04, TIME-05, D-02)
+// ==========================================
+const CLIENT_DIFF_CACHE_LIMIT = 50;
+const clientDiffLruCache = new Map<string, TimelineDiffResult>();
+
+export function getClientDiffCache(): Map<string, TimelineDiffResult> {
+  return clientDiffLruCache;
+}
+
+export function clearClientDiffCache(): void {
+  clientDiffLruCache.clear();
+}
+
+function getFromClientDiffLruCache(key: string): TimelineDiffResult | undefined {
+  if (!clientDiffLruCache.has(key)) return undefined;
+  const diff = clientDiffLruCache.get(key)!;
+  clientDiffLruCache.delete(key);
+  clientDiffLruCache.set(key, diff);
+  return diff;
+}
+
+function addToClientDiffLruCache(key: string, diff: TimelineDiffResult): void {
+  if (clientDiffLruCache.has(key)) {
+    clientDiffLruCache.delete(key);
+  } else if (clientDiffLruCache.size >= CLIENT_DIFF_CACHE_LIMIT) {
+    const oldestKey = clientDiffLruCache.keys().next().value;
+    if (oldestKey) {
+      clientDiffLruCache.delete(oldestKey);
+    }
+  }
+  clientDiffLruCache.set(key, diff);
+}
+
 let activeSnapshotAbortController: AbortController | null = null;
 let playbackTimerId: ReturnType<typeof setInterval> | null = null;
 
@@ -264,6 +301,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   timelineCommits: [],
   activeCommitHash: null,
   historicalSnapshot: null,
+  activeDiff: null,
   isScrubbing: false,
   isPlaying: false,
   playbackSpeed: 1.0,
@@ -874,6 +912,41 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
     }
   },
 
+  fetchTimelineDiff: async (from: string, to?: string) => {
+    if (!from) return null;
+    const cacheKey = `${from}->${to || 'working-tree'}`;
+    const cached = getFromClientDiffLruCache(cacheKey);
+    if (cached) {
+      if (!to || to === 'working-tree') {
+        if (get().activeCommitHash === from) {
+          set({ activeDiff: cached });
+        }
+      }
+      return cached;
+    }
+
+    try {
+      const url = to
+        ? `/api/timeline/diff?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+        : `/api/timeline/diff?from=${encodeURIComponent(from)}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: Failed to fetch timeline diff`);
+      }
+      const diff: TimelineDiffResult = await res.json();
+      addToClientDiffLruCache(cacheKey, diff);
+      if (!to || to === 'working-tree') {
+        if (get().activeCommitHash === from) {
+          set({ activeDiff: diff });
+        }
+      }
+      return diff;
+    } catch (err: any) {
+      console.error('Failed to fetch timeline diff', err);
+      return null;
+    }
+  },
+
   scrubToCommit: async (hash: string | null) => {
     if (activeSnapshotAbortController) {
       activeSnapshotAbortController.abort();
@@ -884,12 +957,16 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
       set({
         activeCommitHash: hash,
         historicalSnapshot: null,
+        activeDiff: null,
         timelineLoading: false,
         timelineError: null,
       });
       playTelemetrySound('click');
       return;
     }
+
+    // Trigger diff fetching for historical commit
+    get().fetchTimelineDiff(hash);
 
     // Check LRU cache
     const cached = getFromClientLruCache(hash);
@@ -1063,6 +1140,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
     set({
       activeCommitHash: null,
       historicalSnapshot: null,
+      activeDiff: null,
       isPlaying: false,
       isScrubbing: false,
       timelineLoading: false,

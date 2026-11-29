@@ -50,7 +50,7 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
         <TimelineTransportBar onClose={() => setIsTransportOpen(false)} />
       )}
 
-      <div className="w-full h-10 min-h-[40px] px-4 flex items-center">
+      <div className="w-full h-10 min-h-[40px] max-h-10 px-4 flex items-center">
         <div className="max-w-[1720px] w-full mx-auto flex items-center justify-between gap-2">
           {/* Left Telemetry Cluster: SSE Stream Status & Latency with HudFrame corner accent */}
           <HudFrame

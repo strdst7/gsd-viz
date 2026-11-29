@@ -1,4 +1,4 @@
-import type { Phase, Plan } from '@gsd-viz/shared';
+import type { Phase, Plan, TimelineDiffResult } from '@gsd-viz/shared';
 import type { PlanNodeType, DependencyEdgeType } from './graph-types.ts';
 
 export interface GraphElements {
@@ -8,9 +8,53 @@ export interface GraphElements {
 
 export function buildGraphNodesAndEdges(
   phase?: Phase | null,
-  onNodeSelect?: (plan: Plan) => void
+  onNodeSelect?: (plan: Plan) => void,
+  activeDiff?: TimelineDiffResult | null
 ): GraphElements {
-  const plans = phase?.plans || [];
+  const plans = [...(phase?.plans || [])];
+
+  // Synthesize ghost Plan objects for removed plans to guarantee Dagre layout stability (per D-02)
+  if (activeDiff && phase) {
+    const phaseDelta = activeDiff.phases?.find((p) => {
+      const pNum = String(p.phaseNumber).replace(/^0+/, '');
+      const curNum = String(phase.number).replace(/^0+/, '');
+      return (
+        pNum === curNum ||
+        String(p.phaseNumber) === String(phase.number) ||
+        p.phaseName === phase.name
+      );
+    });
+
+    if (phaseDelta && phaseDelta.plans) {
+      for (const planDelta of phaseDelta.plans) {
+        if (planDelta.status === 'removed') {
+          const alreadyExists = plans.some(
+            (p) =>
+              p.id === planDelta.planId ||
+              p.id.toLowerCase() === planDelta.planId.toLowerCase() ||
+              p.id.replace(/-PLAN$/i, '') === planDelta.planId.replace(/-PLAN$/i, '')
+          );
+          if (!alreadyExists) {
+            const ghostPlan: Plan = {
+              id: planDelta.planId,
+              phase: String(phase.number ?? planDelta.phaseNumber),
+              plan: planDelta.planId.replace(/^[0-9]+-/, '').replace(/-PLAN$/i, ''),
+              wave: 1,
+              depends_on: [],
+              requirements: [],
+              files_modified: [],
+              tasks: [],
+              status: 'planned',
+              objective:
+                planDelta.details ||
+                'Removed plan (ghost placeholder for layout stability)',
+            };
+            plans.push(ghostPlan);
+          }
+        }
+      }
+    }
+  }
   const nodes: PlanNodeType[] = [];
   const edges: DependencyEdgeType[] = [];
 
