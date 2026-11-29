@@ -124,7 +124,7 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 ### 🚧 v2.1 Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter (Phases 44-48)
 
 - [ ] **Phase 44: Git Planning Time-Travel Engine & Snapshot Diffing** - Non-destructive git plumbing service, commit indexer, and planning AST structural diffing.
-- [ ] **Phase 45: Interactive Timeline Scrubber & Visual Graph Diffing** - Scrubber transport bar, temporal proxy projection across views, and morphological diff decorator overlays.
+- [x] **Phase 45: Interactive Timeline Scrubber & Visual Graph Diffing** - Scrubber transport bar, temporal proxy projection across views, and morphological diff decorator overlays.
 - [ ] **Phase 46: Agent Run Telemetry Ingestion & Cost Engine** - Multi-harness JSONL streaming parser, micro-cent integer cost calculator, and real-time SSE telemetry hub.
 - [ ] **Phase 47: Token Spectrogram & Agent Waterfall Station** - Interactive Canvas 2D cost spectrogram, execution waterfall swimlane, and saturation warning badges.
 - [ ] **Phase 48: Standalone Interactive Single-File Report Exporter** - Zero-dependency HTML exporter, offline SVG/Canvas topology viewer, sanitized JSON hydration, and print briefing layout.
@@ -158,7 +158,7 @@ Plans:
 **Plans**: 2 plans
 Plans:
 - [x] 45-01-PLAN.md — Zustand Temporal State Slice, Virtual Snapshot Proxy (`useActiveSnapshot`), Client LRU Caching & Transport Controls in BottomTelemetryBar
-- [ ] 45-02-PLAN.md — Visual Graph Diff Decorator Layer, Morphological Halos, Ghost Wireframe Silhouettes & Multi-View Projection  
+- [x] 45-02-PLAN.md — Visual Graph Diff Decorator Layer, Morphological Halos, Ghost Wireframe Silhouettes & Multi-View Projection  
 **UI hint**: yes
 
 ### Phase 46: Agent Run Telemetry Ingestion & Cost Engine
@@ -202,7 +202,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1-43 (v1.0 - v2.0) | 68/68 | Complete | 2026-11-27 |
 | 44. Git Planning Time-Travel Engine & Snapshot Diffing | 2/2 | Complete | 2026-11-29 |
-| 45. Interactive Timeline Scrubber & Visual Graph Diffing | 1/2 | In progress | - |
+| 45. Interactive Timeline Scrubber & Visual Graph Diffing | 2/2 | Complete | 2026-11-29 |
 | 46. Agent Run Telemetry Ingestion & Cost Engine | 0/0 | Not started | - |
 | 47. Token Spectrogram & Agent Waterfall Station | 0/0 | Not started | - |
 | 48. Standalone Interactive Single-File Report Exporter | 0/0 | Not started | - |
