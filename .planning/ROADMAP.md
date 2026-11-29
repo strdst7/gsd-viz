@@ -144,8 +144,8 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
   4. System cleanly differentiates between historical committed snapshots, HEAD, and dirty working tree changes using an explicit 3-state domain model.
 **Plans**: 2 plans
 Plans:
-- [ ] 44-01-PLAN.md — Shared Schemas & Git Plumbing Time-Travel Engine with LRU Caching
-- [ ] 44-02-PLAN.md — Structural AST Diff Engine & Fastify Timeline API Endpoints
+- [x] 44-01-PLAN.md — Shared Schemas & Git Plumbing Time-Travel Engine with LRU Caching
+- [x] 44-02-PLAN.md — Structural AST Diff Engine & Fastify Timeline API Endpoints
 
 ### Phase 45: Interactive Timeline Scrubber & Visual Graph Diffing
 **Goal**: Enable users to scrub through project history interactively and inspect morphological visual diff overlays across React Flow, AntV G6, Kanban, and Gantt views.  
@@ -198,7 +198,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1-43 (v1.0 - v2.0) | 68/68 | Complete | 2026-11-27 |
-| 44. Git Planning Time-Travel Engine & Snapshot Diffing | 1/2 | In progress | - |
+| 44. Git Planning Time-Travel Engine & Snapshot Diffing | 2/2 | Complete | 2026-11-29 |
 | 45. Interactive Timeline Scrubber & Visual Graph Diffing | 0/0 | Not started | - |
 | 46. Agent Run Telemetry Ingestion & Cost Engine | 0/0 | Not started | - |
 | 47. Token Spectrogram & Agent Waterfall Station | 0/0 | Not started | - |
