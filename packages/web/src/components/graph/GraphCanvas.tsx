@@ -257,7 +257,8 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         >
           <Background color="var(--border-subtle)" gap={20} size={1.5} />
           <Controls
-            className="!bg-[var(--bg-surface)] !border !border-[var(--border-subtle)] !rounded-lg !shadow-xl [&>button]:!bg-[var(--bg-muted)] [&>button]:!border-[var(--border-subtle)] [&>button]:!text-[var(--text-primary)] [&>button:hover]:!bg-[var(--accent-primary)]/20"
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+            className="!bg-[var(--bg-surface)] !border !border-[var(--border-subtle)] !shadow-xl [&>button]:!bg-[var(--bg-muted)] [&>button]:!border-[var(--border-subtle)] [&>button]:!text-[var(--text-primary)] [&>button:hover]:!bg-[var(--accent-primary)]/20"
             showInteractive={false}
           />
         </ReactFlow>

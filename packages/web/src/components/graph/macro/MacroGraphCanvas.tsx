@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Graph, NodeEvent } from '@antv/g6';
-import { useProjectStore } from '../../../store/project-store.ts';
+import { useProjectStore, useActiveSnapshot, useActiveDiff } from '../../../store/project-store.ts';
 import {
   transformSnapshotToG6,
   sanitizeDocumentPath,
@@ -23,7 +23,8 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<Graph | null>(null);
 
-  const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
+  const activeSnapshot = useActiveSnapshot();
+  const activeDiff = useActiveDiff();
   const simulatedPlanStatuses = useProjectStore((s) => s.simulatedPlanStatuses);
   const openDocument = useProjectStore((s) => s.openDocument);
   const showMinimap = useProjectStore((s) => s.showMinimap);
@@ -49,10 +50,10 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleMinimap]);
 
-  // Transform snapshot to G6 data model
+  // Transform snapshot to G6 data model with active diff styling & ghost node layout stability
   const graphData: MacroGraphData = useMemo(() => {
-    return transformSnapshotToG6(projectSnapshot, simulatedPlanStatuses);
-  }, [projectSnapshot, simulatedPlanStatuses]);
+    return transformSnapshotToG6(activeSnapshot, simulatedPlanStatuses, activeDiff);
+  }, [activeSnapshot, simulatedPlanStatuses, activeDiff]);
 
   useEffect(() => {
     setNodeCount(graphData.nodes.length);
@@ -222,7 +223,9 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
     };
   }, [getLayoutConfig, layoutType, viewportDriver]);
 
-  // Update data when snapshot or statuses change
+  // Update data when snapshot or statuses change without resetting user pan/zoom viewport
+  const isFirstDataRender = useRef(true);
+
   useEffect(() => {
     if (!graphRef.current) return;
     graphRef.current.setData({
@@ -233,7 +236,10 @@ export const MacroGraphCanvas: React.FC<MacroGraphCanvasProps> = ({
     graphRef.current
       .render()
       .then(() => {
-        graphRef.current?.fitView();
+        if (isFirstDataRender.current) {
+          isFirstDataRender.current = false;
+          graphRef.current?.fitView();
+        }
         viewportDriver.notifyViewportChange(viewportDriver.getViewport());
       })
       .catch(() => {});

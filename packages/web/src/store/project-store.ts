@@ -942,7 +942,6 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
       }
       return diff;
     } catch (err: any) {
-      console.error('Failed to fetch timeline diff', err);
       return null;
     }
   },

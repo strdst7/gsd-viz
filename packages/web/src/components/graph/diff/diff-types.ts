@@ -19,7 +19,7 @@ function normalizePhaseNumber(num: number | string): string {
  */
 export function getPlanDiffDelta(
   planId: string,
-  diff: TimelineDiffResult | null
+  diff?: TimelineDiffResult | null
 ): PlanDiffDelta | undefined {
   if (!diff || !diff.phases) return undefined;
 
@@ -46,7 +46,7 @@ export function getPlanDiffDelta(
  */
 export function getPlanDiffStatus(
   planId: string,
-  diff: TimelineDiffResult | null
+  diff?: TimelineDiffResult | null
 ): NodeDiffStatus {
   const delta = getPlanDiffDelta(planId, diff);
   return delta ? delta.status : 'unchanged';
@@ -57,7 +57,7 @@ export function getPlanDiffStatus(
  */
 export function getPhaseDiffDelta(
   phaseNumber: number | string,
-  diff: TimelineDiffResult | null
+  diff?: TimelineDiffResult | null
 ): PhaseDiffDelta | undefined {
   if (!diff || !diff.phases) return undefined;
 
@@ -84,7 +84,7 @@ export function getPhaseDiffDelta(
  */
 export function getPhaseDiffStatus(
   phaseNumber: number | string,
-  diff: TimelineDiffResult | null
+  diff?: TimelineDiffResult | null
 ): NodeDiffStatus {
   const delta = getPhaseDiffDelta(phaseNumber, diff);
   return delta ? delta.status : 'unchanged';

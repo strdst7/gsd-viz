@@ -1,5 +1,6 @@
-import type { ProjectSnapshot, Phase, Plan, Status } from '@gsd-viz/shared';
+import type { ProjectSnapshot, Phase, Plan, Status, TimelineDiffResult } from '@gsd-viz/shared';
 import { getPlanDocumentPath } from '../../../utils/plan-path.ts';
+import { getPlanDiffStatus, getPhaseDiffStatus } from '../diff/diff-types.ts';
 
 export interface G6NodeData {
   id: string;
@@ -135,7 +136,8 @@ export function sanitizeDocumentPath(path: string | undefined): string | null {
  */
 export function transformSnapshotToG6(
   snapshot: ProjectSnapshot | null,
-  simulatedStatuses?: Record<string, Status>
+  simulatedStatuses?: Record<string, Status>,
+  activeDiff?: TimelineDiffResult | null
 ): MacroGraphData {
   if (!snapshot) {
     return { nodes: [], edges: [], combos: [] };
@@ -152,6 +154,24 @@ export function transformSnapshotToG6(
   for (const phase of phases) {
     const phaseSlug = phase.slug || `phase-${phase.number}`;
     const comboId = `combo-${phaseSlug}`;
+    const phaseDiffStatus = getPhaseDiffStatus(phase.number, activeDiff);
+
+    let comboStroke = 'var(--border-subtle)';
+    let comboLineWidth = 1;
+    let comboLineDash: number[] | undefined = undefined;
+    let comboOpacity = 1;
+
+    if (phaseDiffStatus === 'added') {
+      comboStroke = '#10b981';
+      comboLineWidth = 2;
+    } else if (phaseDiffStatus === 'modified') {
+      comboStroke = '#f59e0b';
+      comboLineWidth = 2;
+    } else if (phaseDiffStatus === 'removed') {
+      comboStroke = '#f43f5e';
+      comboLineDash = [4, 4];
+      comboOpacity = 0.45;
+    }
 
     combos.push({
       id: comboId,
@@ -160,12 +180,15 @@ export function transformSnapshotToG6(
         phaseNumber: phase.number,
         phaseSlug,
         status: phase.status,
+        diffStatus: phaseDiffStatus,
       },
       style: {
         labelText: `Phase ${phase.number}: ${phase.name}`,
         fill: 'var(--bg-surface)',
-        stroke: 'var(--border-subtle)',
-        lineWidth: 1,
+        stroke: comboStroke,
+        lineWidth: comboLineWidth,
+        lineDash: comboLineDash,
+        opacity: comboOpacity,
         radius: 8,
         labelFill: 'var(--text-muted)',
       },
@@ -187,6 +210,39 @@ export function transformSnapshotToG6(
         getPlanDocumentPath(phaseSlug, plan.id)
       );
 
+      // Compute plan visual diff status & morphological styles (Phase 45 / TIME-05, D-02)
+      const planDiffStatus = getPlanDiffStatus(plan.id, activeDiff);
+
+      let stroke = color.stroke;
+      let fill = color.fill;
+      let lineWidth = 2;
+      let lineDash: number[] | undefined = undefined;
+      let opacity = 1;
+      let badgeText: string | undefined = undefined;
+      let shadowColor: string | undefined = undefined;
+      let shadowBlur: number | undefined = undefined;
+
+      if (planDiffStatus === 'added') {
+        stroke = '#10b981';
+        lineWidth = 3;
+        badgeText = '+ADDED';
+        shadowColor = '#10b981';
+        shadowBlur = 14;
+      } else if (planDiffStatus === 'modified') {
+        stroke = '#f59e0b';
+        lineWidth = 3;
+        lineDash = [6, 3];
+        badgeText = '~MODIFIED';
+        shadowColor = '#f59e0b';
+        shadowBlur = 10;
+      } else if (planDiffStatus === 'removed') {
+        stroke = '#f43f5e';
+        lineDash = [4, 4];
+        fill = 'rgba(20, 20, 25, 0.3)';
+        opacity = 0.45;
+        badgeText = '-REMOVED';
+      }
+
       nodes.push({
         id: plan.id,
         combo: comboId,
@@ -202,19 +258,117 @@ export function transformSnapshotToG6(
           tasksCount: tasks.length,
           completedTasksCount: completedTasks,
           requirements: plan.requirements || [],
+          diffStatus: planDiffStatus,
+          badgeText,
         },
         style: {
-          labelText: `${plan.id} [W${plan.wave || 1}]\n${(plan.objective || '').slice(0, 26)}${(plan.objective?.length || 0) > 26 ? '...' : ''}\n${completedTasks}/${tasks.length} tasks • ${status.toUpperCase()}`,
-          fill: color.fill,
-          stroke: color.stroke,
-          lineWidth: 2,
+          labelText: badgeText
+            ? `[${badgeText}] ${plan.id} [W${plan.wave || 1}]\n${(plan.objective || '').slice(0, 24)}${(plan.objective?.length || 0) > 24 ? '...' : ''}\n${completedTasks}/${tasks.length} tasks • ${status.toUpperCase()}`
+            : `${plan.id} [W${plan.wave || 1}]\n${(plan.objective || '').slice(0, 26)}${(plan.objective?.length || 0) > 26 ? '...' : ''}\n${completedTasks}/${tasks.length} tasks • ${status.toUpperCase()}`,
+          fill,
+          stroke,
+          lineWidth,
+          lineDash,
+          opacity,
+          shadowColor,
+          shadowBlur,
           radius: 8,
           size: [210, 68],
           labelFill: '#f8fafc',
           labelFontSize: 11,
           labelFontWeight: 500,
+          badgeText,
         },
       });
+    }
+  }
+
+  // Inject ghost nodes and combos for removed phases and plans to preserve macro topology stability (TIME-05, D-02)
+  if (activeDiff && activeDiff.phases) {
+    for (const phaseDelta of activeDiff.phases) {
+      const pNum = String(phaseDelta.phaseNumber).replace(/^0+/, '');
+      const existingPhase = phases.find(
+        (p) => String(p.number).replace(/^0+/, '') === pNum || p.name === phaseDelta.phaseName
+      );
+      const phaseSlug = existingPhase?.slug || `phase-${phaseDelta.phaseNumber}`;
+      const comboId = `combo-${phaseSlug}`;
+
+      // Inject ghost phase combo if whole phase was removed
+      if (!existingPhase && phaseDelta.status === 'removed') {
+        const comboExists = combos.some((c) => c.id === comboId);
+        if (!comboExists) {
+          combos.push({
+            id: comboId,
+            data: {
+              label: `Phase ${phaseDelta.phaseNumber}: ${phaseDelta.phaseName} [-REMOVED]`,
+              phaseNumber: phaseDelta.phaseNumber,
+              phaseSlug,
+              status: 'planned',
+              diffStatus: 'removed',
+            },
+            style: {
+              labelText: `Phase ${phaseDelta.phaseNumber}: ${phaseDelta.phaseName} [-REMOVED]`,
+              fill: 'rgba(20, 20, 25, 0.2)',
+              stroke: '#f43f5e',
+              lineWidth: 1.5,
+              lineDash: [4, 4],
+              opacity: 0.45,
+              radius: 8,
+              labelFill: 'var(--text-muted)',
+            },
+          });
+        }
+      }
+
+      // Inject ghost plan nodes for removed plans
+      if (phaseDelta.plans) {
+        for (const planDelta of phaseDelta.plans) {
+          if (planDelta.status === 'removed') {
+            const alreadyExists =
+              allPlanIds.has(planDelta.planId) ||
+              Array.from(allPlanIds).some(
+                (id) => id.replace(/-PLAN$/i, '') === planDelta.planId.replace(/-PLAN$/i, '')
+              );
+
+            if (!alreadyExists) {
+              allPlanIds.add(planDelta.planId);
+              nodes.push({
+                id: planDelta.planId,
+                combo: comboId,
+                data: {
+                  label: `${planDelta.planId} [-REMOVED]`,
+                  nodeType: 'plan',
+                  planId: planDelta.planId,
+                  phaseSlug,
+                  wave: 1,
+                  title: planDelta.details || `${planDelta.planId} (Removed Ghost Plan)`,
+                  status: 'planned',
+                  tasksCount: 0,
+                  completedTasksCount: 0,
+                  requirements: [],
+                  isGhost: true,
+                  diffStatus: 'removed',
+                  badgeText: '-REMOVED',
+                },
+                style: {
+                  labelText: `[-REMOVED] ${planDelta.planId}\n${(planDelta.details || 'Removed plan').slice(0, 24)}\n0/0 tasks • REMOVED`,
+                  fill: 'rgba(20, 20, 25, 0.3)',
+                  stroke: '#f43f5e',
+                  lineWidth: 2,
+                  lineDash: [4, 4],
+                  opacity: 0.45,
+                  radius: 8,
+                  size: [210, 68],
+                  labelFill: '#94a3b8',
+                  labelFontSize: 11,
+                  labelFontWeight: 500,
+                  badgeText: '-REMOVED',
+                },
+              });
+            }
+          }
+        }
+      }
     }
   }
 
