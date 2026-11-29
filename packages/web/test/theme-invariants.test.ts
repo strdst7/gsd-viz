@@ -10,6 +10,7 @@ describe('Theme Invariant Automated Scanner Suite (Phase 42 REQ-THEME-04)', () =
     'src/components/layout/Sidebar.tsx',
     'src/components/layout/Header.tsx',
     'src/components/layout/BottomTelemetryBar.tsx',
+    'src/components/timeline/TimelineTransportBar.tsx',
     'src/components/drawer/PlanInspectorDrawer.tsx',
     'src/components/drawer/DrawerHeader.tsx',
     'src/components/drawer/MarkdownDrawer.tsx',
