@@ -248,3 +248,8 @@ export type CustomCoordinate = z.infer<typeof CustomCoordinateSchema>;
 // ==========================================
 export * from './types/project-hub.js';
 
+// ==========================================
+// Git Planning Time-Travel Re-exports (Phase 44)
+// ==========================================
+export * from './types/timeline.js';
+
