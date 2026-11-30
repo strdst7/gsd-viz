@@ -152,7 +152,7 @@ export function getOfflineRuntimeScript(): string {
       metricsSummary.appendChild(card);
     });
 
-    // Populate Print Summary
+    // Populate Print Summary (EXPO-05)
     const printMetrics = document.getElementById('print-metrics');
     if (printMetrics) {
       printMetrics.textContent = '';
@@ -160,9 +160,12 @@ export function getOfflineRuntimeScript(): string {
         const box = document.createElement('div');
         box.className = 'print-box';
         const strong = document.createElement('strong');
-        strong.textContent = m.label + ': ';
+        strong.textContent = m.label;
+        const valDiv = document.createElement('div');
+        valDiv.className = 'print-box-value';
+        valDiv.textContent = m.value;
         box.appendChild(strong);
-        box.appendChild(document.createTextNode(m.value));
+        box.appendChild(valDiv);
         printMetrics.appendChild(box);
       });
     }
@@ -176,9 +179,21 @@ export function getOfflineRuntimeScript(): string {
         if (p.plans) {
           p.plans.forEach(pl => { if (pl.tasks) taskCount += pl.tasks.length; });
         }
+        const reqStr = (p.requirements && p.requirements.length > 0)
+          ? p.requirements.join(', ')
+          : '—';
+
         const tr = document.createElement('tr');
-        [String(p.number || p.id), p.name || '', p.status || 'pending', String(planCount), String(taskCount)].forEach(text => {
+        [
+          String(p.number || p.id),
+          (p.name || '') + (p.goal ? ' — ' + p.goal : ''),
+          p.status || 'pending',
+          String(planCount),
+          String(taskCount),
+          reqStr
+        ].forEach((text, i) => {
           const td = document.createElement('td');
+          if (i === 2) td.className = 'status-col';
           td.textContent = text;
           tr.appendChild(td);
         });

@@ -211,3 +211,34 @@ describe('Offline Interactive Topology DAG Viewer & Phase Detail Drawer (EXPO-03
     assert.ok(html.includes('edge-path'), 'must define edge styling');
   });
 });
+
+describe('Executive Summary Briefing Print Layout (EXPO-05, D-03)', () => {
+  it('defines @media print stylesheet rules with page-break optimizations and clean margins', () => {
+    const html = compileReportHtml({
+      snapshot: sampleSnapshot,
+      theme: 'dracula',
+    });
+
+    assert.ok(html.includes('@media print'), 'must include @media print style block');
+    assert.ok(html.includes('@page'), 'must include @page print margins');
+    assert.ok(html.includes('margin: 1.5cm'), 'must define clean print margins');
+    assert.ok(html.includes('page-break-inside: avoid') || html.includes('break-inside: avoid'), 'must avoid breaking inside cards/rows');
+    assert.ok(html.includes('.print-executive-summary'), 'must define print executive summary container');
+  });
+
+  it('renders executive summary structure with KPI cards, requirement matrix, and decision log', () => {
+    const html = compileReportHtml({
+      snapshot: sampleSnapshot,
+      theme: 'standard',
+    });
+
+    assert.ok(html.includes('id="print-summary"'), 'must include print-summary container');
+    assert.ok(html.includes('id="print-metrics"'), 'must include print-metrics container');
+    assert.ok(html.includes('id="print-phases-table"'), 'must include print-phases-table');
+    assert.ok(html.includes('id="print-decisions"'), 'must include print-decisions list');
+    assert.ok(html.includes('Executive Briefing & Key Performance Indicators'), 'must include executive briefing section header');
+    assert.ok(html.includes('Phase Status & Requirement Traceability'), 'must include phase deliverables table header');
+    assert.ok(html.includes('Strategic Decisions & Architectural Log'), 'must include decision log header');
+    assert.ok(html.includes('Use zero-dependency vanilla JS for offline runtime'), 'must render logged decisions');
+  });
+});

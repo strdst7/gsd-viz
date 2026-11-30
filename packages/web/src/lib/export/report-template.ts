@@ -370,50 +370,117 @@ export function compileReportHtml(options: ReportTemplateOptions): string {
       margin-bottom: 4px;
     }
 
-    /* Executive Print Mode Styles (EXPO-03, D-03) */
+    /* Executive Print Mode Styles (EXPO-03, EXPO-05, D-03) */
+    @page {
+      margin: 1.5cm;
+      size: auto;
+    }
     @media print {
+      *, *:before, *:after {
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
       body {
         background: #fff !important;
-        color: #000 !important;
+        color: #111 !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
       }
-      .report-header, .toolbar-actions, .viewport-container, .detail-drawer {
+      .report-header, .toolbar-actions, .viewport-container, .detail-drawer, .zoom-controls {
         display: none !important;
       }
       .print-executive-summary {
         display: block !important;
-        padding: 24px;
+        padding: 0;
+        margin: 0;
       }
       .print-title {
-        font-size: 24px;
+        font-size: 26px;
         font-weight: 800;
-        margin-bottom: 8px;
-        border-bottom: 2px solid #000;
+        margin-bottom: 6px;
+        border-bottom: 3px solid #111;
         padding-bottom: 8px;
+        letter-spacing: -0.02em;
+      }
+      .print-meta {
+        font-size: 12px;
+        color: #555;
+        margin-bottom: 20px;
       }
       .print-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
+        gap: 12px;
         margin: 20px 0;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
       .print-box {
-        border: 1px solid #ccc;
+        border: 1px solid #333;
         padding: 12px;
+        background: #fafafa;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .print-box strong {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #444;
+        margin-bottom: 4px;
+      }
+      .print-box-value {
+        font-size: 18px;
+        font-weight: 800;
+        color: #000;
+      }
+      .print-section-header {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 24px 0 10px 0;
+        border-bottom: 1.5px solid #222;
+        padding-bottom: 4px;
+        page-break-after: avoid;
+        break-after: avoid;
       }
       .print-table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 20px;
+        margin-top: 10px;
+        page-break-inside: auto;
+      }
+      .print-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
       .print-table th, .print-table td {
-        border: 1px solid #ddd;
-        padding: 8px 12px;
+        border: 1px solid #ccc;
+        padding: 8px 10px;
         text-align: left;
-        font-size: 12px;
+        font-size: 11px;
       }
       .print-table th {
-        background-color: #f5f5f5;
+        background-color: #f0f0f0;
         font-weight: 700;
+        text-transform: uppercase;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+      }
+      .print-table td.status-col {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 10px;
+      }
+      .print-decisions-list {
+        margin: 12px 0;
+        padding-left: 20px;
+        font-size: 12px;
+        line-height: 1.5;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .print-decisions-list li {
+        margin-bottom: 6px;
       }
     }
     .print-executive-summary {
@@ -480,24 +547,39 @@ export function compileReportHtml(options: ReportTemplateOptions): string {
     </aside>
   </div>
 
-  <!-- Executive Summary Print Container (EXPO-03, D-03) -->
+  <!-- Executive Summary Print Container (EXPO-03, EXPO-05, D-03) -->
   <div class="print-executive-summary" id="print-summary">
     <div class="print-title">${escapeHtml(title)}</div>
-    <p>Milestone: <strong>${escapeHtml(milestone)}</strong> | Generated: <strong>${escapeHtml(generatedAt)}</strong></p>
+    <div class="print-meta">
+      Milestone: <strong>${escapeHtml(milestone)}</strong> |
+      Generated: <strong>${escapeHtml(generatedAt)}</strong> |
+      Platform: <strong>GSD-Viz Standalone Exporter</strong>
+    </div>
+
+    <div class="print-section-header">Executive Briefing & Key Performance Indicators</div>
     <div class="print-grid" id="print-metrics"></div>
-    <h3>Phase Status & Deliverables</h3>
+
+    <div class="print-section-header">Phase Status & Requirement Traceability</div>
     <table class="print-table" id="print-phases-table">
       <thead>
         <tr>
-          <th>Phase</th>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Plans</th>
-          <th>Tasks</th>
+          <th style="width: 60px;">Phase</th>
+          <th>Name / Objective</th>
+          <th style="width: 100px;">Status</th>
+          <th style="width: 60px;">Plans</th>
+          <th style="width: 60px;">Tasks</th>
+          <th>Requirements</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
+
+    <div class="print-section-header">Strategic Decisions & Architectural Log</div>
+    <ul class="print-decisions-list" id="print-decisions">
+      ${(snapshot.state?.decisions || []).length > 0
+        ? (snapshot.state?.decisions || []).map(d => `<li>${escapeHtml(d)}</li>`).join('')
+        : '<li>No decisions recorded for active milestone.</li>'}
+    </ul>
   </div>
 
   <!-- Embedded Safe Data Blobs (EXPO-04, T-48-01) -->
