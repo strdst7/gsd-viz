@@ -36,15 +36,19 @@ export interface ExportProgressCallback {
  * leaking absolute local filesystem paths or auth tokens (T-48-02).
  */
 export function sanitizeSnapshotPaths(snapshot: ProjectSnapshot): ProjectSnapshot {
-  const cloned: ProjectSnapshot = JSON.parse(JSON.stringify(snapshot));
+  const cloned = JSON.parse(JSON.stringify(snapshot)) as ProjectSnapshot & { rootPath?: string };
 
-  // Sanitize rootPath or workspace paths to display basename or relative
+  // Sanitize workspaceRoot or legacy rootPath to display basename or relative
+  if (cloned.workspaceRoot) {
+    const parts = cloned.workspaceRoot.replace(/\\/g, '/').split('/').filter(Boolean);
+    cloned.workspaceRoot = parts.length > 0 ? parts[parts.length - 1] : 'workspace';
+  }
   if (cloned.rootPath) {
     const parts = cloned.rootPath.replace(/\\/g, '/').split('/').filter(Boolean);
     cloned.rootPath = parts.length > 0 ? parts[parts.length - 1] : 'workspace';
   }
 
-  return cloned;
+  return cloned as ProjectSnapshot;
 }
 
 /**
