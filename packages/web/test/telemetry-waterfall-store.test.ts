@@ -1,11 +1,15 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
   useTelemetryStore,
   computeContextSaturation,
   computeEfficiencyRatio,
   resolveModelContextLimit,
 } from '../src/store/telemetry-store.ts';
+import { AgentWaterfallSwimlane } from '../src/components/telemetry/AgentWaterfallSwimlane.tsx';
+import { SaturationEfficiencyMeter } from '../src/components/telemetry/SaturationEfficiencyMeter.tsx';
 import type {
   AgentRunSummary,
   AgentRunDetail,
@@ -167,5 +171,97 @@ describe('Telemetry Zustand Store & Waterfall Calculations', () => {
     assert.equal(finalDetail.totalTokens.prompt, 3000);
     assert.equal(finalDetail.totalTokens.total, 4400);
     assert.equal(finalDetail.totalCostMicroCents, 1350);
+  });
+});
+
+describe('Telemetry UI Components (AgentWaterfallSwimlane & SaturationEfficiencyMeter)', () => {
+  test('AgentWaterfallSwimlane renders empty state cleanly when zero turns', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(AgentWaterfallSwimlane, { turns: [] })
+    );
+    assert.ok(html.includes('No Agent Turns Recorded'));
+  });
+
+  test('AgentWaterfallSwimlane renders turns and tool spans with duration and status badges', () => {
+    const turns: AgentTurnTelemetry[] = [
+      {
+        turnIndex: 0,
+        timestamp: '2026-11-30T00:00:00Z',
+        model: 'claude-3-5-sonnet',
+        promptTokens: 5000,
+        cachedTokens: 1000,
+        completionTokens: 500,
+        totalTokens: 6500,
+        costMicroCents: 2000,
+        durationMs: 3400,
+        tools: [
+          {
+            id: 'tool-abc',
+            toolName: 'run_command',
+            startTime: '2026-11-30T00:00:00Z',
+            durationMs: 1250,
+            status: 'success',
+          },
+          {
+            id: 'tool-def',
+            toolName: 'edit_file',
+            startTime: '2026-11-30T00:00:01Z',
+            durationMs: 450,
+            status: 'error',
+            error: 'Target snippet not found',
+          },
+        ],
+      },
+    ];
+
+    const html = renderToStaticMarkup(
+      React.createElement(AgentWaterfallSwimlane, { turns })
+    );
+
+    assert.ok(html.includes('TURN #1'));
+    assert.ok(html.includes('claude-3-5-sonnet'));
+    assert.ok(html.includes('3400ms'));
+    assert.ok(html.includes('run_command'));
+    assert.ok(html.includes('edit_file'));
+    assert.ok(html.includes('1250ms'));
+    assert.ok(html.includes('450ms'));
+    assert.ok(html.includes('var(--theme-corner-radius, 0.25rem)'));
+  });
+
+  test('SaturationEfficiencyMeter renders saturation percentage and triggers warning badge at >70%', () => {
+    // 160k prompt tokens on claude-3-5-sonnet (200k limit) = 80% saturation (>70%)
+    const htmlWarning = renderToStaticMarkup(
+      React.createElement(SaturationEfficiencyMeter, {
+        promptTokens: 160_000,
+        totalTokens: 200_000,
+        modelName: 'claude-3-5-sonnet',
+        completedTasksCount: 4,
+        totalCostMicroCents: 10_000_000, // $0.10
+      })
+    );
+
+    assert.ok(htmlWarning.includes('80%'));
+    assert.ok(htmlWarning.includes('&gt;70% SATURATED') || htmlWarning.includes('>70% SATURATED'));
+    assert.ok(htmlWarning.includes('50,000')); // 200,000 / 4 = 50,000 tokens/task
+    assert.ok(htmlWarning.includes('4 TASKS'));
+    assert.ok(htmlWarning.includes('$0.0250')); // $0.10 / 4 = $0.0250
+  });
+
+  test('SaturationEfficiencyMeter renders normal meter without warning below 70%', () => {
+    // 40k prompt tokens on gpt-4o (128k limit) = ~31.25% saturation
+    const htmlNormal = renderToStaticMarkup(
+      React.createElement(SaturationEfficiencyMeter, {
+        promptTokens: 40_000,
+        totalTokens: 50_000,
+        modelName: 'gpt-4o',
+        completedTasksCount: 1,
+        totalCostMicroCents: 2_000_000,
+      })
+    );
+
+    assert.ok(htmlNormal.includes('31.25%'));
+    assert.ok(!htmlNormal.includes('&gt;70% SATURATED'));
+    assert.ok(htmlNormal.includes('50,000'));
+    assert.ok(htmlNormal.includes('1 TASK'));
   });
 });
