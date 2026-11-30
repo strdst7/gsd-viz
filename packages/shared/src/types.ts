@@ -248,3 +248,9 @@ export type CustomCoordinate = z.infer<typeof CustomCoordinateSchema>;
 // ==========================================
 export * from './types/project-hub.js';
 
+// ==========================================
+// Agent Run Telemetry Domain Re-exports (Phase 46)
+// ==========================================
+export * from './types/telemetry.js';
+
+
