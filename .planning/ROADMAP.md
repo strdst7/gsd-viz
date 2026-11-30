@@ -197,7 +197,10 @@ Plans:
   2. System embeds the complete planning snapshot, metrics, and active theme CSS/morphology tokens inlined with sanitized JSON script boundaries (`\u003c/script\u003e`).
   3. Exported report renders an interactive offline SVG/Canvas topology graph with pan, zoom, and phase inspection drawer functional under `file:///`.
   4. Exported report includes an executive summary briefing layout optimized for clean printing and PDF generation (`@media print`).
-**Plans**: TBD  
+**Plans**: 2 plans
+Plans:
+- [ ] 48-01-PLAN.md — Safe Unicode Snapshot Sanitizer, Inlined Theme Asset Compiler & Export Progress Download Modal
+- [ ] 48-02-PLAN.md — Header & Command Palette Export Triggers, Offline Interactive DAG Topology Viewer & Executive Summary Print Briefing
 **UI hint**: yes
 
 ---
