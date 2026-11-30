@@ -136,6 +136,7 @@ export interface ProjectStoreState {
   isSwitching: boolean;
   recentWorkspaceRoots: string[];
   isScanModalOpen: boolean;
+  isExportModalOpen: boolean;
 
   // Minimap Navigation State (Phase 37 / THEME-02)
   showMinimap: boolean;
@@ -175,6 +176,7 @@ export interface ProjectStoreState {
   setDiscoveredProjects: (projects: DiscoveredProject[]) => void;
   setActiveProjectRoot: (root: string | null) => void;
   setIsScanModalOpen: (open: boolean) => void;
+  setIsExportModalOpen: (open: boolean) => void;
   addRecentWorkspaceRoot: (root: string) => void;
   scanWorkspace: (root?: string, depth?: number) => Promise<ProjectScanResult | null>;
   switchActiveProject: (path: string) => Promise<boolean>;
@@ -315,6 +317,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   isSwitching: false,
   recentWorkspaceRoots: getInitialWorkspaceRoots(),
   isScanModalOpen: false,
+  isExportModalOpen: false,
 
   // Minimap Navigation Defaults
   showMinimap: true,
@@ -740,6 +743,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   setActiveProjectRoot: (root) => set({ activeProjectRoot: root }),
 
   setIsScanModalOpen: (open) => set({ isScanModalOpen: open }),
+  setIsExportModalOpen: (open) => set({ isExportModalOpen: open }),
 
   addRecentWorkspaceRoot: (root) => {
     if (!root || !root.trim()) return;

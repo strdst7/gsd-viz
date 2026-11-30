@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useProjectStore } from '../../store/project-store.ts';
-import { Activity, FolderGit2, Search, Bell, Radar, Cpu } from 'lucide-react';
+import { Activity, FolderGit2, Search, Bell, Radar, Cpu, FileDown } from 'lucide-react';
 import { ThemeSelector } from '../theme/ThemeSelector.tsx';
 import { ModeToggle } from '../mode/ModeToggle.tsx';
 import { AlertsCenter } from '../alerts/AlertsCenter.tsx';
@@ -8,6 +8,7 @@ import { BrandIcon } from '../brand/BrandIcon.tsx';
 import { WorkspaceScanModal } from '../fleet/WorkspaceScanModal.tsx';
 import { HealthBadge } from '../health/HealthBadge.tsx';
 import { HealthStationModal } from '../health/HealthStationModal.tsx';
+import { ExportProgressModal } from '../export/ExportProgressModal.tsx';
 import { playTelemetrySound } from '../wipeout/telemetry-sound.ts';
 
 interface HeaderProps {
@@ -23,6 +24,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
   const activeTheme = useProjectStore((s) => s.activeTheme);
   const isScanModalOpen = useProjectStore((s) => s.isScanModalOpen);
   const setIsScanModalOpen = useProjectStore((s) => s.setIsScanModalOpen);
+  const isExportModalOpen = useProjectStore((s) => s.isExportModalOpen);
+  const setIsExportModalOpen = useProjectStore((s) => s.setIsExportModalOpen);
   const [isAlertsOpen, setIsAlertsOpen] = useState(false);
   const [isHealthOpen, setIsHealthOpen] = useState(false);
 
@@ -138,6 +141,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
             }}
           />
 
+          {/* Standalone HTML Report Exporter Trigger Button (EXPO-01, D-02) */}
+          <button
+            type="button"
+            onClick={() => {
+              playTelemetrySound('click');
+              setIsExportModalOpen(true);
+            }}
+            style={{ borderRadius: 'var(--theme-corner-radius, 0.5rem)' }}
+            className="p-2 border border-[var(--border-subtle)] bg-[var(--bg-muted)] hover:border-[var(--accent-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            title="Export Standalone HTML Report (EXPO-01)"
+            aria-label="Export Standalone HTML Report"
+          >
+            <FileDown className="h-4 w-4" />
+          </button>
+
           {/* Dual UX Mode Toggle (Operate vs Read) */}
           <ModeToggle />
 
@@ -229,6 +247,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPalette, onToggleHud, onOp
       <HealthStationModal
         isOpen={isHealthOpen}
         onClose={() => setIsHealthOpen(false)}
+      />
+
+      {/* Standalone HTML Report Exporter Modal (EXPO-01) */}
+      <ExportProgressModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
       />
     </>
   );

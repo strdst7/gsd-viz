@@ -61,6 +61,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const projectSnapshot = useProjectStore((s) => s.projectSnapshot);
   const selectPhase = useProjectStore((s) => s.selectPhase);
   const openDocument = useProjectStore((s) => s.openDocument);
+  const setIsExportModalOpen = useProjectStore((s) => s.setIsExportModalOpen);
 
   // Load Action Recommendations
   useEffect(() => {
@@ -84,17 +85,32 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     return searchItems(searchIndex, query, 30);
   }, [searchIndex, query]);
 
+  // Built-in Static Actions (e.g. Export Standalone HTML Report per EXPO-01, D-02)
+  const builtInActions = useMemo<ActionItem[]>(() => {
+    return [
+      {
+        id: 'export-standalone-report',
+        title: 'Export Standalone HTML Report',
+        description: 'Generate zero-dependency, self-contained single-file HTML report with interactive topology',
+        command: 'export:report',
+        category: 'utility',
+        priority: 100,
+      },
+    ];
+  }, []);
+
   // Filter actions based on query
   const filteredActions = useMemo(() => {
-    if (!query.trim()) return actions.slice(0, 5);
+    const allActions = [...builtInActions, ...actions];
+    if (!query.trim()) return allActions.slice(0, 6);
     const q = query.toLowerCase();
-    return actions.filter(
+    return allActions.filter(
       (a) =>
         a.title.toLowerCase().includes(q) ||
         a.command.toLowerCase().includes(q) ||
         a.description.toLowerCase().includes(q)
     );
-  }, [actions, query]);
+  }, [builtInActions, actions, query]);
 
   // Combined selectable items
   type UnifiedItem =
@@ -160,6 +176,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
 
   const handleSelect = (unified: UnifiedItem, shiftKey: boolean = false) => {
     if (unified.type === 'action') {
+      if (unified.item.id === 'export-standalone-report') {
+        playTelemetrySound('click');
+        onClose();
+        setIsExportModalOpen(true);
+        return;
+      }
       if (shiftKey || (unified.item.availableFlags && unified.item.availableFlags.length > 0)) {
         playTelemetrySound('click');
         setSelectedActionForPreview(unified.item);
