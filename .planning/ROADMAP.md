@@ -169,7 +169,10 @@ Plans:
   1. System parses JSONL execution streams across supported harnesses (Antigravity, Claude, OpenCode, Codex) extracting turns, tool calls, and duration without loading entire multi-megabyte logs into memory.
   2. System tracks token usage breakdowns (prompt input, cached input, completion output) and calculates precise USD costs using integer micro-cent arithmetic.
   3. Fastify SSE Hub reliably broadcasts `TELEMETRY_CHUNK_RECEIVED` events to connected clients in real time as agent runs execute.
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 46-01-PLAN.md — Shared Telemetry Schemas, Micro-Cent Pricing Matrix & Streaming JSONL Log Parser Engine
+- [ ] 46-02-PLAN.md — TelemetryService Coordinator, Live Log File Tailing, Fastify SSE Hub Broadcast & REST Endpoints
 
 ### Phase 47: Token Spectrogram & Agent Waterfall Station
 **Goal**: Deliver high-density, interactive telemetry dashboards featuring Canvas 2D cost spectrograms, tool execution waterfalls, and context saturation monitors.  
