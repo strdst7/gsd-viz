@@ -174,6 +174,14 @@ export async function createServer(options: ServerOptions = {}) {
     workspaceManager,
   });
 
+  // Register Telemetry & Cost Engine API routes (Phase 46 / TELEM-03, D-02, D-03)
+  const { telemetryApiRoutes } = await import('./routes/telemetry-api.js');
+  await server.register(telemetryApiRoutes, {
+    workspaceRoot,
+    workspaceManager,
+    sseHub,
+  });
+
   // Static asset serving and SPA fallback for production / unified deployment
   if (shouldServeStatic) {
     let clientDistPath = options.staticClientPath;
