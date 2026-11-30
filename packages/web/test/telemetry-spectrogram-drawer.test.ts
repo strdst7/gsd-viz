@@ -1,13 +1,15 @@
-import { test, describe } from 'node:test';
+import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { AgentTurnTelemetry } from '@gsd-viz/shared';
+import type { AgentTurnTelemetry, AgentRunSummary, AgentRunDetail } from '@gsd-viz/shared';
 import {
   calculateLODBuckets,
   getThemeRampColor,
   TokenSpectrogramCanvas,
 } from '../src/components/telemetry/TokenSpectrogramCanvas.tsx';
+import { AgentTelemetryDrawer } from '../src/components/telemetry/AgentTelemetryDrawer.tsx';
+import { useTelemetryStore } from '../src/store/telemetry-store.ts';
 
 describe('TokenSpectrogramCanvas Unit & LOD Calculations', () => {
   const sampleTurns: AgentTurnTelemetry[] = Array.from({ length: 50 }, (_, i) => ({
@@ -91,5 +93,69 @@ describe('TokenSpectrogramCanvas Unit & LOD Calculations', () => {
     assert.ok(html.includes('data-testid="toggle-metric-tokens"'));
     assert.ok(html.includes('data-testid="toggle-metric-cost"'));
     assert.ok(html.includes('var(--theme-corner-radius, 0.25rem)'));
+  });
+});
+
+describe('AgentTelemetryDrawer Component', () => {
+  beforeEach(() => {
+    useTelemetryStore.getState().reset();
+  });
+
+  test('AgentTelemetryDrawer returns null when drawer is closed', () => {
+    useTelemetryStore.setState({ isDrawerOpen: false });
+    const html = renderToStaticMarkup(React.createElement(AgentTelemetryDrawer, {}));
+    assert.equal(html, '');
+  });
+
+  test('AgentTelemetryDrawer renders header, tabs, and selected run when drawer is open', () => {
+    const mockSummary: AgentRunSummary = {
+      runId: 'run-drawer-test',
+      harness: 'antigravity',
+      logPath: '/tmp/test.json',
+      startedAt: '2026-11-30T00:00:00Z',
+      isStreaming: false,
+      totalTurns: 2,
+      totalTokens: { prompt: 2000, cached: 500, completion: 500, total: 3000 },
+      totalCostMicroCents: 1500,
+      totalCostUsd: 0.000015,
+      modelsUsed: ['claude-3-5-sonnet'],
+    };
+
+    const mockDetail: AgentRunDetail = {
+      ...mockSummary,
+      turns: [
+        {
+          turnIndex: 0,
+          timestamp: '2026-11-30T00:00:00Z',
+          model: 'claude-3-5-sonnet',
+          promptTokens: 1000,
+          cachedTokens: 250,
+          completionTokens: 250,
+          totalTokens: 1500,
+          costMicroCents: 750,
+          durationMs: 1200,
+          tools: [],
+        },
+      ],
+    };
+
+    useTelemetryStore.setState({
+      isDrawerOpen: true,
+      runs: [mockSummary],
+      selectedRunId: 'run-drawer-test',
+      activeRunDetail: mockDetail,
+    });
+
+    const html = renderToStaticMarkup(React.createElement(AgentTelemetryDrawer, {}));
+
+    assert.ok(html.includes('Agent Telemetry Station'));
+    assert.ok(html.includes('run-drawer-test'));
+    assert.ok(html.includes('antigravity'));
+    assert.ok(html.includes('Spectrogram Density'));
+    assert.ok(html.includes('Execution Waterfall'));
+    assert.ok(html.includes('Saturation &amp; Models') || html.includes('Saturation & Models'));
+    assert.ok(html.includes('data-testid="tab-spectrogram"'));
+    assert.ok(html.includes('data-testid="tab-waterfall"'));
+    assert.ok(html.includes('data-testid="tab-saturation"'));
   });
 });
