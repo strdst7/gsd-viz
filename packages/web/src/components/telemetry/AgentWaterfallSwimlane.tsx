@@ -198,13 +198,14 @@ export const AgentWaterfallSwimlane: React.FC<AgentWaterfallSwimlaneProps> = ({
                 {activePopoverSpan.span.toolName}
               </span>
               <span
-                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded ${
+                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 ${
                   activePopoverSpan.span.status === 'error'
                     ? 'bg-rose-500/20 text-rose-400'
                     : activePopoverSpan.span.status === 'running'
                     ? 'bg-amber-500/20 text-amber-400'
                     : 'bg-emerald-500/20 text-emerald-400'
                 }`}
+                style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
               >
                 {activePopoverSpan.span.status}
               </span>

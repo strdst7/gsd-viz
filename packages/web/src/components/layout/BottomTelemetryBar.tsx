@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useProjectStore, useIsTimeTraveling } from '../../store/project-store.ts';
+import { useTelemetryStore, computeContextSaturation } from '../../store/telemetry-store.ts';
 import {
   toggleSound,
   isSoundEnabled,
   playTelemetrySound,
 } from '../wipeout/telemetry-sound.ts';
-import { Radio, SkipBack, SkipForward, Play, Pause, History } from 'lucide-react';
+import { Radio, SkipBack, SkipForward, Play, Pause, History, Activity, AlertTriangle } from 'lucide-react';
 import { HealthBadge } from '../health/HealthBadge.tsx';
 import { MechanicalToggle, HudFrame } from '../ui/morph/index.ts';
 import { TimelineTransportBar } from '../timeline/TimelineTransportBar.tsx';
@@ -29,6 +30,13 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
   const togglePlayback = useProjectStore((s) => s.togglePlayback);
   const isTimeTraveling = useIsTimeTraveling();
 
+  // Agent Telemetry state integration
+  const isDrawerOpen = useTelemetryStore((s) => s.isDrawerOpen);
+  const toggleDrawer = useTelemetryStore((s) => s.toggleDrawer);
+  const runs = useTelemetryStore((s) => s.runs);
+  const selectedRunId = useTelemetryStore((s) => s.selectedRunId);
+  const activeRunDetail = useTelemetryStore((s) => s.activeRunDetail);
+
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [isTransportOpen, setIsTransportOpen] = useState(false);
 
@@ -38,6 +46,12 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
     toggleSound();
     setSoundOn(next);
   };
+
+  // Resolve active run info for saturation warning and cost badge
+  const activeRun = runs.find((r) => r.runId === selectedRunId) || activeRunDetail;
+  const promptTokens = activeRunDetail?.totalTokens.prompt || 0;
+  const modelName = activeRunDetail?.modelsUsed[0] || (activeRun?.modelsUsed && activeRun.modelsUsed[0]);
+  const saturationInfo = computeContextSaturation(promptTokens, modelName);
 
   return (
     <footer
@@ -83,6 +97,51 @@ export const BottomTelemetryBar: React.FC<BottomTelemetryBarProps> = ({
 
           {/* Center / Right Hotkeys, Time Travel Status & Quick Actions */}
           <div className="flex items-center space-x-3 text-[11px]">
+            {/* Context Saturation Warning Pill (if saturation > 70%) */}
+            {activeRunDetail && saturationInfo.isWarning && (
+              <button
+                type="button"
+                onClick={() => {
+                  playTelemetrySound('click');
+                  toggleDrawer(true);
+                }}
+                style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                className="flex items-center space-x-1 px-2 py-0.5 bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px] animate-pulse cursor-pointer"
+                title={`Context Saturation Warning: ${saturationInfo.saturationPercentage}% - Click to inspect`}
+                data-testid="bottom-bar-saturation-warning"
+              >
+                <AlertTriangle className="h-3 w-3 text-rose-400" />
+                <span className="font-bold">{saturationInfo.saturationPercentage}% CTX</span>
+              </button>
+            )}
+
+            {/* Agent Telemetry Station Quick Toggle Button */}
+            <button
+              type="button"
+              onClick={() => {
+                playTelemetrySound('click');
+                toggleDrawer();
+              }}
+              style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+              className={`flex items-center space-x-1.5 px-2 py-0.5 border text-[10px] font-mono transition-colors cursor-pointer ${
+                isDrawerOpen
+                  ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] font-bold'
+                  : 'bg-[var(--bg-muted)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+              title="Toggle Agent Telemetry Station Drawer"
+              data-testid="toggle-agent-telemetry-btn"
+            >
+              <Activity className="h-3 w-3" />
+              <span>Agents</span>
+              {activeRun && (
+                <span className="text-[9px] opacity-80 px-1 py-0.2 bg-black/20"
+                  style={{ borderRadius: 'var(--theme-corner-radius, 0.25rem)' }}
+                >
+                  ${(activeRun.totalCostUsd || (activeRun.totalCostMicroCents ? activeRun.totalCostMicroCents / 100_000_000 : 0)).toFixed(3)}
+                </span>
+              )}
+            </button>
+
             {/* Active Time Travel Glow Indicator Badge */}
             {isTimeTraveling && (
               <button

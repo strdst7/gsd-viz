@@ -16,6 +16,10 @@ describe('Theme Invariant Automated Scanner Suite (Phase 42 REQ-THEME-04)', () =
     'src/components/drawer/MarkdownDrawer.tsx',
     'src/components/drawer/TableOfContents.tsx',
     'src/components/drawer/MarkdownRenderer.tsx',
+    'src/components/telemetry/AgentTelemetryDrawer.tsx',
+    'src/components/telemetry/TokenSpectrogramCanvas.tsx',
+    'src/components/telemetry/AgentWaterfallSwimlane.tsx',
+    'src/components/telemetry/SaturationEfficiencyMeter.tsx',
   ];
 
   it('guarantees zero hardcoded rounded utility classes in shell navigation and inspector components', () => {

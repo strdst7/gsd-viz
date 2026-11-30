@@ -12,6 +12,7 @@ import { PlanInspectorDrawer } from '../drawer/PlanInspectorDrawer.tsx';
 import { MarkdownDrawer } from '../drawer/MarkdownDrawer.tsx';
 import { HealthStationModal } from '../health/HealthStationModal.tsx';
 import { BottomTelemetryBar } from './BottomTelemetryBar.tsx';
+import { AgentTelemetryDrawer } from '../telemetry/AgentTelemetryDrawer.tsx';
 import { playTelemetrySound, toggleSound } from '../wipeout/telemetry-sound.ts';
 import { GraphPluginRegistry } from '../graph/plugins/registry.ts';
 import { GraphPluginErrorBoundary } from '../graph/plugins/GraphPluginErrorBoundary.tsx';
@@ -262,6 +263,9 @@ export const MasterLayout: React.FC<MasterLayoutProps> = ({
           isOpen={isHealthOpen}
           onClose={() => setIsHealthOpen(false)}
         />
+
+        {/* Agent Telemetry Station Drawer */}
+        <AgentTelemetryDrawer />
       </div>
 
       {/* Universal Bottom Telemetry Bar */}
