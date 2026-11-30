@@ -1,29 +1,64 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { sanitizeSnapshotJson } from '../src/lib/export/report-sanitizer.ts';
 import { compileReportHtml } from '../src/lib/export/report-template.ts';
 import { generateReportHtml, formatReportFileName, sanitizeSnapshotPaths } from '../src/lib/export/report-generator.ts';
+import { ExportProgressModal } from '../src/components/export/ExportProgressModal.tsx';
 import type { ProjectSnapshot } from '@gsd-viz/shared';
 
 const mockSnapshot: ProjectSnapshot = {
-  milestone: 'v2.1',
-  rootPath: 'C:\\Users\\Developer\\SecretProject\\Workspace',
+  projectName: 'gsd-viz',
+  workspaceRoot: 'C:\\Users\\Developer\\SecretProject\\Workspace',
+  lastUpdated: new Date().toISOString(),
+  milestones: [
+    {
+      id: 'm-2.1',
+      name: 'v2.1',
+      status: 'in-progress',
+      phases: [],
+    },
+  ],
+  requirements: [],
+  state: {
+    activePhase: '48',
+    activePlan: '48-01',
+    milestone: 'v2.1',
+    milestone_name: 'v2.1 Timeline Scrubber',
+    decisions: [],
+    blockers: [],
+    metrics: {
+      totalPhases: 1,
+      completedPhases: 0,
+      totalPlans: 1,
+      completedPlans: 1,
+      totalRequirements: 5,
+      completedRequirements: 3,
+      percentComplete: 60,
+    },
+  },
   phases: [
     {
-      id: '48',
       number: 48,
       name: 'Interactive Single-File Exporter',
-      status: 'in_progress',
-      description: 'Single-file zero-network report generator with </script> safe escaping.',
+      slug: '48-interactive-single-file-exporter',
+      status: 'in-progress',
+      goal: 'Single-file zero-network report generator with </script> safe escaping.',
+      requirements: ['EXPO-01', 'EXPO-02', 'EXPO-04'],
       plans: [
         {
           id: '48-01',
-          name: 'Core Bundler',
-          status: 'complete',
+          phase: '48',
+          plan: '01',
+          wave: 1,
+          depends_on: [],
+          requirements: ['EXPO-01'],
+          files_modified: [],
+          status: 'completed',
           tasks: [],
         },
       ],
-      dependsOn: [],
     },
   ],
 };
@@ -113,8 +148,8 @@ describe('Inlined Theme Token & Asset Bundle Template Compiler (EXPO-02, T-48-02
 
   it('sanitizes local path disclosure (T-48-02)', () => {
     const clean = sanitizeSnapshotPaths(mockSnapshot);
-    assert.strictEqual(clean.rootPath, 'Workspace');
-    assert.strictEqual(clean.rootPath.includes('C:\\Users'), false);
+    assert.strictEqual(clean.workspaceRoot, 'Workspace');
+    assert.strictEqual(clean.workspaceRoot.includes('C:\\Users'), false);
   });
 
   it('formats report file name following gsd-viz-report-[milestone]-[date].html format (EXPO-01, D-02)', () => {
@@ -130,7 +165,7 @@ describe('Inlined Theme Token & Asset Bundle Template Compiler (EXPO-02, T-48-02
         snapshot: mockSnapshot,
         theme: 'wipeout',
       },
-      (stage, percent, message) => {
+      (stage, _percent, _message) => {
         stages.push(stage);
       }
     );
@@ -143,5 +178,32 @@ describe('Inlined Theme Token & Asset Bundle Template Compiler (EXPO-02, T-48-02
       'generating_bundle',
       'complete',
     ]);
+  });
+});
+
+describe('Export Progress Modal & File Download Pipeline (EXPO-01, REQ-SHL-03)', () => {
+  it('renders decoupled modal shell with accessible dialog role and ChamferCard carrier', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ExportProgressModal, {
+        isOpen: true,
+        onClose: () => {},
+      })
+    );
+
+    assert.ok(html.includes('role="dialog"'), 'must have role="dialog"');
+    assert.ok(html.includes('aria-modal="true"'), 'must have aria-modal="true"');
+    assert.ok(html.includes('pointer-events-none z-0'), 'must render decoupled background shell');
+    assert.ok(html.includes('relative z-10 flex flex-col flex-1'), 'must render interactive foreground container');
+    assert.ok(html.includes('Export Standalone HTML Report'), 'must render modal header title');
+  });
+
+  it('returns null when isOpen is false', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ExportProgressModal, {
+        isOpen: false,
+        onClose: () => {},
+      })
+    );
+    assert.strictEqual(html, '');
   });
 });
