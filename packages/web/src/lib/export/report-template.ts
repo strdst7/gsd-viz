@@ -10,6 +10,7 @@
 
 import { type AppTheme, type ThemeGeometryType, THEMES, getThemeGeometry } from '../../components/theme/theme-types.ts';
 import { sanitizeSnapshotJson } from './report-sanitizer.ts';
+import { getOfflineRuntimeScript } from './offline-runtime.ts';
 import type { ProjectSnapshot } from '@gsd-viz/shared';
 
 export interface ReportTemplateOptions {
@@ -31,7 +32,11 @@ export function compileReportHtml(options: ReportTemplateOptions): string {
 
   const currentThemeDef = THEMES.find((t) => t.id === theme) || THEMES[0];
   const geometry: ThemeGeometryType = getThemeGeometry(theme);
-  const milestone = snapshot.milestone || 'milestone';
+  const milestone =
+    snapshot.state?.milestone ||
+    snapshot.state?.milestone_name ||
+    (snapshot.milestones && snapshot.milestones[0]?.name) ||
+    'milestone';
   const title = customTitle || `GSD-Viz Report: ${milestone}`;
 
   const sanitizedSnapshot = sanitizeSnapshotJson(snapshot);
@@ -255,9 +260,9 @@ export function compileReportHtml(options: ReportTemplateOptions): string {
       font-weight: 600;
       text-transform: uppercase;
     }
-    .status-complete { background: #064e3b; color: #34d399; }
-    .status-in_progress { background: #78350f; color: #fbbf24; }
-    .status-pending { background: #1f2937; color: #9ca3af; }
+    .status-complete, .status-completed { background: #064e3b; color: #34d399; }
+    .status-in_progress, .status-in-progress { background: #78350f; color: #fbbf24; }
+    .status-pending, .status-planned { background: #1f2937; color: #9ca3af; }
     .status-blocked { background: #7f1d1d; color: #f87171; }
 
     .node-title {
@@ -432,6 +437,11 @@ export function compileReportHtml(options: ReportTemplateOptions): string {
       </div>
     </div>
     <div class="toolbar-actions">
+      <div class="zoom-controls">
+        <button class="btn" id="zoom-in" onclick="zoomIn()" title="Zoom In (+)">+</button>
+        <button class="btn" id="zoom-out" onclick="zoomOut()" title="Zoom Out (-)">−</button>
+        <button class="btn" id="zoom-reset" onclick="resetZoom()" title="Reset Zoom">100%</button>
+      </div>
       <button class="btn" onclick="window.print()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -494,185 +504,9 @@ export function compileReportHtml(options: ReportTemplateOptions): string {
   <script id="gsd-snapshot-data" type="application/json">${sanitizedSnapshot}</script>
   <script id="gsd-telemetry-data" type="application/json">${sanitizedTelemetry}</script>
 
-  <!-- Offline Standalone Runtime Engine -->
+  <!-- Offline Standalone Runtime Engine (EXPO-03, T-48-04, T-48-05) -->
   <script>
-    (function() {
-      const snapshot = JSON.parse(document.getElementById('gsd-snapshot-data').textContent || '{}');
-      const telemetry = JSON.parse(document.getElementById('gsd-telemetry-data').textContent || 'null');
-
-      const phases = snapshot.phases || [];
-      let selectedPhaseId = null;
-
-      // 1. Render Metrics Cards
-      const metricsSummary = document.getElementById('metrics-summary');
-      const totalPhases = phases.length;
-      const completedPhases = phases.filter(p => p.status === 'complete').length;
-      const totalPlans = phases.reduce((acc, p) => acc + (p.plans ? p.plans.length : 0), 0);
-      const percentComplete = totalPhases > 0 ? Math.round((completedPhases / totalPhases) * 100) : 0;
-
-      const metrics = [
-        { label: 'Phases Completed', value: completedPhases + ' / ' + totalPhases },
-        { label: 'Completion Rate', value: percentComplete + '%' },
-        { label: 'Total Plans', value: totalPlans },
-        { label: 'Milestone', value: snapshot.milestone || 'N/A' }
-      ];
-
-      metricsSummary.innerHTML = metrics.map(m => \`
-        <div class="metric-card">
-          <span class="metric-label">\${m.label}</span>
-          <span class="metric-value">\${m.value}</span>
-        </div>
-      \`).join('');
-
-      // Populate Print Summary
-      const printMetrics = document.getElementById('print-metrics');
-      if (printMetrics) {
-        printMetrics.innerHTML = metrics.map(m => \`
-          <div class="print-box">
-            <strong>\${m.label}</strong>: \${m.value}
-          </div>
-        \`).join('');
-      }
-
-      const printTableBody = document.querySelector('#print-phases-table tbody');
-      if (printTableBody) {
-        printTableBody.innerHTML = phases.map(p => {
-          const planCount = p.plans ? p.plans.length : 0;
-          let taskCount = 0;
-          if (p.plans) {
-            p.plans.forEach(pl => { if (pl.tasks) taskCount += pl.tasks.length; });
-          }
-          return \`
-            <tr>
-              <td>\${p.id || p.number}</td>
-              <td>\${p.name || ''}</td>
-              <td>\${p.status || 'pending'}</td>
-              <td>\${planCount}</td>
-              <td>\${taskCount}</td>
-            </tr>
-          \`;
-        }).join('');
-      }
-
-      // 2. Compute Layout & Position Nodes
-      const container = document.getElementById('nodes-container');
-      const edgesLayer = document.getElementById('edges-layer');
-      const nodeCoords = {};
-
-      const COL_WIDTH = 320;
-      const ROW_HEIGHT = 160;
-      const START_X = 60;
-      const START_Y = 60;
-
-      phases.forEach((p, idx) => {
-        // Simple wave/grid layout
-        const col = idx % 4;
-        const row = Math.floor(idx / 4);
-        const x = START_X + col * COL_WIDTH;
-        const y = START_Y + row * ROW_HEIGHT;
-        nodeCoords[p.id] = { x, y };
-
-        const node = document.createElement('div');
-        node.className = 'phase-node';
-        node.id = 'node-' + p.id;
-        node.style.left = x + 'px';
-        node.style.top = y + 'px';
-
-        const planCount = p.plans ? p.plans.length : 0;
-        let completedPlans = 0;
-        if (p.plans) {
-          completedPlans = p.plans.filter(pl => pl.status === 'complete').length;
-        }
-        const progress = planCount > 0 ? (completedPlans / planCount) * 100 : (p.status === 'complete' ? 100 : 0);
-
-        node.innerHTML = \`
-          <div class="node-header">
-            <span class="node-badge">PHASE \${p.id || p.number}</span>
-            <span class="status-badge status-\${p.status || 'pending'}">\${p.status || 'pending'}</span>
-          </div>
-          <div class="node-title">\${p.name || 'Untitled Phase'}</div>
-          <div class="node-progress-bar">
-            <div class="node-progress-fill" style="width: \${progress}%"></div>
-          </div>
-        \`;
-
-        node.onclick = () => selectPhase(p.id);
-        container.appendChild(node);
-      });
-
-      // 3. Render Directed Edges
-      let svgEdges = '';
-      phases.forEach(p => {
-        if (p.dependsOn && Array.isArray(p.dependsOn)) {
-          p.dependsOn.forEach(depId => {
-            const src = nodeCoords[depId];
-            const dst = nodeCoords[p.id];
-            if (src && dst) {
-              const x1 = src.x + 260;
-              const y1 = src.y + 40;
-              const x2 = dst.x;
-              const y2 = dst.y + 40;
-              const mx = (x1 + x2) / 2;
-              svgEdges += \`<path class="edge-path" d="M \${x1} \${y1} C \${mx} \${y1}, \${mx} \${y2}, \${x2} \${y2}" />\`;
-            }
-          });
-        }
-      });
-      edgesLayer.innerHTML = svgEdges;
-
-      // 4. Detail Drawer Logic
-      window.selectPhase = function(phaseId) {
-        selectedPhaseId = phaseId;
-        const p = phases.find(item => item.id === phaseId);
-        if (!p) return;
-
-        document.querySelectorAll('.phase-node').forEach(el => el.classList.remove('selected'));
-        const activeNode = document.getElementById('node-' + phaseId);
-        if (activeNode) activeNode.classList.add('selected');
-
-        const drawer = document.getElementById('drawer');
-        const drawerTitle = document.getElementById('drawer-title');
-        const drawerBody = document.getElementById('drawer-body');
-
-        drawerTitle.textContent = (p.id ? 'Phase ' + p.id + ': ' : '') + (p.name || 'Details');
-
-        const plans = p.plans || [];
-        const plansHtml = plans.map(pl => \`
-          <div class="plan-item">
-            <div class="plan-item-title">\${pl.id || ''} \${pl.name || 'Plan'}</div>
-            <div style="font-size: 11px; color: var(--text-muted);">Status: \${pl.status || 'pending'}</div>
-          </div>
-        \`).join('') || '<div style="color: var(--text-muted); font-size: 12px;">No plans listed.</div>';
-
-        drawerBody.innerHTML = \`
-          <div>
-            <div class="drawer-section-title">Status</div>
-            <span class="status-badge status-\${p.status || 'pending'}">\${p.status || 'pending'}</span>
-          </div>
-          <div>
-            <div class="drawer-section-title">Description</div>
-            <div style="font-size: 13px; line-height: 1.4;">\${p.description || 'No description provided.'}</div>
-          </div>
-          <div>
-            <div class="drawer-section-title">Plans (\${plans.length})</div>
-            <div class="plan-list">\${plansHtml}</div>
-          </div>
-        \`;
-
-        drawer.classList.add('open');
-      };
-
-      window.closeDrawer = function() {
-        document.getElementById('drawer').classList.remove('open');
-        document.querySelectorAll('.phase-node').forEach(el => el.classList.remove('selected'));
-      };
-
-      window.resetView = function() {
-        const vp = document.getElementById('viewport');
-        vp.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
-        closeDrawer();
-      };
-    })();
+${getOfflineRuntimeScript()}
   </script>
 </body>
 </html>`;

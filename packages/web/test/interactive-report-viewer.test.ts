@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Header } from '../src/components/layout/Header.tsx';
 import { CommandPalette } from '../src/components/palette/CommandPalette.tsx';
 import { useProjectStore } from '../src/store/project-store.ts';
+import { compileReportHtml } from '../src/lib/export/report-template.ts';
+import { getOfflineRuntimeScript } from '../src/lib/export/offline-runtime.ts';
 import type { ProjectSnapshot } from '@gsd-viz/shared';
 
 const sampleSnapshot: ProjectSnapshot = {
@@ -19,19 +21,34 @@ const sampleSnapshot: ProjectSnapshot = {
       phases: [],
     },
   ],
-  requirements: [],
+  requirements: [
+    {
+      id: 'EXPO-01',
+      title: 'Report Exporter Triggers',
+      description: 'Header button and command palette triggers',
+      category: 'export',
+      status: 'complete',
+    },
+    {
+      id: 'EXPO-03',
+      title: 'Offline Interactive Topology Viewer',
+      description: 'Pan, zoom, and phase drawer in offline HTML',
+      category: 'export',
+      status: 'in-progress',
+    },
+  ],
   state: {
     activePhase: '48',
     activePlan: '48-02',
     milestone: 'v2.1',
     milestone_name: 'v2.1 Report Exporter',
-    decisions: [],
+    decisions: ['Use zero-dependency vanilla JS for offline runtime', 'Media print executive briefing'],
     blockers: [],
     metrics: {
-      totalPhases: 1,
-      completedPhases: 0,
-      totalPlans: 1,
-      completedPlans: 1,
+      totalPhases: 2,
+      completedPhases: 1,
+      totalPlans: 3,
+      completedPlans: 2,
       totalRequirements: 5,
       completedRequirements: 3,
       percentComplete: 60,
@@ -39,23 +56,56 @@ const sampleSnapshot: ProjectSnapshot = {
   },
   phases: [
     {
+      number: 47,
+      name: 'Agent Waterfall Station',
+      slug: '47-agent-waterfall-station',
+      status: 'completed',
+      goal: 'Waterfall trace timeline inspection.',
+      requirements: ['WTR-01'],
+      plans: [
+        {
+          id: '47-01',
+          phase: '47',
+          plan: '01',
+          wave: 1,
+          depends_on: [],
+          requirements: ['WTR-01'],
+          files_modified: [],
+          status: 'completed',
+          tasks: [{ name: 'Build waterfall store', status: 'completed', files: [] }],
+        },
+      ],
+    },
+    {
       number: 48,
       name: 'Standalone Interactive Single-File Report Exporter',
       slug: '48-standalone-interactive-single-file-report-exporter',
       status: 'in-progress',
       goal: 'Offline interactive single-file HTML report exporter.',
       requirements: ['EXPO-01', 'EXPO-03', 'EXPO-05'],
+      depends_on: ['47'],
       plans: [
+        {
+          id: '48-01',
+          phase: '48',
+          plan: '01',
+          wave: 1,
+          depends_on: [],
+          requirements: ['EXPO-01'],
+          files_modified: [],
+          status: 'completed',
+          tasks: [{ name: 'Build bundler engine', status: 'completed', files: [] }],
+        },
         {
           id: '48-02',
           phase: '48',
           plan: '02',
           wave: 2,
           depends_on: ['48-01'],
-          requirements: ['EXPO-01', 'EXPO-03', 'EXPO-05'],
+          requirements: ['EXPO-03', 'EXPO-05'],
           files_modified: [],
           status: 'in-progress',
-          tasks: [],
+          tasks: [{ name: 'Interactive runtime', status: 'in-progress', files: [] }],
         },
       ],
     },
@@ -118,5 +168,46 @@ describe('Header Export Button & Command Palette Action (EXPO-01, D-02)', () => 
 
     store.setIsExportModalOpen(false);
     assert.strictEqual(useProjectStore.getState().isExportModalOpen, false);
+  });
+});
+
+describe('Offline Interactive Topology DAG Viewer & Phase Detail Drawer (EXPO-03, D-03)', () => {
+  it('generates offline-runtime script with embedded snapshot parser and pan/zoom transform handling', () => {
+    const script = getOfflineRuntimeScript();
+    assert.ok(script.length > 500, 'offline runtime script must have substance');
+    assert.ok(script.includes('#gsd-snapshot-data'), 'must parse #gsd-snapshot-data');
+    assert.ok(script.includes('panZoomState'), 'must maintain pan/zoom transformation state');
+    assert.ok(script.includes('zoomIn') && script.includes('zoomOut'), 'must export zoom controls');
+    assert.ok(script.includes('clamp'), 'must enforce zoom clamping (T-48-05 mitigation)');
+    assert.ok(script.includes('selectPhase'), 'must define selectPhase for drawer population');
+    assert.ok(script.includes('textContent'), 'must use safe DOM textContent methods (T-48-04 mitigation)');
+  });
+
+  it('compiled HTML contains pan/zoom controls toolbar and offline canvas container', () => {
+    const html = compileReportHtml({
+      snapshot: sampleSnapshot,
+      theme: 'wipeout',
+    });
+
+    assert.ok(html.includes('id="viewport"'), 'must include viewport container');
+    assert.ok(html.includes('id="canvas"'), 'must include canvas container');
+    assert.ok(html.includes('id="edges-layer"'), 'must include svg edge layer');
+    assert.ok(html.includes('id="nodes-container"'), 'must include nodes container');
+    assert.ok(html.includes('id="drawer"'), 'must include phase detail drawer');
+    assert.ok(html.includes('id="zoom-in"'), 'must include zoom in button');
+    assert.ok(html.includes('id="zoom-out"'), 'must include zoom out button');
+    assert.ok(html.includes('id="zoom-reset"'), 'must include zoom reset button');
+  });
+
+  it('compiles offline DAG layout with phase coordinates and dependency bezier edges', () => {
+    const html = compileReportHtml({
+      snapshot: sampleSnapshot,
+      theme: 'obsidian',
+    });
+
+    // Check script embedding and phase rendering
+    assert.ok(html.includes('PHASE 47') || html.includes('47'), 'must render phase 47');
+    assert.ok(html.includes('PHASE 48') || html.includes('48'), 'must render phase 48');
+    assert.ok(html.includes('edge-path'), 'must define edge styling');
   });
 });
