@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ProjectSnapshotSchema, PhaseSchema, PlanSchema, ConsolidatedAlertSchema } from './types.js';
 import { DiscoveredProjectSchema } from './types/project-hub.js';
+import { AgentTurnTelemetrySchema, AgentRunSummarySchema } from './types/telemetry.js';
 
 // ==========================================
 // SSE Stream Event Domain Schemas
@@ -20,6 +21,8 @@ export const StreamEventTypeSchema = z.enum([
   'annotation:deleted',
   'mention:created',
   'project:switched',
+  'TELEMETRY_CHUNK_RECEIVED',
+  'TELEMETRY_RUN_COMPLETED',
 ]);
 export type StreamEventType = z.infer<typeof StreamEventTypeSchema>;
 
@@ -43,6 +46,19 @@ export const ProjectSwitchedPayloadSchema = z.object({
 });
 export type ProjectSwitchedPayload = z.infer<typeof ProjectSwitchedPayloadSchema>;
 
+export const TelemetryChunkPayloadSchema = z.object({
+  runId: z.string(),
+  turn: AgentTurnTelemetrySchema,
+  isComplete: z.boolean(),
+});
+export type TelemetryChunkPayload = z.infer<typeof TelemetryChunkPayloadSchema>;
+
+export const TelemetryRunCompletedPayloadSchema = z.object({
+  runId: z.string(),
+  summary: AgentRunSummarySchema,
+});
+export type TelemetryRunCompletedPayload = z.infer<typeof TelemetryRunCompletedPayloadSchema>;
+
 export const StreamEventPayloadMap = {
   STATE_SNAPSHOT: ProjectSnapshotSchema,
   PHASE_UPDATED: PhaseSchema,
@@ -54,6 +70,8 @@ export const StreamEventPayloadMap = {
   'alerts:consolidated': ConsolidatedAlertsPayloadSchema,
   ALERTS_CONSOLIDATED: ConsolidatedAlertsPayloadSchema,
   'project:switched': ProjectSwitchedPayloadSchema,
+  TELEMETRY_CHUNK_RECEIVED: TelemetryChunkPayloadSchema,
+  TELEMETRY_RUN_COMPLETED: TelemetryRunCompletedPayloadSchema,
 };
 
 export const StreamEventSchema = z.object({
