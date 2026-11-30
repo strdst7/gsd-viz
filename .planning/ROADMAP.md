@@ -182,7 +182,10 @@ Plans:
   1. User can inspect an execution waterfall swimlane showing sequential agent tool invocations, latencies, and phase milestones.
   2. User can explore an interactive Canvas 2D Token/Cost Spectrogram density heatmap with level-of-detail (LOD) time bucketing.
   3. System surfaces context window saturation warnings and efficiency ratios (tokens/task) inside the bottom telemetry bar and drawer.
-**Plans**: TBD  
+**Plans**: 2 plans
+Plans:
+- [ ] 47-01-PLAN.md — Telemetry Zustand store, agent execution waterfall swimlane, and context saturation & efficiency indicators.
+- [ ] 47-02-PLAN.md — Canvas 2D Token/Cost Spectrogram density heatmap, right-side AgentTelemetryDrawer, BottomTelemetryBar integration, and theme AST invariant compliance.
 **UI hint**: yes
 
 ### Phase 48: Standalone Interactive Single-File Report Exporter
