@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run --workspaces --if-present build",
+    "build": "npm run build -w @gsd-viz/shared && npm run build -w @gsd-viz/server && npm run build -w @gsd-viz/web",
     "test": "npm run --workspaces --if-present test && npm run test:compose",
     "test:compose": "node --test \"test/**/*.test.ts\"",
     "typecheck": "npm run --workspaces --if-present typecheck",
