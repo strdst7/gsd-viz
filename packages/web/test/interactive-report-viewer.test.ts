@@ -27,7 +27,7 @@ const sampleSnapshot: ProjectSnapshot = {
       title: 'Report Exporter Triggers',
       description: 'Header button and command palette triggers',
       category: 'export',
-      status: 'complete',
+      status: 'completed',
     },
     {
       id: 'EXPO-03',
@@ -72,7 +72,7 @@ const sampleSnapshot: ProjectSnapshot = {
           requirements: ['WTR-01'],
           files_modified: [],
           status: 'completed',
-          tasks: [{ name: 'Build waterfall store', status: 'completed', files: [] }],
+          tasks: [{ name: 'Build waterfall store', type: 'auto', status: 'completed', files: [] }],
         },
       ],
     },
@@ -83,7 +83,6 @@ const sampleSnapshot: ProjectSnapshot = {
       status: 'in-progress',
       goal: 'Offline interactive single-file HTML report exporter.',
       requirements: ['EXPO-01', 'EXPO-03', 'EXPO-05'],
-      depends_on: ['47'],
       plans: [
         {
           id: '48-01',
@@ -94,7 +93,7 @@ const sampleSnapshot: ProjectSnapshot = {
           requirements: ['EXPO-01'],
           files_modified: [],
           status: 'completed',
-          tasks: [{ name: 'Build bundler engine', status: 'completed', files: [] }],
+          tasks: [{ name: 'Build bundler engine', type: 'auto', status: 'completed', files: [] }],
         },
         {
           id: '48-02',
@@ -105,7 +104,7 @@ const sampleSnapshot: ProjectSnapshot = {
           requirements: ['EXPO-03', 'EXPO-05'],
           files_modified: [],
           status: 'in-progress',
-          tasks: [{ name: 'Interactive runtime', status: 'in-progress', files: [] }],
+          tasks: [{ name: 'Interactive runtime', type: 'auto', status: 'in-progress', files: [] }],
         },
       ],
     },
@@ -216,7 +215,7 @@ describe('Executive Summary Briefing Print Layout (EXPO-05, D-03)', () => {
   it('defines @media print stylesheet rules with page-break optimizations and clean margins', () => {
     const html = compileReportHtml({
       snapshot: sampleSnapshot,
-      theme: 'dracula',
+      theme: 'tokyo_shinjuku',
     });
 
     assert.ok(html.includes('@media print'), 'must include @media print style block');
@@ -229,7 +228,7 @@ describe('Executive Summary Briefing Print Layout (EXPO-05, D-03)', () => {
   it('renders executive summary structure with KPI cards, requirement matrix, and decision log', () => {
     const html = compileReportHtml({
       snapshot: sampleSnapshot,
-      theme: 'standard',
+      theme: 'blueprint',
     });
 
     assert.ok(html.includes('id="print-summary"'), 'must include print-summary container');

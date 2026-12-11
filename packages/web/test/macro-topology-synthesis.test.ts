@@ -6,7 +6,7 @@ import type { ProjectSnapshot } from '@gsd-viz/shared';
 describe('Macro Topology Synthesis Engine (Phase 40 REQ-MDAG-01..04)', () => {
   it('synthesizes topological phase and wave corridors when snapshot has zero explicit dependencies', () => {
     const disconnectedSnapshot: ProjectSnapshot = {
-      projectRoot: '/test',
+      workspaceRoot: '/test',
       projectName: 'Zero Edge Test',
       phases: [
         {
@@ -14,9 +14,10 @@ describe('Macro Topology Synthesis Engine (Phase 40 REQ-MDAG-01..04)', () => {
           name: 'Foundation',
           slug: '01-foundation',
           status: 'completed',
+          requirements: [],
           plans: [
-            { id: '01-01', wave: 1, status: 'completed', tasks: [] },
-            { id: '01-02', wave: 2, status: 'completed', tasks: [] },
+            { id: '01-01', phase: '1', plan: 1, wave: 1, depends_on: [], requirements: [], files_modified: [], status: 'completed', tasks: [] },
+            { id: '01-02', phase: '1', plan: 2, wave: 2, depends_on: [], requirements: [], files_modified: [], status: 'completed', tasks: [] },
           ],
         },
         {
@@ -24,16 +25,31 @@ describe('Macro Topology Synthesis Engine (Phase 40 REQ-MDAG-01..04)', () => {
           name: 'Execution',
           slug: '02-execution',
           status: 'in-progress',
+          requirements: [],
           plans: [
-            { id: '02-01', wave: 1, status: 'in-progress', tasks: [] },
-            { id: '02-02', wave: 2, status: 'planned', tasks: [] },
+            { id: '02-01', phase: '2', plan: 1, wave: 1, depends_on: [], requirements: [], files_modified: [], status: 'in-progress', tasks: [] },
+            { id: '02-02', phase: '2', plan: 2, wave: 2, depends_on: [], requirements: [], files_modified: [], status: 'planned', tasks: [] },
           ],
         },
       ],
       milestones: [],
-      dependencies: [],
-      subagents: [],
-      alerts: [],
+      requirements: [],
+      state: {
+        activePhase: null,
+        activePlan: null,
+        decisions: [],
+        blockers: [],
+        metrics: {
+          totalPhases: 2,
+          completedPhases: 1,
+          totalPlans: 4,
+          completedPlans: 2,
+          totalRequirements: 0,
+          completedRequirements: 0,
+          percentComplete: 50,
+        },
+      },
+      lastUpdated: new Date().toISOString(),
     };
 
     const g6Data = transformSnapshotToG6(disconnectedSnapshot);

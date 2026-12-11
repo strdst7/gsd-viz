@@ -1,6 +1,5 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { IViewportDriver } from '../src/components/graph/viewport/viewport-driver.ts';
 
 describe('Touch Viewport Gestures & Pinch-to-Zoom (Phase 43 REQ-TOUCH-01)', () => {
   it('correctly calculates touch Euclidean distance and zoom scaling', () => {

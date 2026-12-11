@@ -57,7 +57,7 @@ describe('GraphPluginRegistry', () => {
 
   it('notifies subscribers on register and unregister', () => {
     let notifyCount = 0;
-    const unsub = GraphPluginRegistry.subscribe((plugins) => {
+    const unsub = GraphPluginRegistry.subscribe(() => {
       notifyCount++;
     });
 

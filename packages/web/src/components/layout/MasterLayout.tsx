@@ -24,8 +24,6 @@ registerDefaultGraphPlugins();
 // Specialized Views
 import { FleetOverview } from '../fleet/FleetOverview.tsx';
 import { GraphCanvas } from '../graph/GraphCanvas.tsx';
-import { SpatialUniverseView } from '../graph3d/SpatialUniverseView.tsx';
-import { MacroGraphCanvas } from '../graph/macro/MacroGraphCanvas.tsx';
 import { KanbanBoard } from '../temporal/kanban/KanbanBoard.tsx';
 import { GanttChart } from '../temporal/gantt/GanttChart.tsx';
 import { WorkloadMatrix } from '../temporal/workload/WorkloadMatrix.tsx';
