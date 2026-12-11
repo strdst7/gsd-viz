@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGRC // ENTERPRISE TELEMETRY CONSOLE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for futuristic, high-contrast typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Share+Tech+Mono&family=Barlow+Condensed:ital,wght@0,400;0,600;0,800;0,900;1,800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --wo-red: #ff001e;
+      --wo-black: #0b0c10;
+      --wo-light-gray: #e6e9ed;
+      --wo-row-gray: #eceff2;
+      --wo-blue-hud: #002244;
+      --wo-green-pass: #0d8744;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: #f7f9fb;
+      color: #111;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-condensed {
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Wipeout Exact Box Geometry (As seen in POS, TIME, NAME, SPEED PADS, and Menu Boxes) */
+    .wo-cut-box {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+      transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .wo-cut-box:hover:not(.active-cut-box) {
+      background-color: #ff001e !important;
+      color: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    .active-cut-box {
+      background-color: #ff001e !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(255, 0, 30, 0.35);
+    }
+
+    /* Target Technical Corner Brackets */
+    .hud-brackets {
+      position: relative;
+    }
+    .hud-brackets::before, .hud-brackets::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: #0b0c10;
+      pointer-events: none;
+    }
+    .hud-brackets::before {
+      top: -2px;
+      left: -2px;
+      border-top: 2px solid #111;
+      border-left: 2px solid #111;
+    }
+    .hud-brackets::after {
+      bottom: -2px;
+      right: -2px;
+      border-bottom: 2px solid #111;
+      border-right: 2px solid #111;
+    }
+
+    /* Corner ticks variant */
+    .tech-border-corners {
+      position: relative;
+    }
+    .tech-border-corners::before {
+      content: '┌';
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: #777;
+    }
+    .tech-border-corners::after {
+      content: '┘';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: #777;
+    }
+
+    /* Background futuristic subtle grid */
+    .tech-grid-bg {
+      background-image: 
+        radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    /* Dot matrix progress grid simulation */
+    .dot-matrix {
+      background-image: radial-gradient(#ff001e 1.5px, transparent 1.5px);
+      background-size: 5px 5px;
+    }
+
+    /* Smooth transition for active row glow and movement */
+    .wo-row {
+      transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .wo-row:hover:not(.wo-row-active) {
+      background-color: #dbe0e6 !important;
+      transform: translateX(3px);
+    }
+    .wo-row-active {
+      background-color: #ff001e !important;
+      color: #ffffff !important;
+      transform: translateX(6px);
+      box-shadow: 0 4px 14px rgba(255, 0, 30, 0.35);
+    }
+
+    /* Stat bar segment styling */
+    .stat-bar-container {
+      background: #cfd6dd;
+      height: 18px;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-bar-fill {
+      background: #0b0c10;
+      height: 100%;
+      transition: width 0.4s ease-out;
+    }
+    .stat-bar-fill.red {
+      background: #ff001e;
+    }
+
+    /* Pulse animations */
+    @keyframes subtle-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .pulse-glow {
+      animation: subtle-pulse 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-[#f5f6f9] min-h-screen flex flex-col justify-between text-black">
+
+  <!-- TOP APP BAR -->
+  <header class="w-full bg-white border-b-2 border-black sticky top-0 z-40">
+    <div class="max-w-[1680px] mx-auto px-4 md:px-8 py-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      
+      <!-- Brand & Screen Breadcrumbs -->
+      <div class="flex items-center space-x-4">
+        <!-- Wipeout AG-Systems / 2048 style icon -->
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 bg-black text-white flex items-center justify-center font-bold tracking-tighter text-xs chamfer-tag-right">
+            AG
+          </div>
+          <div class="leading-none">
+            <span class="block text-[10px] tracking-widest uppercase font-mono-tech text-gray-500 font-bold">A·G·R·C PROTOCOL</span>
+            <span class="font-condensed font-black text-xl tracking-wider text-black">NEXUS//ENTERPRISE</span>
+          </div>
+        </div>
+
+        <div class="h-6 w-[2px] bg-gray-300 hidden sm:block"></div>
+
+        <!-- Wipeout Screen Title Signature -->
+        <div class="flex flex-col">
+          <div class="flex items-center space-x-1.5 text-[9px] font-bold tracking-wider uppercase text-gray-700">
+            <span class="w-2 h-2 bg-black inline-block"></span>
+            <span>SYSTEM CONSOLE &bull; RELEASE v4.08</span>
+          </div>
+          <div class="flex items-center space-x-1 mt-0.5">
+            <!-- Wipeout curved 'D' / Pill symbol -->
+            <span class="inline-block w-3.5 h-6 bg-black rounded-r-full mr-1.5"></span>
+            <h1 id="page-title" class="text-2xl md:text-3xl font-extrabold tracking-tight uppercase leading-none font-condensed">
+              GLOBAL FLEET TELEMETRY
+            </h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Enterprise Cluster Status & Quick stats -->
+      <div class="flex items-center space-x-4 self-end sm:self-center font-mono-tech text-xs">
+        <div class="hidden lg:flex items-center space-x-2 bg-gray-100 px-3 py-1 rounded border border-gray-300">
+          <span class="w-2 h-2 rounded-full bg-[#ff001e] animate-ping"></span>
+          <span class="text-gray-500 font-bold">NODE LATENCY:</span>
+          <span class="font-bold text-black font-condensed text-sm" id="hud-latency">12.4 ms</span>
+        </div>
+
+        <div class="flex items-center space-x-2 bg-black text-white px-3 py-1 rounded">
+          <span class="text-[10px] text-gray-400 font-mono-tech">CLUSTER:</span>
+          <span class="text-xs font-bold tracking-wider text-[#ff001e] font-mono-tech">EU-CENTRAL-01</span>
+        </div>
+
+        <!-- Wipeout style audio cue feedback simulated -->
+        <button id="sound-toggle" onclick="toggleMute()" class="p-1.5 border border-black rounded hover:bg-black hover:text-white transition-colors" title="Toggle UI SFX">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zm-2.5-1.23l-5.5 4h-4v12h4l5.5 4v-20z"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- LEVEL 1 MENU BAR (Angular Chamfered Tabs with Wipeout Red Highlight) -->
+    <nav class="bg-black pt-1 px-4 md:px-8 border-t border-neutral-800">
+      <div class="max-w-[1720px] mx-auto flex flex-wrap items-center gap-2 text-white font-condensed font-black tracking-wider text-base md:text-lg">
+        
+        <button onclick="switchTab(this, 'FLEET OVERVIEW')" class="main-nav-btn wo-cut-box active-cut-box px-5 py-2 flex items-center space-x-2">
+          <span class="text-xs">▶</span>
+          <span>FLEET OVERVIEW</span>
+        </button>
+
+        <button onclick="switchTab(this, 'PIPELINE MATRIX')" class="main-nav-btn wo-cut-box bg-black text-gray-200 px-5 py-2 flex items-center space-x-2">
+          <span class="text-xs">▶</span>
+          <span>PIPELINE MATRIX</span>
+        </button>
+
+        <button onclick="switchTab(this, 'ZONE RECORDS')" class="main-nav-btn wo-cut-box bg-black text-gray-200 px-5 py-2 flex items-center space-x-2">
+          <span class="text-xs">▶</span>
+          <span>ZONE RECORDS</span>
+        </button>
+
+        <button onclick="switchTab(this, 'INFRA DIAGNOSTICS')" class="main-nav-btn wo-cut-box bg-black text-gray-200 px-5 py-2 flex items-center space-x-2">
+          <span class="text-xs">▶</span>
+          <span>INFRA DIAGNOSTICS</span>
+        </button>
+
+        <button onclick="switchTab(this, 'SECURITY PROTOCOLS')" class="main-nav-btn wo-cut-box bg-black text-gray-200 px-5 py-2 flex items-center space-x-2">
+          <span class="text-xs">▶</span>
+          <span>SECURITY PROTOCOLS</span>
+        </button>
+
+        <div class="ml-auto text-xs font-mono-tech text-gray-400 hidden xl:flex items-center space-x-3 pr-2">
+          <span>A.G.S PROTOCOL: <strong>ACTIVE</strong></span>
+          <span class="text-[#ff001e]">●</span>
+          <span>SPEEDCLASS: <strong>FURY 2048</strong></span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- LEVEL 2 SUB-NAV / VIEW SELECTOR BAR (Exact replica of Wipeout 'VIEW < > GLOBAL / PERSONAL' control) -->
+    <div class="bg-[#e4e7eb] border-b-2 border-black py-2 px-4 md:px-8">
+      <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-3 text-sm">
+        
+        <div class="flex items-center space-x-2">
+          <!-- View Badge with signature cut-corner styling -->
+          <div class="wo-cut-box bg-black text-white font-condensed font-extrabold px-3 py-1.5 text-sm tracking-wider flex items-center space-x-2">
+            <span class="text-xs">▶</span>
+            <span>VIEW</span>
+            <div class="flex items-center space-x-1 text-xs pl-1">
+              <span class="cursor-pointer hover:text-[#ff001e]">◀</span>
+              <span class="cursor-pointer hover:text-[#ff001e]">▶</span>
+            </div>
+          </div>
+          <!-- Current view box using exact cut-corner box geometry -->
+          <div id="active-subview-label" class="wo-cut-box active-cut-box font-condensed font-black px-4 py-1.5 text-sm tracking-widest uppercase flex items-center space-x-2">
+            <span class="text-xs">▶</span>
+            <span id="subview-text">CAMPAIGN GRID</span>
+          </div>
+
+          <!-- Secondary Filters (Pill style toggle) -->
+          <div class="flex items-center space-x-1 ml-4 bg-gray-200 p-0.5 rounded border border-gray-300 font-condensed font-bold text-xs">
+            <button onclick="filterFleet('ALL', this)" class="sub-filter-btn px-3 py-1 bg-black text-white rounded">ALL UNITS</button>
+            <button onclick="filterFleet('FEISAR', this)" class="sub-filter-btn px-3 py-1 text-gray-700 hover:text-black rounded">FEISAR</button>
+            <button onclick="filterFleet('AG-SYSTEMS', this)" class="sub-filter-btn px-3 py-1 text-gray-700 hover:text-black rounded">AG SYSTEMS</button>
+            <button onclick="filterFleet('AURICOM', this)" class="sub-filter-btn px-3 py-1 text-gray-700 hover:text-black rounded">AURICOM</button>
+            <button onclick="filterFleet('QIREX', this)" class="sub-filter-btn px-3 py-1 text-gray-700 hover:text-black rounded">QIREX</button>
+          </div>
+        </div>
+
+        <!-- Telemetry Sync Counter / Wipeout metadata counter -->
+        <div class="flex items-center space-x-4 font-mono-tech text-xs text-gray-600">
+          <div class="flex items-center space-x-1">
+            <span class="text-black font-bold">1,477,729</span>
+            <span>DATA PACKETS LOGGED</span>
+          </div>
+          <span class="text-gray-400">|</span>
+          <div class="text-[11px] font-bold text-[#ff001e] uppercase">
+            AUTO-SYNC 100Hz
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT CONTAINER (3-COLUMN LAYOUT: Left Sidebar + Central Data Grid + Right HUD Panel) -->
+  <main class="max-w-[1720px] w-full mx-auto px-4 md:px-8 py-5 flex-1 grid grid-cols-1 md:grid-cols-12 gap-5">
+
+    <!-- LEFT SIDEBAR: ENTERPRISE MODULE NAVIGATION (Cols 1-2 on wide screens) -->
+    <aside class="md:col-span-3 lg:col-span-2 flex flex-col space-y-4">
+      
+      <!-- Module Navigator Card -->
+      <div class="bg-white border-2 border-black p-3.5 shadow-sm relative tech-border-corners">
+        <div class="text-[10px] font-bold font-mono-tech tracking-widest uppercase text-gray-500 mb-2">
+          ■ ENTERPRISE MODULES
+        </div>
+        
+        <nav class="space-y-1.5 font-condensed font-extrabold text-sm">
+          <button onclick="selectSidebarItem(this, 'Fleet Telemetry Grid')" class="w-full text-left wo-cut-box active-cut-box px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs">▶</span>
+              <span>FLEET GRID</span>
+            </div>
+            <span class="text-[10px] font-mono-tech bg-black/40 px-1 rounded text-white">01</span>
+          </button>
+
+          <button onclick="selectSidebarItem(this, 'Pipeline Matrix Telemetry')" class="w-full text-left wo-cut-box bg-black text-gray-300 px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs">▶</span>
+              <span>LIVE TELEMETRY</span>
+            </div>
+            <span class="text-[10px] font-mono-tech bg-white/20 px-1 rounded text-gray-200">02</span>
+          </button>
+
+          <button onclick="selectSidebarItem(this, 'Zone Analytics')" class="w-full text-left wo-cut-box bg-black text-gray-300 px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs">▶</span>
+              <span>ZONE ANALYTICS</span>
+            </div>
+            <span class="text-[10px] font-mono-tech bg-white/20 px-1 rounded text-gray-200">03</span>
+          </button>
+
+          <button onclick="selectSidebarItem(this, 'Network Node Topology')" class="w-full text-left wo-cut-box bg-black text-gray-300 px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs">▶</span>
+              <span>NETWORK NODES</span>
+            </div>
+            <span class="text-[10px] font-mono-tech bg-white/20 px-1 rounded text-gray-200">04</span>
+          </button>
+
+          <button onclick="selectSidebarItem(this, 'Security Protocol Audit')" class="w-full text-left wo-cut-box bg-black text-gray-300 px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs">▶</span>
+              <span>SECURITY PROTOCOLS</span>
+            </div>
+            <span class="text-[10px] font-mono-tech bg-white/20 px-1 rounded text-gray-200">05</span>
+          </button>
+
+          <button onclick="selectSidebarItem(this, 'Core System Config')" class="w-full text-left wo-cut-box bg-black text-gray-300 px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs">▶</span>
+              <span>SYSTEM SETTINGS</span>
+            </div>
+            <span class="text-[10px] font-mono-tech bg-white/20 px-1 rounded text-gray-200">06</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Wipeout Circuit Campaign Status in Sidebar -->
+      <div class="bg-white border-2 border-black p-3.5 relative shadow-sm">
+        <div class="text-[10px] font-bold font-mono-tech tracking-widest uppercase text-gray-500 mb-1">
+          ■ SPEED CLASS
+        </div>
+        <div class="font-condensed font-black text-2xl uppercase tracking-tight text-black flex items-center justify-between">
+          <span>VENOM 2048</span>
+          <span class="text-xs font-mono-tech text-[#ff001e] font-bold">LIVE</span>
+        </div>
+        <div class="mt-2 text-xs font-mono-tech text-gray-600 space-y-1 border-t border-gray-200 pt-2">
+          <div class="flex justify-between">
+            <span>GRID NODES:</span>
+            <span class="text-black font-bold">16 / 16 ONLINE</span>
+          </div>
+          <div class="flex justify-between">
+            <span>TRANSMISSION:</span>
+            <span class="text-green-700 font-bold">ENCRYPTED</span>
+          </div>
+          <div class="flex justify-between">
+            <span>WEAPONS:</span>
+            <span class="text-[#ff001e] font-bold">RESTRICTED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Directive / Pass Box -->
+      <div class="bg-[#0b0c10] text-white p-3.5 border-2 border-black relative">
+        <div class="text-[9px] font-mono-tech text-gray-400 uppercase tracking-widest">■ RUNTIME HEALTH</div>
+        <div class="flex items-center space-x-2 mt-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-condensed font-black text-base tracking-wide text-white">ALL SYSTEMS OPERATIONAL</span>
+        </div>
+        <div class="mt-2 text-[11px] font-mono-tech text-gray-400">
+          SYNC PULSE: 99.98% RELIABILITY
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER REGION: MAIN DATA GRID & KPI METRICS (Cols 4-8 on tablet, 3-8 on desktop) -->
+    <section class="md:col-span-9 lg:col-span-6 flex flex-col space-y-5">
+      
+      <!-- Top Enterprise KPI Cards with Wipeout technical layout & dot matrix -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        
+        <!-- Metric 1: System Throughput -->
+        <div class="bg-white border-2 border-black p-3.5 relative tech-border-corners shadow-sm hover:shadow transition-shadow">
+          <div class="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-gray-500 font-mono-tech">
+            <span>■ OBJECTIVE SPEED</span>
+            <span class="text-black font-condensed text-xs font-black">STABLE</span>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <div class="font-condensed font-black text-3xl tracking-tight text-black">
+              1,248.60 <span class="text-sm font-semibold text-gray-500">KPH</span>
+            </div>
+            <div class="text-xs font-bold text-[#ff001e] font-mono-tech">+4.2% PKT</div>
+          </div>
+          <!-- Dot matrix loading progress bar (directly mirroring image loading bar) -->
+          <div class="mt-2.5 border-t border-gray-200 pt-1.5 flex items-center justify-between">
+            <div class="w-full h-3 bg-gray-100 rounded-sm overflow-hidden relative border border-gray-200">
+              <div class="h-full dot-matrix w-[78%]"></div>
+            </div>
+            <span class="ml-2 font-mono-tech text-[10px] font-bold text-gray-600">78%</span>
+          </div>
+        </div>
+
+        <!-- Metric 2: Cluster Rank & Medal status -->
+        <div class="bg-white border-2 border-black p-3.5 relative tech-border-corners shadow-sm">
+          <div class="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-gray-500 font-mono-tech">
+            <span>■ PASS BONUS RATING</span>
+            <span class="text-green-700 font-condensed font-extrabold text-xs">TIER 1</span>
+          </div>
+          <div class="mt-1 flex items-center space-x-3">
+            <!-- Wipeout Green Medal circular badge inspired by reference screens -->
+            <div class="w-10 h-10 rounded-full bg-[#0d8744] flex items-center justify-center text-white border-2 border-black shadow">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-condensed font-black text-2xl text-black leading-none">ELITE PASS</div>
+              <div class="text-[11px] font-mono-tech text-gray-500">10,530 XP REWARDED</div>
+            </div>
+          </div>
+          <div class="mt-2.5 border-t border-gray-200 pt-1 flex justify-between text-[10px] font-mono-tech text-gray-600">
+            <span>TOTAL NODE COUNT: <strong>64 ACTIVE</strong></span>
+            <span class="text-green-700 font-bold">100% HEALTH</span>
+          </div>
+        </div>
+
+        <!-- Metric 3: Active Speed Pads / IOPS -->
+        <div class="bg-white border-2 border-black p-3.5 relative tech-border-corners shadow-sm">
+          <div class="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-gray-500 font-mono-tech">
+            <span>■ ACCELERATION PADS</span>
+            <span class="text-[#ff001e] font-mono-tech text-xs">TURBO</span>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <div class="font-condensed font-black text-3xl tracking-tight text-black">
+              46 <span class="text-sm font-semibold text-gray-500">TRIGGERS</span>
+            </div>
+            <div class="text-xs font-bold text-black font-mono-tech">PEAK 2.40s</div>
+          </div>
+          <div class="mt-2.5 border-t border-gray-200 pt-1.5 flex items-center space-x-1.5">
+            <div class="h-2 flex-1 bg-black rounded-sm"></div>
+            <div class="h-2 flex-1 bg-black rounded-sm"></div>
+            <div class="h-2 flex-1 bg-black rounded-sm"></div>
+            <div class="h-2 flex-1 bg-[#ff001e] rounded-sm"></div>
+            <div class="h-2 flex-1 bg-gray-200 rounded-sm"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MAIN DATA TABLE (Direct styling from Wipeout scoreboard & records screen) -->
+      <div class="bg-white border-2 border-black p-4 relative shadow-sm">
+        
+        <!-- Table Subheading & Section Header -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 border-b-2 border-black mb-3 gap-2">
+          <div>
+            <div class="text-[10px] font-bold tracking-widest uppercase font-mono-tech text-gray-500">
+              ■ LIVE TELEMETRY MATRIX
+            </div>
+            <h2 class="text-xl md:text-2xl font-black font-condensed uppercase tracking-tight flex items-center">
+              <span class="inline-block w-2.5 h-4 bg-black rounded-r-md mr-2"></span>
+              ACTIVE RACING NODES & LEADERBOARD
+            </h2>
+          </div>
+          
+          <!-- Search & Filter Controls -->
+          <div class="flex items-center space-x-2">
+            <div class="relative">
+              <input id="node-search" oninput="searchNodes(this.value)" type="text" placeholder="FILTER NODES..." class="bg-gray-100 border border-gray-400 text-xs font-mono-tech px-2.5 py-1.5 rounded focus:outline-none focus:border-black uppercase w-44">
+              <span class="absolute right-2 top-1.5 text-gray-400 font-mono-tech text-xs">⌕</span>
+            </div>
+            <button onclick="randomizeData()" class="px-2.5 py-1.5 bg-black text-white text-xs font-condensed font-bold uppercase tracking-wider rounded hover:bg-neutral-800 transition">
+        <!-- Table Columns Headers (Cut-Corner Black Boxes with Wipeout right arrow glyphs) -->
+        <div class="grid grid-cols-12 gap-2 mb-2 font-condensed font-extrabold text-sm text-white">
+          <div class="col-span-2 sm:col-span-1 wo-cut-box bg-black py-1.5 px-2.5 flex items-center space-x-1">
+            <span class="text-xs">▶</span>
+            <span>POS</span>
+          </div>
+          <div class="col-span-3 sm:col-span-2 wo-cut-box bg-black py-1.5 px-2.5 flex items-center space-x-1">
+            <span class="text-xs">▶</span>
+            <span>TIME / LAT</span>
+          </div>
+          <div class="col-span-4 sm:col-span-4 wo-cut-box bg-black py-1.5 px-2.5 flex items-center space-x-1">
+            <span class="text-xs">▶</span>
+            <span>VESSEL / TEAM ID</span>
+          </div>
+          <div class="hidden sm:flex col-span-3 wo-cut-box bg-black py-1.5 px-2.5 items-center space-x-1">
+            <span class="text-xs">▶</span>
+            <span>MANUFACTURER</span>
+          </div>
+          <div class="col-span-3 sm:col-span-2 wo-cut-box bg-black py-1.5 px-2.5 flex items-center justify-end space-x-1">
+            <span class="text-xs">▶</span>
+            <span>SPEED PADS</span>
+          </div>
+        </div>
+
+        <!-- Table Rows Container (Rounded pill rows with Wipeout active red bar) -->
+        <div id="fleet-table-body" class="space-y-1.5 font-condensed text-base font-bold">
+          <!-- Rows will be injected by JavaScript for complete interactivity -->
+        </div>
+
+        <!-- Table Footnote & Wipeout records prompt -->
+        <div class="mt-4 pt-2 border-t border-gray-200 flex flex-wrap items-center justify-between text-xs font-mono-tech text-gray-500">
+          <span>SCORES POSTED FROM CLUSTER 2048 PROTOCOL</span>
+          <span>SELECT ROW TO TRANSMIT TELEMETRY TO HUD</span>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RIGHT REGION: SCI-FI TECHNICAL HUD SIDE PANEL (Cols 9-12 on desktop) -->
+    <!-- Directly resembles the Wipeout ship select and Campaign event HUD with polygon / corner brackets -->
+    <aside class="md:col-span-12 lg:col-span-4 flex flex-col space-y-4">
+      
+      <!-- Primary Vessel Detail Card -->
+      <div class="bg-white border-2 border-black p-4 relative shadow-sm">
+        
+        <!-- Header Tag -->
+        <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+          <div>
+            <div class="text-[9px] font-bold font-mono-tech uppercase text-gray-500">■ VESSEL TELEMETRY HUD</div>
+            <h3 id="side-vessel-title" class="text-2xl font-black font-condensed tracking-tight">FEISAR SPEED MK-IV</h3>
+          </div>
+          <!-- Hex badge -->
+          <div class="w-8 h-8 bg-black text-white flex items-center justify-center font-bold text-xs rounded-sm">
+            04
+          </div>
+        </div>
+
+        <!-- Craft Graphic / Vector Wireframe HUD Display (Clean futuristic SVG rendering) -->
+        <div class="hud-brackets bg-gray-50 border border-gray-300 rounded p-4 relative flex flex-col items-center justify-center min-h-[190px] overflow-hidden">
+          
+          <!-- Background Grid Coordinate Display -->
+          <div class="absolute inset-0 tech-grid-bg opacity-70"></div>
+          
+          <!-- Target Crosshairs / Technical Annotations -->
+          <div class="absolute top-2 left-2 text-[9px] font-mono-tech text-gray-400">
+            LOC: 34.901 // SEC: 04<br>
+            STAT: NOMINAL
+          </div>
+          <div class="absolute top-2 right-2 text-[9px] font-mono-tech text-[#ff001e] font-bold">
+            RADAR LOCK [ON]
+          </div>
+
+          <!-- Dynamic SVG of Wipeout Speed Ship (Pure Vector, No external broken images) -->
+          <div class="relative z-10 w-full flex items-center justify-center py-2 transition-transform duration-300 hover:scale-105" id="ship-vector-container">
+            <svg id="vessel-svg" class="w-52 h-28 drop-shadow-md" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Futuristic Hover Racer Hull -->
+              <polygon points="20,60 140,25 240,55 180,68 140,95" fill="#facc15" stroke="#111" stroke-width="2.5"/>
+              <polygon points="140,25 240,55 180,68 140,50" fill="#eab308" stroke="#111" stroke-width="1.5"/>
+              <polygon points="20,60 140,50 180,68 140,95" fill="#ca8a04" stroke="#111" stroke-width="1.5"/>
+              <!-- Cockpit Canopy -->
+              <polygon points="120,48 160,52 140,65 110,60" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+              <!-- Aerodynamic Winglets -->
+              <polygon points="35,45 80,30 65,58" fill="#111"/>
+              <polygon points="35,75 80,90 65,62" fill="#111"/>
+              <!-- Racing Decal / Electric Stripes -->
+              <line x1="80" y1="52" x2="160" y2="52" stroke="#ff001e" stroke-width="3"/>
+              <!-- Jet Exhaust Glow -->
+              <ellipse cx="20" cy="60" rx="6" ry="12" fill="#00d4ff" class="pulse-glow"/>
+              <line x1="12" y1="60" x2="2" y2="60" stroke="#00d4ff" stroke-width="3" stroke-dasharray="2 2"/>
+            </svg>
+          </div>
+
+          <!-- Livery & Team Badge -->
+          <div class="mt-2 w-full flex items-center justify-between text-xs font-mono-tech border-t border-gray-200 pt-1.5 z-10">
+            <span class="text-gray-500">TEAM CODENAME:</span>
+            <span id="side-team-name" class="font-extrabold text-black font-condensed text-sm">FEISAR AERO-SPACE</span>
+          </div>
+        </div>
+
+        <!-- Performance Statistics Gauges (Exact Wipeout: SPEED, HANDLING, FIREPOWER, HEALTH) -->
+        <div class="mt-4 space-y-3">
+          <div class="text-[10px] font-bold font-mono-tech uppercase text-gray-500">
+            ■ SYSTEM SPECIFICATIONS & METRICS
+          </div>
+
+          <!-- Speed -->
+          <div>
+            <div class="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
+              <span>▶ SPEED CLASS</span>
+              <span id="stat-val-speed" class="font-mono-tech text-gray-800">082</span>
+            </div>
+            <div class="stat-bar-container mt-1">
+              <div id="stat-bar-speed" class="stat-bar-fill red" style="width: 82%;"></div>
+            </div>
+          </div>
+
+          <!-- Handling -->
+          <div>
+            <div class="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
+              <span>▶ STABILITY & HANDLING</span>
+              <span id="stat-val-handling" class="font-mono-tech text-gray-800">094</span>
+            </div>
+            <div class="stat-bar-container mt-1">
+              <div id="stat-bar-handling" class="stat-bar-fill" style="width: 94%;"></div>
+            </div>
+          </div>
+
+          <!-- Throughput / Firepower -->
+          <div>
+            <div class="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
+              <span>▶ NODE THROUGHPUT / IOPS</span>
+              <span id="stat-val-power" class="font-mono-tech text-gray-800">060</span>
+            </div>
+            <div class="stat-bar-container mt-1">
+              <div id="stat-bar-power" class="stat-bar-fill" style="width: 60%;"></div>
+            </div>
+          </div>
+
+          <!-- Shield / Health -->
+          <div>
+            <div class="flex justify-between text-xs font-extrabold font-condensed tracking-wider">
+              <span>▶ CLUSTER INTEGRITY (SHIELD)</span>
+              <span id="stat-val-health" class="font-mono-tech text-gray-800">070</span>
+            </div>
+            <div class="stat-bar-container mt-1">
+              <div id="stat-bar-health" class="stat-bar-fill" style="width: 70%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Command Buttons -->
+        <div class="mt-5 grid grid-cols-2 gap-2 font-condensed font-bold text-sm">
+          <button onclick="triggerOverdrive()" class="bg-black hover:bg-neutral-800 text-white py-2 px-3 chamfer-tab flex items-center justify-center space-x-1.5 transition-colors">
+            <span>ENGAGE BOOST</span>
+            <span class="text-xs text-[#ff001e]">▲</span>
+          </button>
+          <button onclick="inspectDiagnostics()" class="bg-[#e2e6eb] hover:bg-gray-300 text-black py-2 px-3 chamfer-tab flex items-center justify-center space-x-1.5 transition-colors border border-gray-400">
+            <span>DIAGNOSTICS</span>
+            <span class="text-xs">⊞</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Wipeout 2048 Campaign Node Card (Secondary Side Element) -->
+      <div class="bg-[#0b1b2d] text-white p-4 border-2 border-black rounded-sm relative overflow-hidden">
+        <div class="flex items-center justify-between text-[10px] font-mono-tech text-cyan-400 mb-2">
+          <span>■ 2048 EVENT DIRECTIVE</span>
+          <span>NO WEAPONS</span>
+        </div>
+
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="font-condensed font-black text-xl tracking-tight text-white">EMPIRE CLIMB EVENT 2</div>
+            <div class="text-xs font-mono-tech text-gray-300 mt-0.5">3 LAPS // CLASS C // MOA THERMA</div>
+          </div>
+          <!-- Hexagon Icon Indicator -->
+          <div class="w-8 h-8 rounded bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 font-bold text-xs">
+            02
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-blue-900/60 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+            <span class="text-xs font-condensed font-bold uppercase tracking-wider text-gray-200">OBJECTIVE: PASS TOP 4</span>
+          </div>
+          <span class="font-mono-tech text-xs text-yellow-400 font-bold">1ST PLACE (PASS)</span>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- WIPEOUT SIGNATURE CONSOLE CONTROLLER SHORTCUT FOOTER BAR -->
+  <!-- Directly mirrors the iconic '●●●● NAVIGATION (X) CONFIRM (O) BACK L1 R1' footer -->
+  <footer class="w-full bg-white border-t-2 border-black py-2.5 px-4 md:px-8 text-black z-30">
+    <div class="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 font-condensed font-bold text-sm">
+      
+      <!-- D-Pad & Navigation Indicators -->
+      <div class="flex items-center space-x-6 flex-wrap justify-center">
+        <!-- Wipeout 4-dot Navigation Glyph -->
+        <div class="flex items-center space-x-1.5">
+          <div class="flex space-x-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-black inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-black inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-black inline-block"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-black inline-block"></span>
+          </div>
+          <span class="tracking-widest uppercase ml-1 text-xs">NAVIGATION</span>
+        </div>
+
+        <!-- PlayStation / Controller Style Icon Prompts -->
+        <div class="flex items-center space-x-1 cursor-pointer hover:text-[#ff001e] transition-colors" onclick="confirmAction()">
+          <span class="w-5 h-5 rounded-full border-2 border-black flex items-center justify-center text-xs font-black">✕</span>
+          <span class="tracking-wider uppercase">CONFIRM SELECTION</span>
+        </div>
+
+        <div class="flex items-center space-x-1 cursor-pointer hover:text-[#ff001e] transition-colors" onclick="backAction()">
+          <span class="w-5 h-5 rounded-full border-2 border-black flex items-center justify-center text-xs font-black">◯</span>
+          <span class="tracking-wider uppercase">BACK / ROOT</span>
+        </div>
+
+        <div class="flex items-center space-x-1 cursor-pointer hover:text-[#ff001e] transition-colors" onclick="showGlobalRecords()">
+          <span class="w-5 h-5 border-2 border-black flex items-center justify-center text-xs font-black">▢</span>
+          <span class="tracking-wider uppercase">EXPORT METRICS</span>
+        </div>
+
+        <div class="hidden sm:flex items-center space-x-1 cursor-pointer hover:text-[#ff001e] transition-colors" onclick="cycleRecords()">
+          <span class="w-5 h-5 border-2 border-black rounded-sm flex items-center justify-center text-xs font-black">△</span>
+          <span class="tracking-wider uppercase">RECORDS ARCHIVE</span>
+        </div>
+      </div>
+
+      <!-- Shoulder Button Navigation & Status -->
+      <div class="flex items-center space-x-3 text-xs font-mono-tech">
+        <div class="flex items-center space-x-1">
+          <span class="bg-black text-white px-1.5 py-0.5 rounded text-[10px] font-bold">L1</span>
+          <span class="bg-black text-white px-1.5 py-0.5 rounded text-[10px] font-bold">R1</span>
+          <span class="font-condensed font-bold text-xs uppercase ml-1">CYCLE VIEW</span>
+        </div>
+        <span class="text-gray-300">|</span>
+        <div class="flex items-center space-x-1 text-gray-700">
+          <span class="bg-gray-200 border border-black px-1.5 py-0.5 rounded text-[10px] font-bold">L2</span>
+          <span class="font-condensed font-bold text-xs uppercase">JUMP TO TOP</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- MODAL / NOTIFICATION OVERLAY (Replacement for forbidden alert()) -->
+  <div id="wipeout-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white border-4 border-black p-6 max-w-md w-full mx-4 shadow-2xl relative">
+      <div class="text-[10px] font-bold font-mono-tech uppercase text-[#ff001e]">■ SYSTEM NOTIFICATION</div>
+      <h3 id="modal-title" class="font-condensed font-black text-2xl uppercase tracking-tight mt-1">TELEMETRY DISPATCHED</h3>
+      <p id="modal-desc" class="text-sm font-medium text-gray-700 mt-2 font-mono-tech">
+        Selected racing node telemetry verified with cluster HQ.
+      </p>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeModal()" class="bg-black hover:bg-[#ff001e] text-white px-6 py-1.5 font-condensed font-bold uppercase tracking-wider transition-colors chamfer-tab">
+          ACKNOWLEDGE (✕)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTION JAVASCRIPT -->
+  <script>
+    // State management & sample data mirrored from Wipeout screenshots
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const fleetData = [
+      { pos: 1, time: "2.39.36", name: "Alpha-Node 01", team: "AG SYSTEMS", mfr: "AG-Sys Core", speedPads: 23, speed: 92, handling: 80, power: 75, health: 88, color: "#2563eb", active: false },
+      { pos: 2, time: "2.39.80", name: "Hyper-Relay 09", team: "AG SYSTEMS", mfr: "AG-Sys Core", speedPads: 25, speed: 90, handling: 82, power: 70, health: 85, color: "#2563eb", active: false },
+      { pos: 3, time: "2.40.23", name: "Vector Stream", team: "AG SYSTEMS", mfr: "AG-Sys Core", speedPads: 24, speed: 89, handling: 81, power: 72, health: 80, color: "#2563eb", active: false },
+      { pos: 4, time: "2.40.50", name: "EddCoates", team: "FEISAR", mfr: "FEISAR Aero", speedPads: 16, speed: 82, handling: 94, power: 60, health: 70, color: "#facc15", active: true },
+      { pos: 5, time: "2.40.75", name: "T-800 Runner", team: "AG SYSTEMS", mfr: "AG-Sys Core", speedPads: 20, speed: 85, handling: 78, power: 80, health: 65, color: "#2563eb", active: false },
+      { pos: 6, time: "2.41.72", name: "Apex Ghost", team: "AURICOM", mfr: "Auricom US", speedPads: 20, speed: 88, handling: 84, power: 85, health: 90, color: "#3b82f6", active: false },
+      { pos: 7, time: "2.42.03", name: "S1lverGuardian", team: "QIREX", mfr: "Qirex Heavy", speedPads: 21, speed: 95, handling: 68, power: 96, health: 92, color: "#a855f7", active: false },
+      { pos: 8, time: "2.42.70", name: "CreakyDuchess2", team: "FEISAR", mfr: "FEISAR Aero", speedPads: 30, speed: 80, handling: 95, power: 58, health: 75, color: "#facc15", active: false },
+      { pos: 9, time: "2.43.14", name: "MultiplayerBros", team: "PIR-HANA", mfr: "Pir-Hana Inc", speedPads: 27, speed: 98, handling: 62, power: 99, health: 60, color: "#ef4444", active: false },
+      { pos: 10, time: "2.44.02", name: "YouTube_ZeiKiss", team: "AURICOM", mfr: "Auricom US", speedPads: 25, speed: 87, handling: 85, power: 82, health: 85, color: "#3b82f6", active: false }
+    ];
+
+    let currentFilter = 'ALL';
+    let searchQuery = '';
+
+    // Synthesized futuristic sci-fi sound effects using Web Audio API (Zero external MP3 dependencies)
+    function playBeep(freq = 600, type = 'sine', duration = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Fallback gracefully if blocked by browser policy
+      }
+    }
+
+    function toggleMute() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle');
+      if (soundEnabled) {
+        btn.classList.remove('opacity-40');
+        playBeep(880, 'triangle', 0.1);
+      } else {
+        btn.classList.add('opacity-40');
+      }
+    }
+
+    // Render Table Rows based on filters and selections
+    function renderTable() {
+      const tbody = document.getElementById('fleet-table-body');
+      tbody.innerHTML = '';
+
+      const filtered = fleetData.filter(item => {
+        const matchesTeam = (currentFilter === 'ALL') || (item.team === currentFilter);
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                              item.team.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesTeam && matchesSearch;
+      });
+
+      filtered.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = `wo-row grid grid-cols-12 gap-2 items-center p-2 rounded-full cursor-pointer border ${
+          item.active 
+            ? 'wo-row-active border-red-700 font-extrabold' 
+            : 'bg-[#eceff2] hover:bg-[#dfe4ea] border-transparent text-black'
+        }`;
+        
+        row.onclick = () => selectNode(item.pos);
+
+        // Wipeout icon styling for team
+        let iconSvg = '';
+        if (item.team === 'FEISAR') {
+          iconSvg = `<span class="inline-block w-4 h-4 rounded-full border border-current flex items-center justify-center text-[9px] mr-1.5 font-bold">F</span>`;
+        } else if (item.team === 'AG SYSTEMS') {
+          iconSvg = `<span class="inline-block w-4 h-4 bg-black text-white text-[9px] text-center font-bold mr-1.5 leading-4">AG</span>`;
+        } else {
+          iconSvg = `<span class="inline-block w-4 h-4 rounded border border-current text-[9px] text-center font-bold mr-1.5 leading-4">◈</span>`;
+        }
+
+        row.innerHTML = `
+          <div class="col-span-2 sm:col-span-1 pl-3 font-mono-tech text-base">${item.pos}</div>
+          <div class="col-span-3 sm:col-span-2 font-mono-tech text-sm tracking-tighter">${item.time}</div>
+          <div class="col-span-4 sm:col-span-4 flex items-center truncate">
+            ${iconSvg}
+            <span class="tracking-wide">${item.name}</span>
+          </div>
+          <div class="hidden sm:block col-span-3 text-xs tracking-wider opacity-90 truncate">
+            ${item.team} (${item.mfr})
+          </div>
+          <div class="col-span-3 sm:col-span-2 text-right pr-4 font-mono-tech font-bold text-sm">
+            ${item.speedPads}
+          </div>
+        `;
+
+        tbody.appendChild(row);
+      });
+    }
+
+    // Select a row and animate Side Telemetry Panel
+    function selectNode(pos) {
+      fleetData.forEach(f => f.active = (f.pos === pos));
+      const selected = fleetData.find(f => f.pos === pos);
+      if (selected) {
+        playBeep(520, 'sine', 0.05);
+
+        // Update Title & specs
+        document.getElementById('side-vessel-title').innerText = `${selected.name.toUpperCase()} [${selected.team}]`;
+        document.getElementById('side-team-name').innerText = `${selected.team} CORP / DIVISION`;
+
+        // Update Gauges
+        document.getElementById('stat-val-speed').innerText = String(selected.speed).padStart(3, '0');
+        document.getElementById('stat-bar-speed').style.width = selected.speed + '%';
+
+        document.getElementById('stat-val-handling').innerText = String(selected.handling).padStart(3, '0');
+        document.getElementById('stat-bar-handling').style.width = selected.handling + '%';
+
+        document.getElementById('stat-val-power').innerText = String(selected.power).padStart(3, '0');
+        document.getElementById('stat-bar-power').style.width = selected.power + '%';
+
+        document.getElementById('stat-val-health').innerText = String(selected.health).padStart(3, '0');
+        document.getElementById('stat-bar-health').style.width = selected.health + '%';
+
+        // Animate Craft Color Accent in SVG
+        const hullPoly = document.querySelector('#vessel-svg polygon');
+        if (hullPoly) {
+          hullPoly.setAttribute('fill', selected.color);
+        }
+      }
+      renderTable();
+    }
+
+    // Navigation Tab Switching
+    function switchTab(btn, tabName) {
+      playBeep(700, 'square', 0.06);
+      document.querySelectorAll('.main-nav-btn').forEach(b => {
+        b.classList.remove('active-cut-box');
+        b.classList.add('bg-black', 'text-gray-200');
+      });
+      btn.classList.remove('bg-black', 'text-gray-200');
+      btn.classList.add('active-cut-box');
+
+      document.getElementById('page-title').innerText = `${tabName} TELEMETRY CONSOLE`;
+      document.getElementById('subview-text').innerText = tabName;
+    }
+
+    // Left Sidebar Navigation Handler
+    function selectSidebarItem(btn, moduleName) {
+      playBeep(620, 'sine', 0.05);
+      const allSidebarBtns = btn.parentElement.querySelectorAll('button');
+      allSidebarBtns.forEach(b => {
+        b.classList.remove('active-cut-box');
+        b.classList.add('bg-black', 'text-gray-300');
+        const badge = b.querySelector('span:last-child');
+        if (badge) badge.className = 'text-[10px] font-mono-tech bg-white/20 px-1 rounded text-gray-200';
+      });
+      btn.classList.remove('bg-black', 'text-gray-300');
+      btn.classList.add('active-cut-box');
+      const activeBadge = btn.querySelector('span:last-child');
+      if (activeBadge) activeBadge.className = 'text-[10px] font-mono-tech bg-black/40 px-1 rounded text-white';
+
+      document.getElementById('page-title').innerText = `${moduleName.toUpperCase()} // ACTIVE`;
+    }
+
+    // Sub filter buttons
+    function filterFleet(team, btn) {
+      playBeep(640, 'triangle', 0.04);
+      currentFilter = team;
+      document.querySelectorAll('.sub-filter-btn').forEach(b => {
+        b.className = 'sub-filter-btn px-3 py-1 text-gray-700 hover:text-black rounded';
+      });
+      btn.className = 'sub-filter-btn px-3 py-1 bg-black text-white rounded';
+      renderTable();
+    }
+
+    function searchNodes(val) {
+      searchQuery = val;
+      renderTable();
+    }
+
+    // Action simulations with futuristic modal
+    function showModal(title, msg) {
+      playBeep(900, 'sine', 0.1);
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerText = msg;
+      document.getElementById('wipeout-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      playBeep(440, 'sine', 0.05);
+      document.getElementById('wipeout-modal').classList.add('hidden');
+    }
+
+    function confirmAction() {
+      const activeItem = fleetData.find(f => f.active);
+      showModal("TELEMETRY TRANSMITTED", `Node link lock confirmed for ${activeItem ? activeItem.name : 'VESSEL'}. All speed parameters aligned.`);
+    }
+
+    function backAction() {
+      selectNode(1);
+      showModal("ROOT RESET", "Reset HUD focus to Position 1 Lead Vessel.");
+    }
+
+    function showGlobalRecords() {
+      showModal("METRICS EXPORT", "Cluster event log [2048 Event 2] exported to encrypted CSV.");
+    }
+
+    function cycleRecords() {
+      playBeep(800, 'sawtooth', 0.07);
+      randomizeData();
+    }
+
+    function triggerOverdrive() {
+      playBeep(1200, 'sawtooth', 0.18);
+      const latencyElem = document.getElementById('hud-latency');
+      latencyElem.innerText = (Math.random() * 5 + 4).toFixed(1) + " ms";
+      showModal("BOOST INITIATED", "Overdrive injection sent to craft thrusters. Shield power routed to core speed.");
+    }
+
+    function inspectDiagnostics() {
+      const active = fleetData.find(f => f.active) || fleetData[0];
+      showModal("DIAGNOSTICS REPORT", `Integrity: ${active.health}% | Pad Frequency: ${active.speedPads} triggers/lap | Thermal Dissipation: NOMINAL`);
+    }
+
+    function randomizeData() {
+      playBeep(750, 'triangle', 0.08);
+      fleetData.forEach(f => {
+        f.speedPads = Math.floor(Math.random() * 30) + 15;
+      });
+      renderTable();
+    }
+
+    // Initial load
+    window.onload = function() {
+      renderTable();
+      // Keyboard shortcuts mimicking gamepad (Arrow keys, Enter, Esc)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Enter') confirmAction();
+        if (e.key === 'ArrowDown') {
+          const currentIndex = fleetData.findIndex(f => f.active);
+          if (currentIndex < fleetData.length - 1) selectNode(fleetData[currentIndex + 1].pos);
+        }
+        if (e.key === 'ArrowUp') {
+          const currentIndex = fleetData.findIndex(f => f.active);
+          if (currentIndex > 0) selectNode(fleetData[currentIndex - 1].pos);
+        }
+      });
+    };
+  </script>
+</body>
+</html>

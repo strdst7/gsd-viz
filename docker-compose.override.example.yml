@@ -1,0 +1,16 @@
+# ==============================================================================
+# docker-compose.override.example.yml
+# Copy to docker-compose.override.yml to customize ports or host workspace paths
+# ==============================================================================
+services:
+  gsd-viz:
+    ports:
+      # Expose on port 8080 or custom port instead of default 3000
+      - "8080:3001"
+    environment:
+      # Optional: custom polling interval for large monorepos (in ms)
+      - CHOKIDAR_INTERVAL=1500
+    volumes:
+      # Example: Mount a specific project directory outside the gsd-viz checkout
+      # Remember to keep the :ro (read-only) flag to guarantee source-of-truth safety!
+      - /path/to/your/project:/workspace:ro

@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imperial Bridge Tactical Console // First Order Command</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Rajdhani, Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --empire-black: #08090b;
+      --console-bezel: #12141a;
+      --console-border: #222632;
+      --console-inset: #090a0d;
+      --empire-red: #ff1e38;
+      --empire-red-dim: #7a0b16;
+      --empire-red-glow: rgba(255, 30, 56, 0.55);
+      --indicator-cyan: #3fe0d0;
+      --indicator-cyan-glow: rgba(63, 224, 208, 0.5);
+      --indicator-amber: #ff9f1c;
+      --imperial-white: #e6ebf0;
+    }
+
+    body {
+      background-color: #040507;
+      color: var(--imperial-white);
+      font-family: 'Rajdhani', sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Asymmetric Bridge Console Bezel geometry */
+    .console-chassis {
+      background: linear-gradient(135deg, #181b22 0%, #0d0f14 50%, #151820 100%);
+      box-shadow: 
+        inset 1px 1px 0px rgba(255, 255, 255, 0.1),
+        inset -2px -2px 0px rgba(0, 0, 0, 0.8),
+        0 15px 40px rgba(0, 0, 0, 0.95);
+      border: 3px solid #282d3c;
+      clip-path: polygon(
+        40px 0%, 
+        100% 0%, 
+        100% calc(100% - 25px), 
+        calc(100% - 25px) 100%, 
+        0% 100%, 
+        0% 40px
+      );
+    }
+
+    /* Outer angled housing bracket matching ROTJ/First Order schematics */
+    .angled-trim-wing {
+      clip-path: polygon(35px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 45px);
+    }
+    .trapezoid-wing {
+      clip-path: polygon(45px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 40px);
+    }
+    .tapered-bracket {
+      clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+    }
+
+    /* Vector Crimson Wireframe Glow */
+    .vector-glow {
+      filter: drop-shadow(0 0 3px rgba(255, 30, 56, 0.75)) drop-shadow(0 0 8px rgba(255, 30, 56, 0.35));
+    }
+    .cyan-glow {
+      filter: drop-shadow(0 0 4px rgba(63, 224, 208, 0.8));
+    }
+
+    /* Phosphor CRT Scanlines Overlay */
+    .crt-overlay {
+      position: relative;
+    }
+    .crt-overlay::before {
+      content: " ";
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.04));
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0.75;
+    }
+
+    /* Tactile Imperial Push Button styling */
+    .emp-button {
+      position: relative;
+      background: #1a1e28;
+      border: 1px solid #32384a;
+      transition: all 0.08s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .emp-button:hover {
+      border-color: #ff1e38;
+      box-shadow: 0 0 8px rgba(255, 30, 56, 0.4);
+    }
+    .emp-button:active {
+      transform: scale(0.97);
+    }
+    .emp-button.active {
+      background: #ff1e38 !important;
+      color: #000 !important;
+      border-color: #fff !important;
+      box-shadow: 0 0 12px var(--empire-red-glow) !important;
+      font-weight: 800;
+    }
+    .emp-button.active span {
+      color: #000 !important;
+    }
+
+    /* Pill indicator LEDs */
+    .pill-indicator {
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 0 6px currentColor;
+    }
+
+    /* Barcode and Chevron Tickers */
+    .chevron-ticker {
+      letter-spacing: 2px;
+      font-weight: 900;
+      color: var(--empire-red);
+      text-shadow: 0 0 5px var(--empire-red);
+    }
+
+    /* Target hardpoint rings */
+    .hardpoint-node {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hardpoint-node:hover circle {
+      stroke: #fff;
+      fill: #ff1e38;
+      filter: drop-shadow(0 0 8px #ff1e38);
+    }
+
+    /* Red Alert Bridge Strobe Animation */
+    @keyframes red-alert-pulse {
+      0%, 100% {
+        box-shadow: inset 0 0 60px rgba(255, 30, 56, 0.15);
+        border-color: #282d3c;
+      }
+      50% {
+        box-shadow: inset 0 0 120px rgba(255, 30, 56, 0.45);
+        border-color: #ff1e38;
+      }
+    }
+    .red-alert-active {
+      animation: red-alert-pulse 1.2s infinite ease-in-out;
+    }
+
+    /* Star Destroyer Targeting Radar Sweep */
+    @keyframes sweep-rot {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      transform-origin: 250px 175px;
+      animation: sweep-rot 6s linear infinite;
+    }
+
+    /* Custom Scrollbar for side log */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090a0d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff1e38;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#ff1e38] selection:text-white">
+
+  <!-- TOP IMPERIAL OVERVIEW BAR -->
+  <header class="w-full bg-[#0c0d12] border-b border-[#222632] px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 z-40">
+    <div class="flex items-center space-x-3">
+      <!-- Galactic Empire Crest Icon -->
+      <svg class="w-7 h-7 text-[#ff1e38] vector-glow" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M50 0 A50 50 0 1 0 50 100 A50 50 0 1 0 50 0 Z M50 10 A40 40 0 0 1 78.3 21.7 L67.3 32.7 A25 25 0 0 0 50 25 A25 25 0 0 0 32.7 32.7 L21.7 21.7 A40 40 0 0 1 50 10 Z M88.3 35 A40 40 0 0 1 90 50 A40 40 0 0 1 88.3 65 L72.8 59 A25 25 0 0 0 75 50 A25 25 0 0 0 72.8 41 Z M67.3 67.3 L78.3 78.3 A40 40 0 0 1 50 90 A40 40 0 0 1 21.7 78.3 L32.7 67.3 A25 25 0 0 0 50 75 A25 25 0 0 0 67.3 67.3 Z M11.7 65 A40 40 0 0 1 10 50 A40 40 0 0 1 11.7 35 L27.2 41 A25 25 0 0 0 25 50 A25 25 0 0 0 27.2 59 Z M50 35 A15 15 0 1 1 50 65 A15 15 0 1 1 50 35 Z"/>
+      </svg>
+      <div>
+        <div class="flex items-center space-x-2">
+          <span class="font-display font-black text-sm tracking-wider text-white">IMPERIAL NAVY // FIRST ORDER BRIDGE COMMAND</span>
+          <span class="text-[10px] font-mono-tech px-2 py-0.5 bg-[#ff1e38] text-black font-extrabold tracking-widest">[DEVICE_ID: 00147.01]</span>
+        </div>
+        <p class="text-[10px] font-mono-tech text-[#7d859b] tracking-tight">ROTJ/ESB TACTICAL DISPLAY SCHEMATIC — SYSTEM SPEC 77-B</p>
+      </div>
+    </div>
+
+    <!-- Alert Status Matrix -->
+    <div class="flex items-center space-x-2 bg-[#12141a] p-1 border border-[#282d3c]">
+      <button onclick="setAlertLevel('NORMAL')" id="btn-alert-normal" class="emp-button active px-3 py-1 text-xs font-display font-bold">
+        <span>STANDARD</span>
+      </button>
+      <button onclick="setAlertLevel('AMBER')" id="btn-alert-amber" class="emp-button px-3 py-1 text-xs font-display font-bold text-[#ff9f1c]">
+        <span>DEFENSE [AMBER]</span>
+      </button>
+      <button onclick="setAlertLevel('RED')" id="btn-alert-red" class="emp-button px-3 py-1 text-xs font-display font-bold text-[#ff1e38]">
+        <span>RED ALERT</span>
+      </button>
+    </div>
+
+    <!-- Telemetry Master Toggles -->
+    <div class="flex items-center space-x-3 text-xs font-mono-tech">
+      <button onclick="toggleAudio()" class="emp-button px-3 py-1 flex items-center space-x-1.5 text-white">
+        <span id="audio-dot" class="w-2 h-2 rounded-full bg-[#3fe0d0] cyan-glow inline-block"></span>
+        <span id="audio-label">AUDIO: ON</span>
+      </button>
+      <button onclick="toggleCRT()" class="emp-button px-3 py-1 flex items-center space-x-1.5 text-white">
+        <span id="crt-dot" class="w-2 h-2 rounded-full bg-[#ff1e38] inline-block"></span>
+        <span>CRT PHOSPHOR</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONSOLE CHASSIS (ACCURATE ASYMMETRIC FIRST ORDER / ROTJ LAYOUT) -->
+  <main class="flex-1 p-4 md:p-8 flex items-center justify-center">
+    <div id="main-console-housing" class="console-chassis w-full max-w-7xl p-3 md:p-5 relative transition-all duration-300">
+
+      <!-- TOP BEZEL DECORATIONS: Screws, Status Pill Blocks and Authentic Reference Glyph Tickers -->
+      <div class="flex items-center justify-between mb-3 border-b border-[#282d3c] pb-2 px-2">
+        <!-- Bezel Screw Left -->
+        <div class="flex items-center space-x-3">
+          <div class="w-3 h-3 rounded-full bg-[#202533] border border-[#3b435b] flex items-center justify-center">
+            <div class="w-2 h-[1px] bg-[#090a0d] transform rotate-45"></div>
+          </div>
+          <div class="flex items-center space-x-1">
+            <span class="w-6 h-2 bg-[#3fe0d0] pill-indicator text-[#3fe0d0]"></span>
+            <span class="w-6 h-2 bg-[#ff1e38] pill-indicator text-[#ff1e38]"></span>
+            <span class="w-3 h-2 bg-white pill-indicator text-white"></span>
+            <span class="w-6 h-2 bg-[#ff9f1c] pill-indicator text-[#ff9f1c]"></span>
+          </div>
+          <span class="font-mono-tech text-[11px] text-[#7d859b] tracking-widest pl-2">COM7-V / DESTROYER_CLASS</span>
+        </div>
+
+        <!-- Center Imperial Glyph Trackers: "AVAVAV" and Coordinate Ring -->
+        <div class="hidden md:flex items-center space-x-4">
+          <span class="chevron-ticker text-sm select-none">▲▼▲▼▲▼</span>
+          <div class="flex items-center text-[#ff1e38] vector-glow font-mono-tech text-xs space-x-1">
+            <span>▷──</span>
+            <span class="w-2.5 h-2.5 rounded-full border border-[#ff1e38] bg-[#ff1e38]/30 inline-block"></span>
+            <span>──◁</span>
+          </div>
+          <span class="chevron-ticker text-sm select-none">▲▼▲▼▲▼</span>
+        </div>
+
+        <!-- Bezel Right Screw & Module ID -->
+        <div class="flex items-center space-x-3">
+          <span class="font-mono-tech text-xs text-[#ff1e38] vector-glow font-bold tracking-widest">SUB-GRID 94-01-A</span>
+          <div class="w-3 h-3 rounded-full bg-[#202533] border border-[#3b435b] flex items-center justify-center">
+            <div class="w-2 h-[1px] bg-[#090a0d] transform -rotate-45"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN TRIPLE-SECTION BRIDGE CONSOLE LAYOUT -->
+      <div id="crt-frame" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 crt-overlay">
+
+        <!-- ========================================================
+             SECTION 1: LEFT TELEMETRY WING (ANGLED VERTICAL BARGRAPH)
+             Replicates the iconic tapered red segmented gauge panel
+             ======================================================== -->
+        <div class="lg:col-span-3 flex flex-col justify-between bg-[#0b0c10] border-2 border-[#222632] p-2.5 relative">
+          
+          <!-- Top Header -->
+          <div class="flex items-center justify-between border-b border-[#303749] pb-1.5 mb-2">
+            <span class="font-display text-xs font-black tracking-wider text-[#ff1e38] vector-glow flex items-center gap-1.5">
+              <span class="w-2 h-2 bg-[#ff1e38]"></span> POWER FLUX / MW
+            </span>
+            <span class="font-mono-tech text-[10px] text-[#7d859b]">SEC-L1</span>
+          </div>
+
+          <!-- Asymmetric Tapered Fuel & Reactor Gauge (from ROTJ schematic) -->
+          <div class="flex-1 flex gap-3 relative py-1">
+            
+            <!-- Left Numeric Axis / Tick Marks -->
+            <div class="flex flex-col justify-between font-mono-tech text-[9px] text-[#7d859b] select-none py-1">
+              <span>100%</span>
+              <span>080%</span>
+              <span>060%</span>
+              <span>040%</span>
+              <span>020%</span>
+              <span>000%</span>
+            </div>
+
+            <!-- Segmented Vertical Bar Stack with Tapered Cutout -->
+            <div class="flex-1 bg-[#101218] border border-[#2b3142] p-1 flex flex-col justify-end space-y-1 relative overflow-hidden" id="gauge-container">
+              <!-- 28 Segments dynamically rendered via JS -->
+            </div>
+
+            <!-- Auxiliary Narrow Vertical Scale -->
+            <div class="w-4 bg-[#141720] border border-[#282d3c] flex flex-col justify-end p-0.5 space-y-1" id="aux-gauge">
+              <!-- Aux mini segments -->
+            </div>
+          </div>
+
+          <!-- Lower Diagnostics & Status -->
+          <div class="mt-3 pt-2 border-t border-[#303749] space-y-2">
+            <div class="flex justify-between text-[11px] font-mono-tech">
+              <span class="text-[#7d859b]">HYPERDRIVE CORE:</span>
+              <span id="reactor-val" class="text-[#ff1e38] font-bold vector-glow">89.4% OPTIMAL</span>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono-tech">
+              <span class="text-[#7d859b]">ION DRIVE EXHAUST:</span>
+              <span class="text-[#3fe0d0] font-bold">1,420 KPS</span>
+            </div>
+
+            <!-- Imperial Multi-color Pill Switchboard (Reference: 4 color array) -->
+            <div class="bg-[#101219] p-2 border border-[#252b3a] grid grid-cols-4 gap-1.5 pt-2">
+              <button onclick="pressPill('CYAN')" class="h-5 bg-[#3fe0d0]/20 border border-[#3fe0d0] hover:bg-[#3fe0d0] text-black font-bold text-[9px] flex items-center justify-center transition-all">
+                CYN
+              </button>
+              <button onclick="pressPill('RED')" class="h-5 bg-[#ff1e38]/20 border border-[#ff1e38] hover:bg-[#ff1e38] text-white font-bold text-[9px] flex items-center justify-center transition-all">
+                CRIM
+              </button>
+              <button onclick="pressPill('AMBER')" class="h-5 bg-[#ff9f1c]/20 border border-[#ff9f1c] hover:bg-[#ff9f1c] text-black font-bold text-[9px] flex items-center justify-center transition-all">
+                AMB
+              </button>
+              <button onclick="pressPill('WHT')" class="h-5 bg-white/20 border border-white hover:bg-white text-black font-bold text-[9px] flex items-center justify-center transition-all">
+                WHT
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ========================================================
+             SECTION 2: CENTER COMMAND TACTICAL DISPLAY
+             Featuring Star Destroyer Wireframe, Reticles, Sub-systems
+             ======================================================== -->
+        <div class="lg:col-span-6 flex flex-col space-y-3">
+
+          <!-- Top Sub-Panels: Small Target Aux & System Status -->
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Sub-panel A: Deflector Dome Telemetry -->
+            <div class="bg-[#0b0c10] border border-[#222632] p-2 flex flex-col justify-between">
+              <div class="flex justify-between text-[10px] font-mono-tech text-[#7d859b]">
+                <span>DEFLECTORS</span>
+                <span class="text-[#3fe0d0]">ONLINE</span>
+              </div>
+              <div class="h-10 flex items-center justify-center relative">
+                <svg class="w-16 h-10 text-[#ff1e38]" viewBox="0 0 60 30" fill="none" stroke="currentColor">
+                  <path d="M5 25 Q30 2 55 25" stroke-width="2" stroke-dasharray="3,2"/>
+                  <circle cx="30" cy="22" r="4" fill="#ff1e38" class="vector-glow"/>
+                </svg>
+              </div>
+              <div class="text-right text-[10px] font-mono-tech text-[#ff1e38]">SHIELD: 97%</div>
+            </div>
+
+            <!-- Sub-panel B: Tactical Mode Select -->
+            <div class="bg-[#0b0c10] border border-[#222632] p-1.5 flex flex-col justify-between col-span-2">
+              <div class="flex justify-between items-center text-[10px] font-mono-tech text-[#7d859b] mb-1">
+                <span>MISSION PARAMETER SELECT</span>
+                <span id="active-mode-tag" class="text-[#ff1e38] font-bold vector-glow">[INTERCEPT]</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button onclick="setTacticalMode('INTERCEPT')" id="mode-INTERCEPT" class="emp-button active text-[9px] font-display font-bold py-1">
+                  <span>INTRCPT</span>
+                </button>
+                <button onclick="setTacticalMode('ORBITAL')" id="mode-ORBITAL" class="emp-button text-[9px] font-display font-bold py-1">
+                  <span>ORBITAL</span>
+                </button>
+                <button onclick="setTacticalMode('HYPER')" id="mode-HYPER" class="emp-button text-[9px] font-display font-bold py-1">
+                  <span>HYPER</span>
+                </button>
+                <button onclick="setTacticalMode('SURVEY')" id="mode-SURVEY" class="emp-button text-[9px] font-display font-bold py-1">
+                  <span>SURVEY</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Star Destroyer Tactical Radar Screen -->
+          <div class="bg-[#090a0e] border-2 border-[#2b3142] p-2 relative flex-1 min-h-[360px] flex flex-col justify-between overflow-hidden">
+            
+            <!-- CRT Screen Header -->
+            <div class="flex items-center justify-between text-xs font-mono-tech border-b border-[#202533] pb-1 z-20">
+              <span class="text-[#ff1e38] font-bold vector-glow flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#ff1e38] inline-block animate-ping"></span>
+                VESSEL SCHEMATIC // IMPERIAL-II STAR DESTROYER
+              </span>
+              <span class="text-[#7d859b]">TARGET-LOCK: ACTIVE</span>
+            </div>
+
+            <!-- Interactive Vector SVG Graphic matching reference -->
+            <div class="relative w-full h-[280px] flex items-center justify-center my-auto">
+              
+              <!-- Background Radar Concentric Rings & Angular Grids -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 500 350">
+                <!-- Concentric Rings -->
+                <circle cx="250" cy="175" r="50" stroke="#ff1e38" stroke-width="0.75" stroke-dasharray="4,4" fill="none" opacity="0.4"/>
+                <circle cx="250" cy="175" r="110" stroke="#ff1e38" stroke-width="0.75" stroke-dasharray="6,4" fill="none" opacity="0.3"/>
+                <circle cx="250" cy="175" r="160" stroke="#ff1e38" stroke-width="0.5" fill="none" opacity="0.2"/>
+
+                <!-- Crosshairs -->
+                <line x1="250" y1="10" x2="250" y2="340" stroke="#ff1e38" stroke-width="0.75" stroke-dasharray="2,3" opacity="0.4"/>
+                <line x1="20" y1="175" x2="480" y2="175" stroke="#ff1e38" stroke-width="0.75" stroke-dasharray="2,3" opacity="0.4"/>
+
+                <!-- Rotating Radar Sector Line -->
+                <g class="radar-sweep">
+                  <line x1="250" y1="175" x2="410" y2="175" stroke="#ff1e38" stroke-width="2" opacity="0.8" />
+                  <polygon points="250,175 410,140 410,175" fill="rgba(255, 30, 56, 0.12)" />
+                </g>
+              </svg>
+
+              <!-- Star Destroyer Detailed Vector Schematic -->
+              <svg class="w-full h-full max-h-[290px] vector-glow z-10" viewBox="0 0 500 350" fill="none" stroke="#ff1e38">
+                
+                <!-- Main Wedge Hull (Iconic Star Destroyer Dagger Silhouette) -->
+                <polygon points="80,175 420,80 400,175 420,270" stroke-width="2.5" fill="rgba(255, 30, 56, 0.04)"/>
+                
+                <!-- Internal Hull Terracing lines -->
+                <polygon points="140,175 390,105 380,175 390,245" stroke-width="1.2" stroke-dasharray="6,2"/>
+                <polygon points="210,175 370,125 360,175 370,225" stroke-width="1.2"/>
+                
+                <!-- Centerline spine -->
+                <line x1="80" y1="175" x2="380" y2="175" stroke-width="1.5"/>
+
+                <!-- Command Superstructure & Bridge Tower (Right side trapezoid) -->
+                <rect x="340" y="150" width="35" height="50" stroke-width="1.8" fill="rgba(255, 30, 56, 0.1)"/>
+                <line x1="375" y1="160" x2="395" y2="150" stroke-width="1.5"/>
+                <line x1="375" y1="190" x2="395" y2="200" stroke-width="1.5"/>
+
+                <!-- Sensor Globe Deflector Domes on Bridge -->
+                <circle cx="365" cy="144" r="5" stroke-width="2" fill="#090a0e"/>
+                <circle cx="365" cy="206" r="5" stroke-width="2" fill="#090a0e"/>
+
+                <!-- Ventral Hangar Bay / Reactor Core Bulb -->
+                <ellipse cx="250" cy="175" rx="20" ry="12" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+                <!-- Engine Thruster Array (Aft Triple Main Thrusters) -->
+                <line x1="420" y1="120" x2="435" y2="120" stroke-width="4"/>
+                <line x1="400" y1="175" x2="438" y2="175" stroke-width="5"/>
+                <line x1="420" y1="230" x2="435" y2="230" stroke-width="4"/>
+
+                <!-- INTERACTIVE HARDPOINT TARGET NODES -->
+                <!-- 1. Bridge Deflectors -->
+                <g class="hardpoint-node" onclick="inspectHardpoint('DEFLECTORS')">
+                  <circle cx="365" cy="144" r="9" stroke="#3fe0d0" stroke-width="1.5" fill="none" class="animate-ping"/>
+                  <circle cx="365" cy="144" r="4" fill="#3fe0d0" stroke="#fff" stroke-width="1"/>
+                </g>
+
+                <!-- 2. Command Bridge -->
+                <g class="hardpoint-node" onclick="inspectHardpoint('BRIDGE')">
+                  <circle cx="355" cy="175" r="7" stroke="#ff1e38" stroke-width="1.5" fill="rgba(255,30,56,0.3)"/>
+                  <circle cx="355" cy="175" r="3" fill="#ff1e38"/>
+                </g>
+
+                <!-- 3. Ventral Reactor / Hangar Bay -->
+                <g class="hardpoint-node" onclick="inspectHardpoint('HANGAR')">
+                  <circle cx="250" cy="175" r="8" stroke="#ff9f1c" stroke-width="1.5" fill="rgba(255,159,28,0.2)"/>
+                  <circle cx="250" cy="175" r="3" fill="#ff9f1c"/>
+                </g>
+
+                <!-- 4. Heavy Turbolaser Batteries -->
+                <g class="hardpoint-node" onclick="inspectHardpoint('TURBOLASER')">
+                  <circle cx="310" cy="120" r="6" stroke="#ff1e38" stroke-width="1" fill="#ff1e38"/>
+                  <circle cx="310" cy="230" r="6" stroke="#ff1e38" stroke-width="1" fill="#ff1e38"/>
+                </g>
+
+                <!-- 5. Primary Ion Engines -->
+                <g class="hardpoint-node" onclick="inspectHardpoint('ENGINES')">
+                  <circle cx="430" cy="175" r="7" stroke="#3fe0d0" stroke-width="1.5" fill="rgba(63,224,208,0.3)"/>
+                  <circle cx="430" cy="175" r="3" fill="#3fe0d0"/>
+                </g>
+              </svg>
+
+              <!-- Hardpoint Dynamic Information Overlay Box (Reference Callout Box) -->
+              <div id="callout-box" class="absolute bottom-2 left-2 bg-[#12141c]/95 border-2 border-[#ff1e38] p-2 text-xs font-mono-tech max-w-xs shadow-[0_0_15px_rgba(255,30,56,0.4)] z-30 transition-all duration-200">
+                <div class="flex items-center justify-between border-b border-[#32394d] pb-1 mb-1">
+                  <span id="callout-title" class="font-display font-black text-[#ff1e38] vector-glow">DEFLECTOR DOMES</span>
+                  <span id="callout-code" class="text-[9px] text-[#7d859b]">TGT_01</span>
+                </div>
+                <p id="callout-desc" class="text-[11px] text-gray-300 leading-tight">
+                  Twin ISDs shield generator domes operating at 97% integrity. Overlapping localized particle mesh active.
+                </p>
+                <div class="mt-1 flex justify-between text-[10px] text-[#3fe0d0]">
+                  <span>VULNERABILITY: LOW</span>
+                  <span>SECTOR: TOP-AFT</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Data Ticker & Coordinates -->
+            <div class="flex items-center justify-between text-[10px] font-mono-tech border-t border-[#202533] pt-1.5 z-20">
+              <span class="text-[#7d859b]">POS: 44.912 // 002.887 // SEC_DEATH_STAR_ORBIT</span>
+              <span class="text-[#ff1e38] font-bold">FIRE CONTROL LINKED (24 BATTERIES READY)</span>
+            </div>
+
+          </div>
+
+          <!-- Lower Chevron Bar & Tactical Ticker Matrix (from ROTJ reference sheet) -->
+          <div class="bg-[#0b0c10] border border-[#222632] p-2 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="font-mono-tech text-xs text-[#ff1e38] font-bold">▲▼▲▼▲▼</span>
+              <div class="h-4 w-32 bg-[#151923] border border-[#2b3346] flex items-center px-1 overflow-hidden">
+                <div id="barcode-ticker" class="text-[#ff1e38] font-mono-tech text-[9px] whitespace-nowrap">
+                  ||||| | || ||||| | || ||||| ||| || | |
+                </div>
+              </div>
+            </div>
+            <div class="flex space-x-1.5">
+              <button onclick="fireDiagnostic()" class="emp-button px-3 py-1 text-xs font-display font-bold text-white">
+                DIAGNOSTIC SCAN
+              </button>
+              <button onclick="resetTelemetry()" class="emp-button px-3 py-1 text-xs font-display font-bold text-[#ff1e38]">
+                RESET VECTOR
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ========================================================
+             SECTION 3: RIGHT AUXILIARY TACTICAL POD
+             Reference: Keypad, Triangle Reticle, System Log, Status
+             ======================================================== -->
+        <div class="lg:col-span-3 flex flex-col justify-between bg-[#0b0c10] border-2 border-[#222632] p-2.5">
+          
+          <!-- Top Triangle Reticle Box (Directly from reference schematic) -->
+          <div class="bg-[#0e1017] border border-[#282d3c] p-2 flex flex-col items-center justify-center relative mb-2">
+            <span class="absolute top-1 left-2 font-mono-tech text-[9px] text-[#7d859b]">NAV_POINT // DELTA</span>
+            
+            <div class="w-20 h-20 border border-[#ff1e38] rounded-full flex items-center justify-center relative my-1">
+              <!-- Imperial Delta Glyph -->
+              <svg class="w-12 h-12 text-[#ff1e38] vector-glow" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                <polygon points="50,15 88,82 12,82" stroke-width="3"/>
+                <circle cx="50" cy="55" r="10" stroke-width="2"/>
+                <circle cx="50" cy="55" r="3" fill="#ff1e38"/>
+              </svg>
+              <!-- Target Crosslines -->
+              <div class="absolute w-full h-[1px] bg-[#ff1e38]/30"></div>
+              <div class="absolute h-full w-[1px] bg-[#ff1e38]/30"></div>
+            </div>
+
+            <div class="w-full flex justify-between text-[10px] font-mono-tech text-[#7d859b] px-1">
+              <span>TRG: ENDOR</span>
+              <span class="text-[#3fe0d0]">ORBIT SYNC</span>
+            </div>
+          </div>
+
+          <!-- Imperial Numeric Keypad Matrix (Reference 3x4 layout) -->
+          <div class="bg-[#12141c] border border-[#282d3c] p-2 mb-2">
+            <div class="text-[10px] font-mono-tech text-[#7d859b] mb-1 flex justify-between">
+              <span>TARGETING KEYPAD</span>
+              <span id="keypad-input" class="text-[#ff1e38] font-bold font-mono-tech">77-01</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="pressKey('1')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">1</button>
+              <button onclick="pressKey('2')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">2</button>
+              <button onclick="pressKey('3')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">3</button>
+              <button onclick="pressKey('4')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">4</button>
+              <button onclick="pressKey('5')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">5</button>
+              <button onclick="pressKey('6')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">6</button>
+              <button onclick="pressKey('7')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">7</button>
+              <button onclick="pressKey('8')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">8</button>
+              <button onclick="pressKey('9')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">9</button>
+              <button onclick="pressKey('CLR')" class="emp-button h-7 font-mono-tech text-[10px] font-bold text-[#ff9f1c]">CLR</button>
+              <button onclick="pressKey('0')" class="emp-button h-7 font-mono-tech text-xs font-bold text-white">0</button>
+              <button onclick="pressKey('ENT')" class="emp-button h-7 font-mono-tech text-[10px] font-bold text-[#3fe0d0]">ENT</button>
+            </div>
+          </div>
+
+          <!-- Live Tactical Event Terminal Stream -->
+          <div class="bg-[#090a0d] border border-[#242938] p-2 flex-1 flex flex-col justify-between min-h-[140px]">
+            <div class="text-[10px] font-mono-tech text-[#7d859b] border-b border-[#1f2433] pb-1 flex justify-between">
+              <span>TRANSMISSION BUFFER</span>
+              <span class="text-[#3fe0d0] font-bold animate-pulse">LIVE</span>
+            </div>
+            
+            <div id="log-terminal" class="space-y-1 text-[11px] font-mono-tech overflow-y-auto max-h-[120px] py-1 text-gray-300">
+              <div class="text-[#3fe0d0]">&gt; BRIDGE CONSOLE INITIALIZED</div>
+              <div>&gt; SECTOR 4 SCANNERS CLEAR</div>
+              <div class="text-[#ff1e38]">&gt; TARGET ACQUIRED: REBEL FLOTILLA</div>
+              <div>&gt; TURBOLASERS CHARGED TO 100%</div>
+            </div>
+
+            <!-- Authentic Imperial Stylized Glyphs Ticker at bottom -->
+            <div class="border-t border-[#1f2433] pt-1.5 flex justify-between items-center text-[10px] text-[#ff1e38] font-mono-tech">
+              <span>COM7-V / ENCRYPT</span>
+              <span class="chevron-ticker">▲▼▲</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- BOTTOM CONSOLE POD LIP & SERIAL STAMP -->
+      <div class="mt-3 pt-2 border-t border-[#222632] flex flex-wrap items-center justify-between text-[11px] font-mono-tech text-[#7d859b] px-2">
+        <div class="flex items-center space-x-3">
+          <span class="text-[#ff1e38] font-black">KUAT DRIVE YARDS // ORD-SPEC 9948</span>
+          <span class="hidden sm:inline">| HYPERSPACE VECTOR CALCULATED</span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-white">COMMAND PROTOCOL: <span id="protocol-status" class="text-[#3fe0d0] font-bold">AUTHORITY GRANTED</span></span>
+          <span class="text-[#ff1e38] font-bold vector-glow">[00147.01]</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER STATUS CONSOLE BAR -->
+  <footer class="w-full bg-[#0a0b0e] border-t border-[#222632] px-6 py-2 flex flex-wrap items-center justify-between text-xs font-mono-tech text-[#7d859b] z-40">
+    <div class="flex items-center space-x-4">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#ff1e38] vector-glow inline-block"></span>
+        <span class="text-white">IMPERIAL FLEET NETWORK // SECURE CHANNEL 0-4</span>
+      </span>
+      <span class="hidden md:inline">FREQ: 114.7 MHz ENCRYPTED</span>
+    </div>
+    <div class="flex items-center space-x-3">
+      <span class="text-[#ff9f1c]">DEFENSE LEVEL: NORMAL</span>
+      <span class="text-white font-bold">DEATH STAR BTM-COMMAND</span>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION CONTAINER (Non-blocking) -->
+  <div id="toast" class="fixed bottom-12 right-8 bg-[#12141c] text-white border-l-4 border-[#ff1e38] border-y border-r border-[#282d3c] px-4 py-2 text-xs font-mono-tech shadow-[0_0_20px_rgba(255,30,56,0.5)] transform translate-y-12 opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center space-x-2">
+    <span class="w-2 h-2 bg-[#ff1e38] vector-glow"></span>
+    <span id="toast-text">SYSTEM OPERATIONAL</span>
+  </div>
+
+  <!-- JAVASCRIPT: Synthesized Star Wars Audio Engine, Hardpoint Telemetry & Interactive Logic -->
+  <script>
+    /* ========================================================
+       1. SYNTHESIZED TACTILE IMPERIAL SFX (Web Audio API)
+       Authentic vintage terminal bleeps, hums & alarm klaxons
+       ======================================================== */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playImperialSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'beep') {
+          // Sharp vintage 80s Imperial computer beep
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1400, now);
+          osc.frequency.setValueAtTime(1800, now + 0.03);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'click') {
+          // Tactile heavy console relay switch
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(450, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'target') {
+          // Star Destroyer hardpoint target acquisition hum
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'klaxon') {
+          // Authentic Imperial Death Star / Star Destroyer Alarm
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(800, now);
+          osc.frequency.linearRampToValueAtTime(450, now + 0.35);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      } catch (err) {
+        console.error("Audio engine failed: ", err);
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      const dot = document.getElementById('audio-dot');
+      const label = document.getElementById('audio-label');
+      if (soundEnabled) {
+        dot.className = "w-2 h-2 rounded-full bg-[#3fe0d0] cyan-glow inline-block";
+        label.innerText = "AUDIO: ON";
+        playImperialSound('beep');
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-[#555] inline-block";
+        label.innerText = "AUDIO: OFF";
+      }
+    }
+
+    function toggleCRT() {
+      const crt = document.getElementById('crt-frame');
+      const dot = document.getElementById('crt-dot');
+      crt.classList.toggle('crt-overlay');
+      if (crt.classList.contains('crt-overlay')) {
+        dot.className = "w-2 h-2 rounded-full bg-[#ff1e38] inline-block";
+        showToast("CRT PHOSPHOR SCANLINES: ENGAGED");
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-[#555] inline-block";
+        showToast("CRT PHOSPHOR SCANLINES: BYPASS");
+      }
+      playImperialSound('click');
+    }
+
+    /* ========================================================
+       2. TACTICAL ALERT CONDITIONS
+       ======================================================== */
+    let alertInterval = null;
+
+    function setAlertLevel(level) {
+      playImperialSound('click');
+      const consoleHousing = document.getElementById('main-console-housing');
+      const btnNormal = document.getElementById('btn-alert-normal');
+      const btnAmber = document.getElementById('btn-alert-amber');
+      const btnRed = document.getElementById('btn-alert-red');
+
+      btnNormal.classList.remove('active');
+      btnAmber.classList.remove('active');
+      btnRed.classList.remove('active');
+
+      if (alertInterval) {
+        clearInterval(alertInterval);
+        alertInterval = null;
+      }
+
+      if (level === 'NORMAL') {
+        btnNormal.classList.add('active');
+        consoleHousing.classList.remove('red-alert-active');
+        appendLog("CONDITION: STANDARD PATROL CRUISE");
+        showToast("STATUS: CONDITION GREEN");
+      } else if (level === 'AMBER') {
+        btnAmber.classList.add('active');
+        consoleHousing.classList.remove('red-alert-active');
+        appendLog("CONDITION AMBER: SHIELDS CHARGED TO MAXIMUM");
+        showToast("STATUS: DEFENSE ALERT AMBER");
+        playImperialSound('beep');
+      } else if (level === 'RED') {
+        btnRed.classList.add('active');
+        consoleHousing.classList.add('red-alert-active');
+        appendLog("RED ALERT: BATTLE STATIONS CREW MANNED");
+        showToast("RED ALERT: ALL BATTERIES PRIMED");
+        playImperialSound('klaxon');
+        alertInterval = setInterval(() => {
+          if (document.getElementById('btn-alert-red').classList.contains('active')) {
+            playImperialSound('klaxon');
+          }
+        }, 1300);
+      }
+    }
+
+    /* ========================================================
+       3. STAR DESTROYER SUBSYSTEM TARGETING
+       ======================================================== */
+    const hardpointsData = {
+      'DEFLECTORS': {
+        title: "KDM DEFLECTOR DOMES",
+        code: "TGT_01",
+        desc: "Kuat Drive Yards ISD-72 shield spheres. Localized particle deflectors active at 97% integrity. Zero breaches detected.",
+        vuln: "LOW",
+        sector: "TOP-AFT BRIDGE"
+      },
+      'BRIDGE': {
+        title: "COMMAND BRIDGE TOWER",
+        code: "TGT_02",
+        desc: "Primary navigation deck and fleet command pits. Armored viewport blast shutters ready for planetary bombardment protocol.",
+        vuln: "CRITICAL",
+        sector: "DORSAL SUPERSTRUCTURE"
+      },
+      'HANGAR': {
+        title: "VENTRAL LAUNCH HANGAR",
+        code: "TGT_03",
+        desc: "Main ventral bay doors open. 72 TIE/ln fighters, 12 TIE Interceptors and Lambda shuttles prepped for immediate deployment.",
+        vuln: "MEDIUM",
+        sector: "VENTRAL FORWARD"
+      },
+      'TURBOLASER': {
+        title: "XX-9 HEAVY TURBOLASERS",
+        code: "TGT_04",
+        desc: "60 dual heavy turbolaser batteries synched to target matrix. Main capacitor banks charged to 100%.",
+        vuln: "MINIMAL",
+        sector: "LATERAL BARBETTES"
+      },
+      'ENGINES': {
+        title: "ION ENGINE SUBLIGHT CLUSTER",
+        code: "TGT_05",
+        desc: "Triple primary KDY Destroyer-I ion engines online. Sublight speed cruising at 60 MGLT.",
+        vuln: "MODERATE",
+        sector: "AFT THRUST CONE"
+      }
+    };
+
+    function inspectHardpoint(id) {
+      playImperialSound('target');
+      const data = hardpointsData[id];
+      if (!data) return;
+
+      const callout = document.getElementById('callout-box');
+      document.getElementById('callout-title').innerText = data.title;
+      document.getElementById('callout-code').innerText = data.code;
+      document.getElementById('callout-desc').innerText = data.desc;
+
+      // Snappy micro-animation
+      callout.style.transform = 'scale(1.05)';
+      setTimeout(() => {
+        callout.style.transform = 'scale(1)';
+      }, 150);
+
+      appendLog(`HARDPOINT LOCK: ${data.title} [${data.code}]`);
+      showToast(`TARGET IDENTIFIED: ${data.title}`);
+    }
+
+    /* ========================================================
+       4. TACTICAL MODES
+       ======================================================== */
+    function setTacticalMode(mode) {
+      playImperialSound('click');
+      ['INTERCEPT', 'ORBITAL', 'HYPER', 'SURVEY'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (m === mode) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      document.getElementById('active-mode-tag').innerText = `[${mode}]`;
+      appendLog(`MISSION DOCTRINE: ${mode} PROTOCOL ACTIVE`);
+      showToast(`MISSION MODE: ${mode}`);
+    }
+
+    /* ========================================================
+       5. PILL MATRIX & KEYPAD
+       ======================================================== */
+    function pressPill(color) {
+      playImperialSound('beep');
+      appendLog(`BUS TRIGGER: CHANNEL_${color}`);
+      showToast(`COMMAND MATRIX [${color}] PULSE CONFIRMED`);
+    }
+
+    let currentInput = "77-01";
+    function pressKey(val) {
+      playImperialSound('beep');
+      const display = document.getElementById('keypad-input');
+      if (val === 'CLR') {
+        currentInput = "";
+      } else if (val === 'ENT') {
+        appendLog(`VECTOR COORD FILED: ${currentInput || '00-00'}`);
+        showToast(`VECTOR COMMITTED: ${currentInput || '00-00'}`);
+        return;
+      } else {
+        if (currentInput.length < 7) {
+          currentInput += val;
+        }
+      }
+      display.innerText = currentInput || "----";
+    }
+
+    function fireDiagnostic() {
+      playImperialSound('target');
+      appendLog("RUNNING FULL DECK TELEMETRY AUDIT...");
+      setTimeout(() => {
+        appendLog("ALL 96 FLIGHT DECKS NOMINAL");
+        showToast("DIAGNOSTIC AUDIT: COMPLETE 100%");
+      }, 600);
+    }
+
+    function resetTelemetry() {
+      playImperialSound('click');
+      inspectHardpoint('DEFLECTORS');
+      appendLog("VECTOR RE-CENTRED TO FLAGSHIP AXIS");
+      showToast("TELEMETRY RE-CENTERED");
+    }
+
+    /* ========================================================
+       6. TELEMETRY BARGRAPH RENDERER
+       Creates the authentic ROTJ vertical segmented power scale
+       ======================================================== */
+    function buildGauges() {
+      const container = document.getElementById('gauge-container');
+      const aux = document.getElementById('aux-gauge');
+      container.innerHTML = '';
+      aux.innerHTML = '';
+
+      for (let i = 28; i >= 1; i--) {
+        const seg = document.createElement('div');
+        seg.className = `w-full h-1.5 transition-all duration-300 ${i <= 22 ? 'bg-[#ff1e38] vector-glow' : 'bg-[#321319]'}`;
+        seg.id = `bar-seg-${i}`;
+        container.appendChild(seg);
+      }
+
+      for (let j = 20; j >= 1; j--) {
+        const auxSeg = document.createElement('div');
+        auxSeg.className = `w-full h-1 ${j <= 15 ? 'bg-[#3fe0d0]' : 'bg-[#152528]'}`;
+        aux.appendChild(auxSeg);
+      }
+    }
+
+    /* Live fluctuating power gauge */
+    setInterval(() => {
+      const randLevel = Math.floor(Math.random() * 6) + 19;
+      for (let i = 1; i <= 28; i++) {
+        const el = document.getElementById(`bar-seg-${i}`);
+        if (el) {
+          if (i <= randLevel) {
+            el.className = "w-full h-1.5 bg-[#ff1e38] vector-glow";
+          } else {
+            el.className = "w-full h-1.5 bg-[#321319]";
+          }
+        }
+      }
+      const reactor = document.getElementById('reactor-val');
+      if (reactor) {
+        reactor.innerText = `${(88 + Math.random() * 3).toFixed(1)}% OPTIMAL`;
+      }
+    }, 450);
+
+    /* Dynamic Barcode Stream Ticker */
+    setInterval(() => {
+      const ticker = document.getElementById('barcode-ticker');
+      if (ticker) {
+        const glyphs = ['|||||', '|||', '||', '|', ':', '::', ' '];
+        let str = '';
+        for (let i = 0; i < 28; i++) {
+          str += glyphs[Math.floor(Math.random() * glyphs.length)] + ' ';
+        }
+        ticker.innerText = str;
+      }
+    }, 380);
+
+    /* ========================================================
+       7. LOG TERMINAL STREAM & TOAST
+       ======================================================== */
+    function appendLog(msg) {
+      const terminal = document.getElementById('log-terminal');
+      const entry = document.createElement('div');
+      entry.innerText = `> ${msg}`;
+      entry.className = "text-[#e6ebf0]";
+      terminal.appendChild(entry);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.innerText = msg;
+      toast.classList.remove('opacity-0', 'translate-y-12');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-12');
+      }, 2600);
+    }
+
+    // Initialize on window load
+    window.onload = function() {
+      buildGauges();
+      inspectHardpoint('DEFLECTORS');
+      
+      document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+          if (soundEnabled) playImperialSound('beep');
+        });
+      });
+    };
+  </script>
+</body>
+</html>

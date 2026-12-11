@@ -1,0 +1,1060 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+html {
+  scrollbar-gutter: stable both-edges;
+}
+
+@layer base {
+  :root {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    /* Default Fallback / Obsidian Dark tokens */
+    --bg-canvas: #0b0d13;
+    --bg-surface: #161a23;
+    --bg-muted: #1f2430;
+    --border-subtle: #2d3342;
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-primary: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.25);
+
+    /* Wipeout AG-Racing Design Tokens (WIP-01) */
+    --wo-red: #ff001e;
+    --wo-black: #0b0c10;
+    --wo-light-gray: #e6e9ed;
+    --wo-row-gray: #eceff2;
+    --wo-blue-hud: #002244;
+    --wo-green-pass: #0d8744;
+
+    /* Baseline structural geometric tokens & safe fallbacks */
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0.5rem;
+    --theme-border-style: solid;
+    --theme-border-width: 1px;
+    --theme-border-color: var(--border-subtle);
+    --theme-bracket-display: none;
+    --theme-font-headline: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --theme-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --theme-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+
+  /* ==========================================================================
+     Morphological Theme Geometry Profiles (REQ-GEO-01, REQ-GEO-02, D-01, D-02)
+     ========================================================================== */
+
+  /* 1. Standard: Rounded corners, pill controls, subtle 1px borders */
+  [data-geometry="standard"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0.5rem;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0.5rem;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 0px;
+  }
+
+  /* 2. Chamfered: 45deg cut corners, continuous twin-layer borders, speedlines */
+  [data-geometry="chamfered"] {
+    --theme-clip-cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 16px;
+    --geo-radius: 0px;
+    --geo-chamfer: 10px;
+    --geo-clip-card: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 16px;
+  }
+
+  /* 3. Technical: Right-angle corners (0-2px), terminal brackets, monospace HUD */
+  [data-geometry="technical"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 2px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: block;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 2px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: block;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 4. CAD: Precision 0px drafting corners, crosshair calipers, 24px drafting grid */
+  [data-geometry="cad"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: block;
+    --theme-grid-display: block;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: block;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 5. CRT: Industrial Phosphor CRT terminal screen, scanlines, curvature vignette */
+  [data-geometry="crt"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: block;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: block;
+    --geo-scanlines: 1;
+    --geo-safe-pad-left: 4px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 6. Cyberpunk: Dual-angle 12px notch cut slots, neon frame, cyber telemetry */
+  [data-geometry="cyberpunk"] {
+    --theme-clip-cut: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 16px;
+    --geo-radius: 0px;
+    --geo-chamfer: 12px;
+    --geo-clip-card: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 14px;
+    --geo-safe-pad-right: 14px;
+  }
+
+  /* 7. Editorial: Warm paper editorial publication, hairline rule dividers, crisp text */
+  [data-geometry="editorial"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 0px;
+    --geo-safe-pad-right: 0px;
+  }
+
+  /* 8. Motif: SGI IRIX 6.5 4Dwm UNIX Workstation, 3D extruded beveled borders */
+  [data-geometry="motif"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 0px;
+    --theme-border-width: 2px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 0px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 2px;
+    --geo-bracket-display: none;
+    --geo-bevel: 1;
+    --geo-safe-pad-left: 4px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 9. Monolithic: Imperial / First Order bridge console, 40px asymmetric chamfers */
+  [data-geometry="monolithic"] {
+    --theme-clip-cut: polygon(40px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 40px);
+    --theme-corner-radius: 0px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 28px;
+    --geo-radius: 0px;
+    --geo-chamfer: 40px;
+    --geo-clip-card: polygon(40px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 40px);
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 44px;
+    --geo-safe-pad-right: 28px;
+  }
+
+  /* 10. Tactile: Hardware rackmount faceplates, screws, and appliance surfaces */
+  [data-geometry="tactile"] {
+    --theme-clip-cut: none;
+    --theme-corner-radius: 2px;
+    --theme-border-width: 1px;
+    --theme-bracket-display: none;
+    --theme-grid-display: none;
+    --theme-safe-pad-right: 8px;
+    --geo-radius: 2px;
+    --geo-chamfer: 0px;
+    --geo-clip-card: none;
+    --geo-border-width: 1px;
+    --geo-bracket-display: none;
+    --geo-safe-pad-left: 4px;
+    --geo-safe-pad-right: 8px;
+  }
+
+  /* 1. Cyberpunk Theme */
+  [data-theme="cyberpunk"] {
+    --bg-canvas: #0a0910;
+    --bg-surface: #14121d;
+    --bg-muted: #1f1b2b;
+    --border-subtle: #332d47;
+    --border-glow: #ffee00;
+    --text-primary: #ede9fe;
+    --text-muted: #8b85a1;
+    --accent-primary: #ffee00;
+    --accent-secondary: #00f0ff;
+    --accent-tertiary: #b026ff;
+    --accent-glow: rgba(255, 238, 0, 0.45);
+    --theme-font-headline: 'Space Mono', monospace;
+    --theme-font-body: 'JetBrains Mono', monospace;
+    --theme-font-mono: 'JetBrains Mono', monospace;
+  }
+
+  /* 2. Blueprint Theme */
+  [data-theme="blueprint"] {
+    --bg-canvas: #070e1c;
+    --bg-surface: #0b172a;
+    --bg-muted: #13253d;
+    --border-subtle: #1e3a5f;
+    --border-glow: #38bdf8;
+    --text-primary: #e0f2fe;
+    --text-muted: #7dd3fc;
+    --accent-primary: #38bdf8;
+    --accent-secondary: #f59e0b;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --theme-font-headline: 'Space Grotesk', sans-serif;
+    --theme-font-body: 'JetBrains Mono', monospace;
+    --theme-font-mono: 'JetBrains Mono', monospace;
+  }
+
+  /* 3. Obsidian Dark Theme */
+  [data-theme="obsidian"] {
+    --bg-canvas: #0b0d13;
+    --bg-surface: #161a23;
+    --bg-muted: #1f2430;
+    --border-subtle: #2d3342;
+    --border-glow: #10b981;
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-primary: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.25);
+    --theme-font-headline: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-mono: 'JetBrains Mono', monospace;
+  }
+
+  /* 4. Crisp Paper (Light editorial) */
+  [data-theme="paper"] {
+    --bg-canvas: #fcfbf7;
+    --bg-surface: #ffffff;
+    --bg-muted: #f4f1ea;
+    --border-subtle: #e7e5e4;
+    --border-glow: #0284c7;
+    --text-primary: #1c1917;
+    --text-muted: #78716c;
+    --accent-primary: #0284c7;
+    --accent-secondary: #991b1b;
+    --accent-glow: rgba(2, 132, 199, 0.15);
+    --theme-font-headline: 'Newsreader', Georgia, serif;
+    --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-mono: 'JetBrains Mono', monospace;
+  }
+
+  /* 5. Terminal HUD (Phosphor monochrome CRT) */
+  [data-theme="terminal"] {
+    --bg-canvas: #060907;
+    --bg-surface: #0a120c;
+    --bg-muted: #0f1a11;
+    --border-subtle: #17331b;
+    --border-glow: #00ff66;
+    --text-primary: #00ff66;
+    --text-muted: #009933;
+    --accent-primary: #00ff66;
+    --accent-secondary: #ffb000;
+    --accent-glow: rgba(0, 255, 102, 0.45);
+    --theme-font-headline: 'VT323', monospace;
+    --theme-font-body: 'Chivo Mono', monospace;
+    --theme-font-mono: 'VT323', monospace;
+  }
+
+  /* 6. Wipeout AG-Racing Telemetry Theme (Light) */
+  [data-theme="wipeout"],
+  [data-theme="wipeout_light"] {
+    --bg-canvas: #f5f6f9;
+    --bg-surface: #ffffff;
+    --bg-muted: #e6e9ed;
+    --border-subtle: #0b0c10;
+    --border-glow: #ff001e;
+    --text-primary: #0b0c10;
+    --text-muted: #1f242d;
+    --accent-primary: #ff001e;
+    --accent-secondary: #002244;
+    --accent-glow: rgba(255, 0, 30, 0.25);
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 7. Wipeout AG-Racing Inverted Theme (Dark) */
+  [data-theme="wipeout_dark"] {
+    --bg-canvas: #0b0c10;
+    --bg-surface: #12141a;
+    --bg-muted: #1a1d26;
+    --border-subtle: #ffffff;
+    --border-glow: #ff001e;
+    --text-primary: #ffffff;
+    --text-muted: #d1d5db;
+    --accent-primary: #ff001e;
+    --accent-secondary: #002244;
+    --accent-glow: rgba(255, 0, 30, 0.35);
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 8. Architectural Blueprint CAD Geometric Theme */
+  [data-theme="blueprint_cad"] {
+    --bg-canvas: #081220;
+    --bg-surface: #0d223a;
+    --bg-muted: #132f50;
+    --border-subtle: #1e4570;
+    --border-glow: #64ffda;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-primary: #64ffda;
+    --accent-secondary: #38bdf8;
+    --accent-glow: rgba(100, 255, 218, 0.25);
+    --theme-font-headline: 'Space Grotesk', sans-serif;
+    --theme-font-body: 'JetBrains Mono', monospace;
+    --theme-font-mono: 'JetBrains Mono', monospace;
+  }
+
+  /* 9. Tokyo Shinjuku Midnight */
+  [data-theme="tokyo_shinjuku"] {
+    --bg-canvas: #080811;
+    --bg-surface: #14142b;
+    --bg-muted: #1c1c38;
+    --border-subtle: #2b2b54;
+    --border-glow: #ff007f;
+    --text-primary: #ffffff;
+    --text-muted: #d1d5db;
+    --accent-primary: #ff007f;
+    --accent-secondary: #00f5ff;
+    --accent-glow: rgba(255, 0, 127, 0.35);
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 10. Tokyo Akihabara High-Voltage */
+  [data-theme="tokyo_akihabara"] {
+    --bg-canvas: #05050a;
+    --bg-surface: #0f0f18;
+    --bg-muted: #171724;
+    --border-subtle: #242438;
+    --border-glow: #00ff66;
+    --text-primary: #ffffff;
+    --text-muted: #d1d5db;
+    --accent-primary: #00ff66;
+    --accent-secondary: #9900ff;
+    --accent-glow: rgba(0, 255, 102, 0.35);
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 11. Tokyo Neo-Ginza Noir */
+  [data-theme="tokyo_ginza"] {
+    --bg-canvas: #0a0a10;
+    --bg-surface: #161624;
+    --bg-muted: #202034;
+    --border-subtle: #2e2e4a;
+    --border-glow: #ff1744;
+    --text-primary: #ffffff;
+    --text-muted: #cbd5e1;
+    --accent-primary: #ff1744;
+    --accent-secondary: #00e5ff;
+    --accent-glow: rgba(255, 23, 68, 0.35);
+    --theme-font-headline: 'Barlow Condensed', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 12. Imperial Bridge Tactical Console */
+  [data-theme="imperial_bridge"] {
+    --bg-canvas: #08090b;
+    --bg-surface: #12141a;
+    --bg-muted: #090a0d;
+    --border-subtle: #222632;
+    --border-glow: #ff1e38;
+    --text-primary: #e6ebf0;
+    --text-muted: #8b92a5;
+    --accent-primary: #ff1e38;
+    --accent-secondary: #3fe0d0;
+    --accent-glow: rgba(255, 30, 56, 0.55);
+    --theme-font-headline: 'Orbitron', sans-serif;
+    --theme-font-body: 'Rajdhani', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 13. SGI IRIX 6.5 4Dwm Unix Workstation */
+  [data-theme="sgi_irix"] {
+    --bg-canvas: #2d4852;
+    --bg-surface: #4a6874;
+    --bg-muted: #38515c;
+    --border-subtle: #8ea8b3;
+    --border-glow: #f8cf48;
+    --text-primary: #ffffff;
+    --text-muted: #e2eff4;
+    --accent-primary: #f8cf48;
+    --accent-secondary: #3fe0d0;
+    --accent-glow: rgba(248, 207, 72, 0.4);
+    --theme-font-headline: 'IBM Plex Sans', sans-serif;
+    --theme-font-body: 'IBM Plex Sans', sans-serif;
+    --theme-font-mono: 'Chivo Mono', monospace;
+  }
+
+  /* 14. Neo-Brutalist Dieter Rams Appliance */
+  [data-theme="dieter_rams"] {
+    --bg-canvas: #e8e4dc;
+    --bg-surface: #f4f1ea;
+    --bg-muted: #d8d4cb;
+    --border-subtle: #c4c0b6;
+    --border-glow: #eb8008;
+    --text-primary: #1a1a1a;
+    --text-muted: #5c5850;
+    --accent-primary: #eb8008;
+    --accent-secondary: #1a1a1a;
+    --accent-glow: rgba(235, 128, 8, 0.3);
+    --theme-font-headline: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-body: 'Plus Jakarta Sans', sans-serif;
+    --theme-font-mono: 'Chivo Mono', monospace;
+  }
+
+  /* 15. Strategic Defense SCADA Telemetry Console */
+  [data-theme="scada_defense"] {
+    --bg-canvas: #05080c;
+    --bg-surface: #0c1219;
+    --bg-muted: #141d27;
+    --border-subtle: #1a2c3d;
+    --border-glow: #00e5ff;
+    --text-primary: #d4e7f7;
+    --text-muted: #62819e;
+    --accent-primary: #00e5ff;
+    --accent-secondary: #ff1744;
+    --accent-glow: rgba(0, 229, 255, 0.4);
+    --theme-font-headline: 'Chakra Petch', sans-serif;
+    --theme-font-body: 'Orbitron', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+
+  /* 16. Studer Analog Audio Tape Deck */
+  [data-theme="analog_audio"] {
+    --bg-canvas: #121215;
+    --bg-surface: #1b1b22;
+    --bg-muted: #252530;
+    --border-subtle: #363645;
+    --border-glow: #ffaa00;
+    --text-primary: #ede8dc;
+    --text-muted: #9c9789;
+    --accent-primary: #ffaa00;
+    --accent-secondary: #ff3344;
+    --accent-glow: rgba(255, 170, 0, 0.45);
+    --theme-font-headline: 'Playfair Display', serif;
+    --theme-font-body: 'Space Grotesk', sans-serif;
+    --theme-font-mono: 'Chivo Mono', monospace;
+  }
+
+  /* 17. Omron Sysmac PLC Factory HMI */
+  [data-theme="plc_factory"] {
+    --bg-canvas: #2b2d30;
+    --bg-surface: #383b40;
+    --bg-muted: #44484f;
+    --border-subtle: #555a63;
+    --border-glow: #ffcc00;
+    --text-primary: #f0f2f5;
+    --text-muted: #a2a8b3;
+    --accent-primary: #ffcc00;
+    --accent-secondary: #00e676;
+    --accent-glow: rgba(255, 204, 0, 0.4);
+    --theme-font-headline: 'Teko', sans-serif;
+    --theme-font-body: 'Noto Sans JP', sans-serif;
+    --theme-font-mono: 'Share Tech Mono', monospace;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--theme-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Atmospheric Thematic Enhancements */
+[data-theme="terminal"] h1,
+[data-theme="terminal"] h2,
+[data-theme="terminal"] h3,
+[data-theme="terminal"] h4,
+[data-theme="terminal"] .terminal-glow {
+  text-shadow: 0 0 6px var(--accent-glow, rgba(0, 255, 102, 0.45));
+}
+
+[data-theme="paper"] h1,
+[data-theme="paper"] h2,
+[data-theme="paper"] h3,
+[data-theme="paper"] .markdown-body h1,
+[data-theme="paper"] .markdown-body h2,
+[data-theme="paper"] .markdown-body h3 {
+  font-family: var(--theme-font-headline, Georgia, serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+[data-theme="blueprint"] .bg-\[var\(--bg-canvas\)\],
+[data-theme="blueprint_cad"] .bg-\[var\(--bg-canvas\)\] {
+  background-image: 
+    linear-gradient(to right, rgba(100, 255, 218, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 255, 218, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom scrollbars adapted to active theme variables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Fallback & Enhanced Typography for MarkdownRenderer */
+.markdown-body {
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+[data-theme="wipeout"] .markdown-body,
+[data-theme="wipeout_light"] .markdown-body {
+  color: #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body h1,
+[data-theme="wipeout_light"] .markdown-body h1,
+[data-theme="wipeout"] .markdown-body h2,
+[data-theme="wipeout_light"] .markdown-body h2,
+[data-theme="wipeout"] .markdown-body h4,
+[data-theme="wipeout_light"] .markdown-body h4,
+[data-theme="wipeout"] .markdown-body h5,
+[data-theme="wipeout_light"] .markdown-body h5,
+[data-theme="wipeout"] .markdown-body h6,
+[data-theme="wipeout_light"] .markdown-body h6 {
+  color: #0b0c10 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+}
+
+[data-theme="wipeout"] .markdown-body h1,
+[data-theme="wipeout_light"] .markdown-body h1 {
+  border-bottom: 2px solid #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body h2,
+[data-theme="wipeout_light"] .markdown-body h2 {
+  border-bottom: 2px solid #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body h3,
+[data-theme="wipeout_light"] .markdown-body h3 {
+  color: #ff001e !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout"] .markdown-body p,
+[data-theme="wipeout_light"] .markdown-body p,
+[data-theme="wipeout"] .markdown-body ul,
+[data-theme="wipeout_light"] .markdown-body ul,
+[data-theme="wipeout"] .markdown-body ol,
+[data-theme="wipeout_light"] .markdown-body ol,
+[data-theme="wipeout"] .markdown-body li,
+[data-theme="wipeout_light"] .markdown-body li {
+  color: #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body strong,
+[data-theme="wipeout_light"] .markdown-body strong,
+[data-theme="wipeout"] .markdown-body b,
+[data-theme="wipeout_light"] .markdown-body b {
+  color: #0b0c10 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout"] .markdown-body code,
+[data-theme="wipeout_light"] .markdown-body code {
+  background-color: #e6e9ed !important;
+  color: #0b0c10 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-family: 'Share Tech Mono', monospace !important;
+}
+
+[data-theme="wipeout"] .markdown-body pre,
+[data-theme="wipeout_light"] .markdown-body pre {
+  background-color: #0b0c10 !important;
+  border: 2px solid #0b0c10 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="wipeout"] .markdown-body pre code,
+[data-theme="wipeout_light"] .markdown-body pre code {
+  color: #ffffff !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+[data-theme="wipeout"] .markdown-body th,
+[data-theme="wipeout_light"] .markdown-body th {
+  background-color: #0b0c10 !important;
+  color: #ffffff !important;
+  border: 1px solid #0b0c10 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+}
+
+[data-theme="wipeout"] .markdown-body td,
+[data-theme="wipeout_light"] .markdown-body td {
+  border: 1px solid #cbd5e1 !important;
+  color: #0b0c10 !important;
+}
+
+[data-theme="wipeout"] .markdown-body tr:nth-child(even),
+[data-theme="wipeout_light"] .markdown-body tr:nth-child(even) {
+  background-color: #f1f5f9 !important;
+}
+
+[data-theme="wipeout"] .markdown-body blockquote,
+[data-theme="wipeout_light"] .markdown-body blockquote {
+  border-left: 4px solid #ff001e !important;
+  background-color: #f8fafc !important;
+  color: #1f242d !important;
+}
+
+[data-theme="wipeout"] .markdown-body a,
+[data-theme="wipeout_light"] .markdown-body a {
+  color: #ff001e !important;
+}
+
+/* Inverted Dark Mode Markdown Typography for WIPEOUT_DARK */
+[data-theme="wipeout_dark"] .markdown-body {
+  color: #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h1,
+[data-theme="wipeout_dark"] .markdown-body h2,
+[data-theme="wipeout_dark"] .markdown-body h4,
+[data-theme="wipeout_dark"] .markdown-body h5,
+[data-theme="wipeout_dark"] .markdown-body h6 {
+  color: #ffffff !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h1 {
+  border-bottom: 2px solid #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h2 {
+  border-bottom: 2px solid #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body h3 {
+  color: #ff001e !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body p,
+[data-theme="wipeout_dark"] .markdown-body ul,
+[data-theme="wipeout_dark"] .markdown-body ol,
+[data-theme="wipeout_dark"] .markdown-body li {
+  color: #f3f4f6 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body strong,
+[data-theme="wipeout_dark"] .markdown-body b {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body code {
+  background-color: #1a1d26 !important;
+  color: #ffffff !important;
+  border: 1px solid #374151 !important;
+  font-family: 'Share Tech Mono', monospace !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body pre {
+  background-color: #050608 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body pre code {
+  color: #ffffff !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body th {
+  background-color: #12141a !important;
+  color: #ffffff !important;
+  border: 1px solid #374151 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 900 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body td {
+  border: 1px solid #374151 !important;
+  color: #f3f4f6 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body tr:nth-child(even) {
+  background-color: #161a22 !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body blockquote {
+  border-left: 4px solid #ff001e !important;
+  background-color: #12141a !important;
+  color: #e5e7eb !important;
+}
+
+[data-theme="wipeout_dark"] .markdown-body a {
+  color: #ff001e !important;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: #f1f5f9;
+  font-weight: 600;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.markdown-body h1 {
+  font-size: 1.5rem;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 0.3em;
+}
+
+.markdown-body h2 {
+  font-size: 1.25rem;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.25em;
+}
+
+.markdown-body h3 {
+  font-size: 1.05rem;
+  color: #38bdf8;
+}
+
+.markdown-body p {
+  margin: 0.8em 0;
+  color: #cbd5e1;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.8em 0;
+  padding-left: 1.5em;
+  color: #cbd5e1;
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.825rem;
+  overflow-x: auto;
+  display: table;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #334155;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.markdown-body tr:nth-child(even) {
+  background-color: rgba(30, 41, 59, 0.4);
+}
+
+.markdown-body tr:hover {
+  background-color: rgba(51, 65, 85, 0.3);
+}
+
+.markdown-body pre {
+  background-color: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.markdown-body code {
+  background-color: #1e293b;
+  color: #38bdf8;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.markdown-body pre code {
+  background-color: transparent;
+  color: #e2e8f0;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85em;
+}
+
+.markdown-body blockquote {
+  border-left: 3px solid #06b6d4;
+  padding-left: 1rem;
+  margin: 1em 0;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.markdown-body a {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid #334155;
+  margin: 1.5em 0;
+}
+
+/* ==========================================================================
+   Structural HUD Geometric Utilities (Wipeout & Architectural Design System)
+   ========================================================================== */
+
+/* 1. Chamfered / clipped card container with theme-reactive geometry */
+.hud-box {
+  clip-path: var(--theme-clip-cut, none);
+  border-radius: var(--theme-corner-radius, 0.5rem);
+  border: var(--theme-border-width, 1px) var(--theme-border-style, solid) var(--theme-border-color, var(--border-subtle));
+}
+
+/* 2. Top-left and bottom-right 8x8px technical corner bracket lines */
+.hud-brackets {
+  position: relative;
+}
+
+.hud-brackets::before,
+.hud-brackets::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  display: var(--theme-bracket-display, none);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--accent-primary);
+  border-left: 2px solid var(--accent-primary);
+}
+
+.hud-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--accent-primary);
+  border-right: 2px solid var(--accent-primary);
+}
+
+/* 3. Technical corner characters (┌ and ┘) */
+.tech-border-corners {
+  position: relative;
+}
+
+/* 4. CAD Drafting Grid Background Pattern */
+[data-theme="blueprint_cad"] .bg-\[var\(--bg-canvas\)\] {
+  background-image: 
+    linear-gradient(to right, rgba(100, 255, 218, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 255, 218, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.tech-border-corners::before,
+.tech-border-corners::after {
+  position: absolute;
+  display: var(--theme-bracket-display, none);
+  font-family: var(--theme-font-mono, monospace);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--accent-primary);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tech-border-corners::before {
+  content: "┌";
+  top: 1px;
+  left: 2px;
+}
+
+.tech-border-corners::after {
+  content: "┘";
+  bottom: 1px;
+  right: 2px;
+}
+
+/* 4. Subtle 14px dot matrix background pattern */
+.tech-grid-bg {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* 5. High-density 5px dot matrix pattern */
+.dot-matrix {
+  background-image: radial-gradient(var(--accent-primary) 1.5px, transparent 1.5px);
+  background-size: 5px 5px;
+}
+
+/* 6. Wipeout Exact Chamfer Box Geometry (WIP-01, WIP-02) */
+.wo-cut-box {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wo-cut-box:hover:not(.active-cut-box) {
+  background-color: var(--wo-red, #ff001e) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.wo-cut-box-top {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wo-cut-box-top:hover:not(.active-cut-box) {
+  background-color: var(--wo-red, #ff001e) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.active-cut-box {
+  background-color: var(--wo-red, #ff001e) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 0, 30, 0.35);
+}
+
+
+/* ==========================================================================
+   Morphological Primitives CSS Utilities (Phase 25 / REQ-PRIM-01, REQ-PRIM-02)
+   ========================================================================== */
+
+/* Twin-layer outer border carrier */
+.morph-card-carrier {
+  position: relative;
+  background-color: var(--theme-border-color, var(--border-subtle));
+  padding: var(--theme-border-width, 1px);
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, padding 0.15s ease;
+}
+
+/* Twin-layer inner surface container */
+.morph-card-inner {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-surface);
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+/* Hazard warning diagonal stripes */
+.stripe-hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--wo-red, #ff001e),
+    var(--wo-red, #ff001e) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Accessible polygon focus pseudo-ring (WCAG 2.4.7 & 2.4.13) */
+.morph-focus-ring:focus-visible {
+  outline: none;
+  position: relative;
+}
+
+.morph-focus-ring:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  clip-path: inherit;
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-glow);
+  pointer-events: none;
+  z-index: 20;
+}
