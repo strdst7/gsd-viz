@@ -110,8 +110,7 @@ export const ViewModeTabs: React.FC<ViewModeTabsProps> = ({
         return (
           <PolygonTab
             key={tab.id}
-            variant="parallelogram"
-            isActive={isActive}
+            active={isActive}
             onClick={() => handleTabClick(tab.id)}
             className="text-xs font-medium cursor-pointer"
           >
