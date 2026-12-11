@@ -123,11 +123,11 @@ See [.planning/milestones/v1.6-ROADMAP.md](milestones/v1.6-ROADMAP.md) for full 
 
 ### 🚧 v2.1 Timeline Scrubber, Agent Token Telemetry & Interactive Report Exporter (Phases 44-48)
 
-- [ ] **Phase 44: Git Planning Time-Travel Engine & Snapshot Diffing** - Non-destructive git plumbing service, commit indexer, and planning AST structural diffing.
+- [x] **Phase 44: Git Planning Time-Travel Engine & Snapshot Diffing** - Non-destructive git plumbing service, commit indexer, and planning AST structural diffing.
 - [x] **Phase 45: Interactive Timeline Scrubber & Visual Graph Diffing** - Scrubber transport bar, temporal proxy projection across views, and morphological diff decorator overlays.
-- [ ] **Phase 46: Agent Run Telemetry Ingestion & Cost Engine** - Multi-harness JSONL streaming parser, micro-cent integer cost calculator, and real-time SSE telemetry hub.
-- [ ] **Phase 47: Token Spectrogram & Agent Waterfall Station** - Interactive Canvas 2D cost spectrogram, execution waterfall swimlane, and saturation warning badges.
-- [ ] **Phase 48: Standalone Interactive Single-File Report Exporter** - Zero-dependency HTML exporter, offline SVG/Canvas topology viewer, sanitized JSON hydration, and print briefing layout.
+- [x] **Phase 46: Agent Run Telemetry Ingestion & Cost Engine** - Multi-harness JSONL streaming parser, micro-cent integer cost calculator, and real-time SSE telemetry hub.
+- [x] **Phase 47: Token Spectrogram & Agent Waterfall Station** - Interactive Canvas 2D cost spectrogram, execution waterfall swimlane, and saturation warning badges.
+- [x] **Phase 48: Standalone Interactive Single-File Report Exporter** - Zero-dependency HTML exporter, offline SVG/Canvas topology viewer, sanitized JSON hydration, and print briefing layout.
 
 ---
 
@@ -171,8 +171,8 @@ Plans:
   3. Fastify SSE Hub reliably broadcasts `TELEMETRY_CHUNK_RECEIVED` events to connected clients in real time as agent runs execute.
 **Plans**: 2 plans
 Plans:
-- [ ] 46-01-PLAN.md — Shared Telemetry Schemas, Micro-Cent Pricing Matrix & Streaming JSONL Log Parser Engine
-- [ ] 46-02-PLAN.md — TelemetryService Coordinator, Live Log File Tailing, Fastify SSE Hub Broadcast & REST Endpoints
+- [x] 46-01-PLAN.md — Shared Telemetry Schemas, Micro-Cent Pricing Matrix & Streaming JSONL Log Parser Engine
+- [x] 46-02-PLAN.md — TelemetryService Coordinator, Live Log File Tailing, Fastify SSE Hub Broadcast & REST Endpoints
 
 ### Phase 47: Token Spectrogram & Agent Waterfall Station
 **Goal**: Deliver high-density, interactive telemetry dashboards featuring Canvas 2D cost spectrograms, tool execution waterfalls, and context saturation monitors.  
@@ -184,8 +184,8 @@ Plans:
   3. System surfaces context window saturation warnings and efficiency ratios (tokens/task) inside the bottom telemetry bar and drawer.
 **Plans**: 2 plans
 Plans:
-- [ ] 47-01-PLAN.md — Telemetry Zustand store, agent execution waterfall swimlane, and context saturation & efficiency indicators.
-- [ ] 47-02-PLAN.md — Canvas 2D Token/Cost Spectrogram density heatmap, right-side AgentTelemetryDrawer, BottomTelemetryBar integration, and theme AST invariant compliance.
+- [x] 47-01-PLAN.md — Telemetry Zustand store, agent execution waterfall swimlane, and context saturation & efficiency indicators.
+- [x] 47-02-PLAN.md — Canvas 2D Token/Cost Spectrogram density heatmap, right-side AgentTelemetryDrawer, BottomTelemetryBar integration, and theme AST invariant compliance.
 **UI hint**: yes
 
 ### Phase 48: Standalone Interactive Single-File Report Exporter
@@ -199,8 +199,8 @@ Plans:
   4. Exported report includes an executive summary briefing layout optimized for clean printing and PDF generation (`@media print`).
 **Plans**: 2 plans
 Plans:
-- [ ] 48-01-PLAN.md — Safe Unicode Snapshot Sanitizer, Inlined Theme Asset Compiler & Export Progress Download Modal
-- [ ] 48-02-PLAN.md — Header & Command Palette Export Triggers, Offline Interactive DAG Topology Viewer & Executive Summary Print Briefing
+- [x] 48-01-PLAN.md — Safe Unicode Snapshot Sanitizer, Inlined Theme Asset Compiler & Export Progress Download Modal
+- [x] 48-02-PLAN.md — Header & Command Palette Export Triggers, Offline Interactive DAG Topology Viewer & Executive Summary Print Briefing
 **UI hint**: yes
 
 ---
